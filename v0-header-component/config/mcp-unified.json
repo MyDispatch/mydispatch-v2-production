@@ -1,0 +1,144 @@
+{
+  "$schema": "https://mydispatch.de/mcp-schema.json",
+  "version": "1.0.0",
+  "name": "mydispatch-mcp-unified",
+  "description": "Unified MCP Server Configuration für MyDispatch - Alle Dienste verbunden",
+
+  "mcpServers": {
+    "supabase": {
+      "name": "Supabase Database & Auth",
+      "url": "https://mcp.supabase.com/mcp",
+      "params": {
+        "project_ref": "ykfufejycdgwonrlbhzn",
+        "features": "docs,account,database,debugging,development,functions,branching,storage"
+      },
+      "env": {
+        "SUPABASE_URL": "https://ykfufejycdgwonrlbhzn.supabase.co",
+        "SUPABASE_ANON_KEY": "${NEXT_PUBLIC_SUPABASE_ANON_KEY}",
+        "SUPABASE_SERVICE_ROLE_KEY": "${SUPABASE_SERVICE_ROLE_KEY}"
+      },
+      "capabilities": [
+        "database",
+        "auth",
+        "storage",
+        "edge-functions",
+        "realtime"
+      ],
+      "healthCheck": {
+        "endpoint": "/rest/v1/",
+        "interval": 30000
+      }
+    },
+
+    "huggingface": {
+      "name": "Hugging Face AI Models",
+      "url": "https://huggingface.co/mcp",
+      "auth": {
+        "type": "bearer",
+        "token": "${HUGGINGFACE_READ_TOKEN}"
+      },
+      "models": {
+        "primary": "deepseek-ai/DeepSeek-V3",
+        "fallback": ["Qwen/Qwen2.5-72B-Instruct", "mistralai/Mistral-7B-Instruct-v0.3"]
+      },
+      "capabilities": [
+        "text-generation",
+        "chat",
+        "embeddings"
+      ]
+    },
+
+    "vercel": {
+      "name": "Vercel Deployment",
+      "projectId": "mydispatch-v2-production-k7xy",
+      "owner": "mydispatchs-projects",
+      "env": {
+        "production": {
+          "domain": "my-dispatch.de",
+          "branch": "main"
+        },
+        "preview": {
+          "domain": "*.vercel.app",
+          "branch": "*"
+        }
+      },
+      "oidc": {
+        "issuer": "https://oidc.vercel.com/mydispatchs-projects",
+        "audience": "https://vercel.com/mydispatchs-projects"
+      }
+    },
+
+    "stripe": {
+      "name": "Stripe Payments",
+      "env": {
+        "STRIPE_SECRET_KEY": "${STRIPE_SECRET_KEY}",
+        "STRIPE_WEBHOOK_SECRET": "${STRIPE_WEBHOOK_SECRET}",
+        "STRIPE_PUBLISHABLE_KEY": "${NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY}"
+      },
+      "webhookEndpoint": "/api/webhooks/stripe",
+      "products": {
+        "starter": "price_starter_monthly",
+        "business": "price_business_monthly",
+        "enterprise": "price_enterprise_custom"
+      }
+    },
+
+    "resend": {
+      "name": "Resend Email Service",
+      "env": {
+        "RESEND_API_KEY": "${RESEND_API_KEY}"
+      },
+      "fromAddress": "noreply@my-dispatch.de",
+      "replyTo": "support@my-dispatch.de",
+      "edgeFunction": "send-email"
+    },
+
+    "cloudflare": {
+      "name": "Cloudflare AI Gateway",
+      "env": {
+        "CLOUDFLARE_AI_GATEWAY_KEY": "${CLOUDFLARE_AI_GATEWAY_KEY}"
+      },
+      "gateway": "vck_6o9Uo7apryD9ulOUA2sSwA4rnWDavnt96qH1JPWJbi4LyXtc5R0Itg1v"
+    }
+  },
+
+  "connections": {
+    "auth-to-database": {
+      "from": "supabase.auth",
+      "to": "supabase.database",
+      "description": "User authentication triggers profile creation"
+    },
+    "stripe-to-database": {
+      "from": "stripe.webhooks",
+      "to": "supabase.database",
+      "description": "Payment events update subscription status"
+    },
+    "auth-to-email": {
+      "from": "supabase.auth",
+      "to": "resend",
+      "description": "Auth events trigger email notifications"
+    },
+    "ai-to-database": {
+      "from": "huggingface",
+      "to": "supabase.database",
+      "description": "AI chat logs stored in database"
+    }
+  },
+
+  "healthChecks": {
+    "enabled": true,
+    "interval": 60000,
+    "endpoints": [
+      {
+        "name": "Supabase API",
+        "url": "https://ykfufejycdgwonrlbhzn.supabase.co/rest/v1/",
+        "expectedStatus": 200
+      },
+      {
+        "name": "Vercel Deployment",
+        "url": "https://my-dispatch.de/api/health",
+        "expectedStatus": 200
+      }
+    ]
+  }
+}
