@@ -40,7 +40,7 @@ const INITIAL_STEPS: Step[] = [
   },
   {
     id: "vehicle",
-    title: "Erstes Fahrzeug hinzufÃ¼gen",
+    title: "Erstes Fahrzeug hinzufügen",
     description: "Digitalisieren Sie Ihren Fuhrpark",
     icon: Car,
     href: "/fleet",
@@ -120,7 +120,7 @@ export function FirstStepsWizard({ onComplete, companyId }: FirstStepsWizardProp
     localStorage.setItem("mydispatch_wizard_progress", JSON.stringify(progressData))
   }, [])
 
-  // ECHTE API-Integration: PrÃ¼fe Datenbank auf vorhandene EintrÃ¤ge
+  // ECHTE API-Integration: Prüfe Datenbank auf vorhandene Einträge
   const checkStepProgressFromAPI = useCallback(async () => {
     if (!companyId) {
       loadStepProgressFromStorage()
@@ -132,27 +132,27 @@ export function FirstStepsWizard({ onComplete, companyId }: FirstStepsWizardProp
     try {
       const supabase = createClient()
 
-      // Parallele Abfragen fÃ¼r maximale Performance
+      // Parallele Abfragen für maximale Performance
       const [driversResult, vehiclesResult, bookingsResult, invoicesResult] = await Promise.all([
-        // PrÃ¼fe ob mindestens 1 Fahrer existiert
+        // Prüfe ob mindestens 1 Fahrer existiert
         supabase
           .from("drivers")
           .select("id", { count: "exact", head: true })
           .eq("company_id", companyId)
           .limit(1),
-        // PrÃ¼fe ob mindestens 1 Fahrzeug existiert
+        // Prüfe ob mindestens 1 Fahrzeug existiert
         supabase
           .from("vehicles")
           .select("id", { count: "exact", head: true })
           .eq("company_id", companyId)
           .limit(1),
-        // PrÃ¼fe ob mindestens 1 Buchung existiert
+        // Prüfe ob mindestens 1 Buchung existiert
         supabase
           .from("bookings")
           .select("id", { count: "exact", head: true })
           .eq("company_id", companyId)
           .limit(1),
-        // PrÃ¼fe ob mindestens 1 Rechnung existiert
+        // Prüfe ob mindestens 1 Rechnung existiert
         supabase
           .from("invoices")
           .select("id", { count: "exact", head: true })
@@ -179,11 +179,11 @@ export function FirstStepsWizard({ onComplete, companyId }: FirstStepsWizardProp
       setSteps(updatedSteps)
       saveStepProgress(updatedSteps)
 
-      // PrÃ¼fe ob alle Schritte jetzt abgeschlossen sind
+      // Prüfe ob alle Schritte jetzt abgeschlossen sind
       const allNowCompleted = updatedSteps.every((s) => s.completed)
       if (allNowCompleted && !allCompleted) {
-        toast.success("GlÃ¼ckwunsch! Alle ersten Schritte abgeschlossen! ðŸŽ‰", {
-          description: "Sie haben die wichtigsten Grundlagen fÃ¼r MyDispatch eingerichtet.",
+        toast.success("Glückwunsch! Alle ersten Schritte abgeschlossen! ðŸŽ‰", {
+          description: "Sie haben die wichtigsten Grundlagen für MyDispatch eingerichtet.",
           duration: 5000,
         })
       }
@@ -196,11 +196,11 @@ export function FirstStepsWizard({ onComplete, companyId }: FirstStepsWizardProp
     }
   }, [companyId, allCompleted, loadStepProgressFromStorage, saveStepProgress])
 
-  // Initial und bei Ã„nderungen API-Status prÃ¼fen
+  // Initial und bei Ã„nderungen API-Status prüfen
   useEffect(() => {
     if (!isVisible || !companyId) return
 
-    // Sofort beim Anzeigen prÃ¼fen
+    // Sofort beim Anzeigen prüfen
     checkStepProgressFromAPI()
 
     // Alle 30 Sekunden automatisch aktualisieren wenn sichtbar
@@ -213,7 +213,7 @@ export function FirstStepsWizard({ onComplete, companyId }: FirstStepsWizardProp
     return () => clearInterval(interval)
   }, [isVisible, companyId, checkStepProgressFromAPI])
 
-  // Bei Tab-Wechsel zurÃ¼ck zur Seite: Status aktualisieren
+  // Bei Tab-Wechsel zurück zur Seite: Status aktualisieren
   useEffect(() => {
     const handleVisibilityChange = () => {
       if (document.visibilityState === "visible" && isVisible && companyId) {

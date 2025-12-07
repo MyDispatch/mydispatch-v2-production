@@ -1,9 +1,15 @@
 export const designTokens = {
   colors: {
+    // CI-Blau (Markenfarbe)
+    ciBlau: {
+      DEFAULT: "#343f60",
+      light: "#4a5578",
+      dark: "#252d45",
+    },
     primary: {
-      DEFAULT: "#475569",
-      light: "#64748b",
-      dark: "#334155",
+      DEFAULT: "#343f60", // CI-Blau als Primary
+      light: "#4a5578",
+      dark: "#252d45",
     },
     slate: {
       50: "#f8fafc",
