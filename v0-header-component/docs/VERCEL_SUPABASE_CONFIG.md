@@ -17,7 +17,7 @@ Füge folgende Umgebungsvariablen hinzu:
 
 | Variable Name                   | Wert                                                                                                                                                                                                               | Environment                      |
 | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------- |
-| `NEXT_PUBLIC_SUPABASE_URL`      | `https://nbdgamjagmptwphzqkpe.supabase.co`                                                                                                                                                                         | Production, Preview, Development |
+| `NEXT_PUBLIC_SUPABASE_URL`      | `https://ykfufejycdgwonrlbhzn.supabase.co`                                                                                                                                                                         | Production, Preview, Development |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | `eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5iZGdhbWphZ21wdHdwaHpxa3BlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjQ5NzA3MDYsImV4cCI6MjA4MDU0NjcwNn0.Ic7Zi-9_aiIA4HXPWGicrfomhiKUHaSPofpx0skCZDg` | Production, Preview, Development |
 
 ### Schritt 3: Optionale Variablen (für erweiterte Funktionen)
@@ -56,3 +56,4 @@ if (!supabaseUrl || !supabaseAnonKey) {
 ```
 
 Diese Variablen müssen als **NEXT*PUBLIC*** Präfix haben, damit sie im Browser verfügbar sind.
+

@@ -7,11 +7,11 @@
 
 export const VERCEL_CONFIG = {
   TEAM_ID: "team_jO6cawqC6mFroPHujn47acpU",
-  PROJECT_NAME: "v0-header-component",
-  PROJECT_URL: "https://vercel.com/mydispatchs-projects/v0-header-component",
+  PROJECT_NAME: "mydispatch-v2-production",
+  PROJECT_URL: "https://vercel.com/mydispatchs-projects/mydispatch-v2-production",
   OIDC_ISSUER: "https://oidc.vercel.com/mydispatchs-projects",
   OIDC_AUDIENCE: "https://vercel.com/mydispatchs-projects",
-  OIDC_SCOPE: "owner:mydispatchs-projects:project:mydispatch-rebuild-copy:environment:production",
+  OIDC_SCOPE: "owner:mydispatchs-projects:project:mydispatch-v2-production:environment:production",
 } as const
 
 export interface VercelValidationResult {
@@ -84,4 +84,5 @@ export function assertVercelConfig(config?: {
     console.warn("Vercel-Konfiguration Warnungen:", validation.warnings.join(", "))
   }
 }
+
 

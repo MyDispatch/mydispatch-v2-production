@@ -1,0 +1,28 @@
+{
+  "$schema": "https://repomix.com/schema.json",
+  "output": {
+    "filePath": "repomix-output.txt",
+    "style": "markdown",
+    "headerText": "AI AGENT MANDATORY CONTEXT - LIES ZUERST: docs/AI_AGENT_MANDATORY_CONTEXT.md"
+  },
+  "include": [
+    "docs/AI_AGENT_MANDATORY_CONTEXT.md",
+    "docs/SUPABASE_EMAIL_TEMPLATES.md",
+    ".env.example",
+    "middleware.ts",
+    "app/auth/**/*.ts",
+    "app/auth/**/*.tsx",
+    "lib/supabase/**/*.ts",
+    "lib/email/**/*.ts",
+    "lib/ai/**/*.ts"
+  ],
+  "ignore": {
+    "useDefaultPatterns": true,
+    "customPatterns": [
+      "node_modules/**",
+      ".next/**",
+      "*.lock",
+      "*.log"
+    ]
+  }
+}

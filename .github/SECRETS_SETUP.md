@@ -73,6 +73,7 @@ Die gleichen Secrets müssen auch in Vercel konfiguriert werden:
 
 Das Projekt ist mit folgendem Supabase-Projekt verbunden:
 
-- **Projekt-ID**: `nbdgamjagmptwphzqkpe`
-- **URL**: `https://nbdgamjagmptwphzqkpe.supabase.co`
+- **Projekt-ID**: `ykfufejycdgwonrlbhzn`
+- **URL**: `https://ykfufejycdgwonrlbhzn.supabase.co`
 - **Region**: Frankfurt (eu-central-1)
+

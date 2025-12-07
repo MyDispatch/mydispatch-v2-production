@@ -32,18 +32,17 @@ export async function callEdgeFunction<T = unknown>(
     ...options?.headers,
   }
 
-  const response = await fetch(
-    /\/functions/v1/\,
-    {
-      method,
-      headers,
-      body: options?.body ? JSON.stringify(options.body) : undefined,
-    }
-  )
+  const functionUrl = supabaseUrl + '/functions/v1/' + functionName
+
+  const response = await fetch(functionUrl, {
+    method,
+    headers,
+    body: options?.body ? JSON.stringify(options.body) : undefined,
+  })
 
   if (!response.ok) {
     const error = await response.json()
-    throw new Error(error.message || \Function \ failed\)
+    throw new Error(error.message || 'Function ' + functionName + ' failed')
   }
 
   return response.json() as Promise<T>

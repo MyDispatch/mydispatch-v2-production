@@ -5,7 +5,6 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Card } from '@/components/ui/card'
 import { supabase } from '@/lib/utils/api-client'
-import type { Database } from '@/types/database.types'
 
 interface Message {
   id: string
@@ -39,7 +38,7 @@ export function PortalChat({ portal, userId }: PortalChatProps) {
     if (!input.trim()) return
 
     const userMessage: Message = {
-      id: Math.random().toString(36).substr(2, 9),
+      id: crypto.randomUUID(),
       content: input,
       sender: 'user',
       timestamp: new Date().toISOString(),
@@ -52,18 +51,14 @@ export function PortalChat({ portal, userId }: PortalChatProps) {
 
     try {
       const { data, error } = await supabase.functions.invoke('ai-chat', {
-        body: {
-          message: input,
-          portal,
-          userId,
-        },
+        body: { message: input, portal, userId },
       })
 
       if (error) throw error
 
       const botMessage: Message = {
-        id: Math.random().toString(36).substr(2, 9),
-        content: data.response || 'Entschuldigung, ich konnte keine Antwort generieren.',
+        id: crypto.randomUUID(),
+        content: data?.response || 'Entschuldigung, ich konnte keine Antwort generieren.',
         sender: 'bot',
         timestamp: new Date().toISOString(),
         portal,
@@ -72,14 +67,13 @@ export function PortalChat({ portal, userId }: PortalChatProps) {
       setMessages((prev) => [...prev, botMessage])
     } catch (error) {
       console.error('Chat error:', error)
-      const errorMessage: Message = {
-        id: Math.random().toString(36).substr(2, 9),
-        content: 'Ein Fehler ist aufgetreten. Bitte versuchen Sie es später erneut.',
+      setMessages((prev) => [...prev, {
+        id: crypto.randomUUID(),
+        content: 'Ein Fehler ist aufgetreten. Bitte versuchen Sie es spaeter erneut.',
         sender: 'bot',
         timestamp: new Date().toISOString(),
         portal,
-      }
-      setMessages((prev) => [...prev, errorMessage])
+      }])
     } finally {
       setLoading(false)
     }
@@ -87,36 +81,41 @@ export function PortalChat({ portal, userId }: PortalChatProps) {
 
   const portalNames = {
     customer: 'Kundenservice',
-    driver: 'Fahrerunterstützung',
+    driver: 'Fahrerunterstuetzung',
     admin: 'Admin-Hilfe',
     partner: 'Partner-Support',
+  }
+
+  const getMessageClasses = (sender: string) => {
+    return sender === 'user' 
+      ? 'flex justify-end' 
+      : 'flex justify-start'
+  }
+
+  const getBubbleClasses = (sender: string) => {
+    return sender === 'user'
+      ? 'max-w-xs px-4 py-2 rounded-lg bg-primary text-white'
+      : 'max-w-xs px-4 py-2 rounded-lg bg-gray-100 text-gray-800'
   }
 
   return (
     <div className="fixed bottom-4 right-4 z-50">
       {isOpen && (
-        <Card className="w-96 h-[500px] flex flex-col shadow-lg">
-          {/* Header */}
-          <div className="bg-blue-600 text-white p-4 rounded-t-lg">
+        <Card className="w-96 h-[500px] flex flex-col shadow-lg mb-4">
+          <div className="bg-primary text-white p-4 rounded-t-lg">
             <h3 className="font-semibold">{portalNames[portal]} Chat</h3>
-            <p className="text-sm opacity-90">Wie können wir helfen?</p>
+            <p className="text-sm opacity-90">Wie koennen wir helfen?</p>
           </div>
 
-          {/* Messages */}
-          <div className="flex-1 overflow-y-auto p-4 space-y-4">
+          <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-white">
             {messages.length === 0 && (
               <div className="text-center text-gray-500 py-8">
-                <p>Starten Sie das Gespräch!</p>
+                <p>Starten Sie das Gespraech!</p>
               </div>
             )}
             {messages.map((msg) => (
-              <div
-                key={msg.id}
-                className={\lex \\}
-              >
-                <div
-                  className={\max-w-xs px-4 py-2 rounded-lg \\}
-                >
+              <div key={msg.id} className={getMessageClasses(msg.sender)}>
+                <div className={getBubbleClasses(msg.sender)}>
                   <p className="text-sm">{msg.content}</p>
                 </div>
               </div>
@@ -124,8 +123,7 @@ export function PortalChat({ portal, userId }: PortalChatProps) {
             <div ref={messagesEndRef} />
           </div>
 
-          {/* Input */}
-          <div className="border-t p-4 flex gap-2">
+          <div className="border-t p-4 flex gap-2 bg-white rounded-b-lg">
             <Input
               value={input}
               onChange={(e) => setInput(e.target.value)}
@@ -137,7 +135,7 @@ export function PortalChat({ portal, userId }: PortalChatProps) {
             <Button
               onClick={handleSendMessage}
               disabled={loading || !input.trim()}
-              className="bg-blue-600 hover:bg-blue-700"
+              className="bg-primary hover:bg-primary/90"
             >
               {loading ? '...' : 'Senden'}
             </Button>
@@ -145,12 +143,12 @@ export function PortalChat({ portal, userId }: PortalChatProps) {
         </Card>
       )}
 
-      {/* Toggle Button */}
       <Button
         onClick={() => setIsOpen(!isOpen)}
-        className="rounded-full w-14 h-14 p-0 bg-blue-600 hover:bg-blue-700 shadow-lg"
+        className="rounded-full w-14 h-14 p-0 bg-primary hover:bg-primary/90 shadow-lg"
+        aria-label={isOpen ? 'Chat schliessen' : 'Chat oeffnen'}
       >
-        {isOpen ? '✕' : '💬'}
+        {isOpen ? 'X' : 'Chat'}
       </Button>
     </div>
   )

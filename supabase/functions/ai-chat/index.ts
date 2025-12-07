@@ -35,16 +35,16 @@ serve(async (req) => {
     }
 
     // Portal-spezifische Systemanweisungen
-    const systemPrompts = {
-      customer: 'Du bist ein freundlicher Kundenservice-Bot für MyDispatch. Helfe Kunden mit Fragen zu Bestellungen und Services.',
-      driver: 'Du bist ein unterstützender Bot für Fahrer. Hilf mit Fragen zu Einsätzen, Routen und Verdiensten.',
-      admin: 'Du bist ein technischer Support-Bot für Administratoren. Hilf mit System, Konfiguration und Benutzerverwaltung.',
-      partner: 'Du bist ein Partner-Support-Bot. Hilf mit Integration, API und Geschäftsfragen.',
+    const systemPrompts: Record<string, string> = {
+      customer: 'Du bist ein freundlicher Kundenservice-Bot fuer MyDispatch. Helfe Kunden mit Fragen zu Bestellungen und Services.',
+      driver: 'Du bist ein unterstuetzender Bot fuer Fahrer. Hilf mit Fragen zu Einsaetzen, Routen und Verdiensten.',
+      admin: 'Du bist ein technischer Support-Bot fuer Administratoren. Hilf mit System, Konfiguration und Benutzerverwaltung.',
+      partner: 'Du bist ein Partner-Support-Bot. Hilf mit Integration, API und Geschaeftsfragen.',
     }
 
-    // Hier würde die AI-Integration stattfinden
-    // Beispiel mit OpenAI oder anderen LLMs
-    const response = \Antwort vom \ Bot: \\
+    // Hier wuerde die AI-Integration stattfinden
+    const portalName = portal.charAt(0).toUpperCase() + portal.slice(1)
+    const response = 'Antwort vom ' + portalName + ' Bot: Danke fuer Ihre Nachricht. Wir bearbeiten Ihre Anfrage.'
 
     const supabaseUrl = Deno.env.get('SUPABASE_URL')
     const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')
@@ -63,7 +63,7 @@ serve(async (req) => {
     }
 
     return new Response(
-      JSON.stringify({ response } as ChatResponse),
+      JSON.stringify({ response, portal } as ChatResponse),
       {
         headers: { 'Content-Type': 'application/json', ...corsHeaders },
       }

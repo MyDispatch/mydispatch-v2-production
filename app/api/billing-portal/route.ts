@@ -59,7 +59,7 @@ export async function POST(request: Request) {
 
     // Return URL aus Request oder Fallback
     const { returnUrl } = await request.json().catch(() => ({}))
-    const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://v0-header-component-pink.vercel.app"
+    const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://my-dispatch.de"
     const finalReturnUrl = returnUrl || `${baseUrl}/einstellungen`
 
     // Billing Portal Session erstellen
@@ -71,3 +71,4 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Fehler beim Erstellen der Portal-Session" }, { status: 500 })
   }
 }
+

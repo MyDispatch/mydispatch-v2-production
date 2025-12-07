@@ -24,7 +24,9 @@ export function useFetch<T = unknown>(
     const fetchData = async () => {
       try {
         const response = await fetch(url, options)
-        if (!response.ok) throw new Error(\HTTP \\)
+        if (!response.ok) {
+          throw new Error('HTTP error: ' + response.status)
+        }
         const data = (await response.json()) as T
         if (isMounted) {
           setState({ data, loading: false, error: null })

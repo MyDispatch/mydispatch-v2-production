@@ -1,6 +1,9 @@
 ﻿import { type NextRequest, NextResponse } from 'next/server'
 import { createServerClient } from '@supabase/ssr'
 
+// Master-Account hat immer vollen Zugriff
+const MASTER_ACCOUNT_EMAIL = 'nexify.login@gmail.com'
+
 // Protected routes that require authentication
 const protectedRoutes = [
   '/dashboard',
@@ -16,6 +19,19 @@ const protectedRoutes = [
   '/finanzen',
   '/rechnungen',
   '/statistiken',
+]
+
+// Routes that require active subscription (not just authentication)
+const subscriptionRequiredRoutes = [
+  '/dashboard',
+  '/auftraege',
+  '/fahrer',
+  '/kunden',
+  '/fleet',
+  '/finanzen',
+  '/rechnungen',
+  '/statistiken',
+  '/einstellungen',
 ]
 
 // Public routes (no auth required)
@@ -38,6 +54,7 @@ const publicRoutes = [
   '/faq',
   '/contact',
   '/terms',
+  '/subscription-required',
 ]
 
 export async function middleware(request: NextRequest) {
@@ -49,16 +66,14 @@ export async function middleware(request: NextRequest) {
     pathname.startsWith('/api') ||
     pathname.startsWith('/images') ||
     pathname.startsWith('/icons') ||
-    pathname.includes('.') // files with extensions
+    pathname.includes('.')
   ) {
     return NextResponse.next()
   }
 
   // Create Supabase client
   let supabaseResponse = NextResponse.next({
-    request: {
-      headers: request.headers,
-    },
+    request: { headers: request.headers },
   })
 
   const supabase = createServerClient(
@@ -69,15 +84,13 @@ export async function middleware(request: NextRequest) {
         getAll() {
           return request.cookies.getAll()
         },
-        setAll(cookiesToSet) {
+        setAll(cookiesToSet: Array<{ name: string; value: string; options?: object }>) {
           cookiesToSet.forEach(({ name, value }) => {
             request.cookies.set(name, value)
           })
-          supabaseResponse = NextResponse.next({
-            request,
-          })
+          supabaseResponse = NextResponse.next({ request })
           cookiesToSet.forEach(({ name, value, options }) => {
-            supabaseResponse.cookies.set(name, value, options)
+            supabaseResponse.cookies.set(name, value, options as any)
           })
         },
       },
@@ -87,17 +100,9 @@ export async function middleware(request: NextRequest) {
   // Get user session
   const { data: { user } } = await supabase.auth.getUser()
 
-  // Check if route is protected
-  const isProtectedRoute = protectedRoutes.some((route) =>
-    pathname.startsWith(route)
-  )
-
-  // Check if route is public
-  const isPublicRoute = publicRoutes.some((route) =>
-    pathname === route || pathname.startsWith(route + '/')
-  )
-
-  // Check for tenant routes /c/[company]
+  // Check route types
+  const isProtectedRoute = protectedRoutes.some((route) => pathname.startsWith(route))
+  const isSubscriptionRoute = subscriptionRequiredRoutes.some((route) => pathname.startsWith(route))
   const isTenantRoute = pathname.startsWith('/c/')
 
   // Redirect to login if accessing protected route without user
@@ -105,6 +110,36 @@ export async function middleware(request: NextRequest) {
     const loginUrl = new URL('/auth/login', request.url)
     loginUrl.searchParams.set('redirect', pathname)
     return NextResponse.redirect(loginUrl)
+  }
+
+  // Check subscription status for subscription-required routes
+  if (isSubscriptionRoute && user) {
+    // Master account bypasses all checks
+    if (user.email?.toLowerCase() !== MASTER_ACCOUNT_EMAIL.toLowerCase()) {
+      // Get company subscription status
+      const { data: profile } = await supabase
+        .from('profiles')
+        .select('company_id')
+        .eq('id', user.id)
+        .single()
+      
+      if (profile?.company_id) {
+        const { data: company } = await supabase
+          .from('companies')
+          .select('subscription_status, subscription_plan')
+          .eq('id', profile.company_id)
+          .single()
+        
+        // Check if subscription is active
+        const activeStatuses = ['active', 'trial']
+        if (!company || !activeStatuses.includes(company.subscription_status || '')) {
+          return NextResponse.redirect(new URL('/subscription-required', request.url))
+        }
+      } else {
+        // No company assigned - redirect to subscription page
+        return NextResponse.redirect(new URL('/subscription-required', request.url))
+      }
+    }
   }
 
   // Redirect to dashboard if accessing login page with active session

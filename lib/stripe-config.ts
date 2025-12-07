@@ -7,7 +7,7 @@
 //
 // STRIPE WEBHOOK
 // --------------
-// Endpoint-URL: https://v0-header-component-pink.vercel.app/api/webhooks/stripe
+// Endpoint-URL: https://my-dispatch.de/api/webhooks/stripe
 // Webhook Secret: Set via STRIPE_WEBHOOK_SECRET environment variable
 //
 // Benoetigte Events:
@@ -140,3 +140,4 @@ export async function createCheckoutSession(
     customer_update: { name: "auto" },
   })
 }
+
