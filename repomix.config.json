@@ -3,20 +3,26 @@
   "output": {
     "filePath": "repomix-output.txt",
     "style": "markdown",
-    "headerText": "AI AGENT MANDATORY CONTEXT - LIES ZUERST: docs/AI_AGENT_MANDATORY_CONTEXT.md und docs/PRODUCTION_SECRETS.md"
+    "headerText": "# MYDISPATCH AI AGENT CONTEXT\n\n**PFLICHT-LEKTÜRE FÜR JEDEN AI-AGENTEN!**\n\nDiese Dokumentation wurde automatisch generiert.\nLade sie bei jedem Start mit: `initializeAgent('AgentName')`\n\n## Kritische Konfiguration\n- Supabase: ykfufejycdgwonrlbhzn\n- Domain: my-dispatch.de\n- Master: nexify.login@gmail.com"
   },
   "include": [
     "docs/AI_AGENT_MANDATORY_CONTEXT.md",
     "docs/PRODUCTION_SECRETS.md",
+    "docs/DEVELOPER_TOOLS.md",
     "docs/SUPABASE_EMAIL_TEMPLATES.md",
     ".env.example",
     "middleware.ts",
+    "lib/core/**/*.ts",
     "lib/tariff/**/*.ts",
-    "app/auth/**/*.ts",
-    "app/auth/**/*.tsx",
     "lib/supabase/**/*.ts",
     "lib/email/**/*.ts",
-    "lib/ai/**/*.ts"
+    "lib/ai/bots/*.ts",
+    "app/auth/**/*.ts",
+    "app/auth/**/*.tsx",
+    "app/api/health/**/*.ts",
+    "app/api/settings/**/*.ts",
+    "config/*.ts",
+    "config/*.json"
   ],
   "ignore": {
     "useDefaultPatterns": true,
@@ -24,7 +30,8 @@
       "node_modules/**",
       ".next/**",
       "*.lock",
-      "*.log"
+      "*.log",
+      "v0-header-component/**"
     ]
   }
 }

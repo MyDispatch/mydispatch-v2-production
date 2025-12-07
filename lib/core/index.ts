@@ -60,5 +60,18 @@ export {
   a11y,
 } from './ui-utils'
 
+// Documentation Loader (für AI-Agenten)
+export {
+  loadAgentDocumentation,
+  validateDocumentation,
+  ensureRepomixOutput,
+  initializeAgent,
+} from './documentation-loader'
+
 // Type exports
-export type { } from './app-config'
+export type {
+  DocumentationContext,
+  MandatoryContext,
+  SecretsContext,
+  ProjectStatus,
+} from './documentation-loader'
