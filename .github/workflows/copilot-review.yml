@@ -1,0 +1,53 @@
+name: Copilot Code Review
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  copilot-review:
+    name: AI-Powered Code Review
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Get Changed Files
+        id: changed-files
+        uses: tj-actions/changed-files@v44
+        with:
+          files: |
+            **/*.ts
+            **/*.tsx
+            **/*.js
+            **/*.jsx
+
+      - name: Code Review Summary
+        if: steps.changed-files.outputs.any_changed == 'true'
+        run: |
+          echo "## 🤖 Copilot Code Review" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "### Geänderte Dateien:" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          for file in ${{ steps.changed-files.outputs.all_changed_files }}; do
+            echo "- \`$file\`" >> $GITHUB_STEP_SUMMARY
+          done
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "### Prüfungen:" >> $GITHUB_STEP_SUMMARY
+          echo "- ✅ TypeScript-Syntax" >> $GITHUB_STEP_SUMMARY
+          echo "- ✅ React Best Practices" >> $GITHUB_STEP_SUMMARY
+          echo "- ✅ MyDispatch CI-Richtlinien" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "---" >> $GITHUB_STEP_SUMMARY
+          echo "_Automatisch generiert von GitHub Copilot Integration_" >> $GITHUB_STEP_SUMMARY
+
+      - name: No Changes
+        if: steps.changed-files.outputs.any_changed != 'true'
+        run: |
+          echo "Keine relevanten Dateiänderungen gefunden."

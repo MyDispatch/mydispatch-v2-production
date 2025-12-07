@@ -1,0 +1,25 @@
+# MyDispatch Code Owners
+# Diese Datei definiert die Code-Verantwortlichen für verschiedene Bereiche
+
+# Global - Alle Dateien
+* @MyDispatch/core-team
+
+# Frontend Components
+/components/ @MyDispatch/frontend-team
+/app/ @MyDispatch/frontend-team
+
+# AI & Bot System
+/lib/ai/ @MyDispatch/ai-team
+
+# Configuration & CI/CD
+/.github/ @MyDispatch/devops-team
+/scripts/ @MyDispatch/devops-team
+*.config.* @MyDispatch/devops-team
+
+# Documentation
+/docs/ @MyDispatch/docs-team
+*.md @MyDispatch/docs-team
+
+# Database & Backend
+/lib/supabase/ @MyDispatch/backend-team
+/app/api/ @MyDispatch/backend-team
