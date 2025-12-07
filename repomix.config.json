@@ -1,4 +1,4 @@
-﻿{
+{
   "$schema": "https://repomix.com/schema.json",
   "output": {
     "filePath": "repomix-output.txt",
@@ -18,20 +18,20 @@
     "lib/email/**/*.ts",
     "lib/ai/bots/*.ts",
     "app/auth/**/*.ts",
-    "app/auth/**/*.tsx",
-    "app/api/health/**/*.ts",
-    "app/api/settings/**/*.ts",
-    "config/*.ts",
-    "config/*.json"
+    "app/api/auth/**/*.ts",
+    "config/*.json",
+    "package.json",
+    "tsconfig.json"
   ],
   "ignore": {
+    "useGitignore": true,
     "useDefaultPatterns": true,
     "customPatterns": [
       "node_modules/**",
       ".next/**",
       "*.lock",
       "*.log",
-      "v0-header-component/**"
+      "repomix-output.txt"
     ]
   }
 }
