@@ -169,33 +169,104 @@ const ArrowRightIcon = () => (
   </svg>
 )
 
+// Neue Icons für die Hauptfeatures
+const VideoIcon = () => (
+  <svg
+    className="w-6 h-6"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5" />
+    <rect x="2" y="6" width="14" height="12" rx="2" />
+  </svg>
+)
+
+const MapPinIcon = () => (
+  <svg
+    className="w-6 h-6"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" />
+    <circle cx="12" cy="10" r="3" />
+  </svg>
+)
+
+const MessageCircleIcon = () => (
+  <svg
+    className="w-6 h-6"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" />
+  </svg>
+)
+
 const features = [
+  // HAUPTFEATURES - Video-Chat, GPS, Kommunikation zuerst
+  {
+    icon: <VideoIcon />,
+    title: "Video-Chat für Kunden & Fahrer",
+    description:
+      "Kommunizieren Sie per Video direkt mit Ihren Fahrern und Kunden. Schnelle Klärung, persönlicher Kontakt – alles in einer App.",
+    link: "/docs",
+    highlighted: true,
+  },
+  {
+    icon: <MapPinIcon />,
+    title: "GPS Live-Tracking in Echtzeit",
+    description:
+      "Sehen Sie alle Fahrzeuge live auf der Karte. Fahrtenverlauf, Position und Status – jederzeit und überall abrufbar.",
+    link: "/docs",
+    highlighted: true,
+  },
+  {
+    icon: <MessageCircleIcon />,
+    title: "Einheitliche Kommunikation",
+    description:
+      "Chat, E-Mail, Anrufe – alle Kommunikationskanäle in einer Oberfläche vereint. Keine App-Wechsel, keine verlorenen Nachrichten.",
+    link: "/docs",
+    highlighted: true,
+  },
+  // Weitere Features
   {
     icon: <ClipboardListIcon />,
     title: "Intelligente Auftrags-Disposition",
     description:
-      "Erfassen, planen und dispatchen Sie Taxifahrten mit automatischem Routing und intelligenter Fahrerzuweisung in Echtzeit.",
+      "Erfassen, planen und dispatchen Sie Fahrten mit automatischem Routing und intelligenter Fahrerzuweisung in Echtzeit.",
     link: "/docs",
   },
   {
     icon: <CarIcon />,
     title: "Digitale Fuhrpark-Verwaltung",
     description:
-      "TÜV-Überwachung, Wartungsplaner, Taxi-Konzession und P-Schein-Verwaltung für Ihr gesamtes Taxi- und Mietwagenflotte.",
+      "TÜV-Überwachung, Wartungsplaner, Konzession und P-Schein-Verwaltung für Ihre gesamte Taxi- und Mietwagenflotte.",
     link: "/docs",
   },
   {
     icon: <UsersIcon />,
     title: "Fahrermanagement & Schichtplanung",
     description:
-      "Digitale Schichtzettel, Führerschein-Ablaufdaten und automatisierte Provisionsabrechnungen für Taxifahrer.",
+      "Digitale Schichtzettel, Führerschein-Ablaufdaten und automatisierte Provisionsabrechnungen für alle Fahrer.",
     link: "/docs",
   },
   {
     icon: <FileTextIcon />,
     title: "GoBD-konforme Rechnungen",
     description:
-      "Quittungen, Angebote und Rechnungen für Taxi- und Chauffeurfahrten. Rechtssicher und TSE-vorbereitet.",
+      "Quittungen, Angebote und Rechnungen für alle Fahrten. Rechtssicher, TSE-vorbereitet und automatisiert.",
     link: "/docs",
   },
   {
@@ -205,30 +276,11 @@ const features = [
     link: "/docs",
   },
   {
-    icon: <TrendingUpIcon />,
-    title: "Echtzeit-KPIs & Business Intelligence",
-    description:
-      "Dashboards mit Umsätzen, Auslastung, Fahrerperformance und Verkehrsdaten für optimierte Entscheidungen.",
-    link: "/docs",
-  },
-  {
     icon: <ShieldIcon />,
     title: "DSGVO & Datensicherheit",
     description:
-      "Made in Germany. Server in deutschen Rechenzentren. Höchste Datenschutzstandards für Taxiunternehmen.",
+      "Made in Germany. Server in deutschen Rechenzentren. Höchste Datenschutzstandards für Ihr Unternehmen.",
     link: "/datenschutz",
-  },
-  {
-    icon: <SmartphoneIcon />,
-    title: "Online-Buchungswidget für Kunden",
-    description: "Ihre Fahrgäste buchen online Taxi oder Chauffeur – automatisch in Ihr System synchronisiert.",
-    link: "/docs",
-  },
-  {
-    icon: <ZapIcon />,
-    title: "Live-Traffic & Wetterinformation",
-    description: "Echtzeit-Verkehrsinformationen und Wettervorhersage für schnellere und sicherere Fahrten.",
-    link: "/docs",
   },
 ]
 
@@ -238,8 +290,8 @@ export const HomeFeaturesSection = () => {
   return (
     <V28MarketingSection
       background="canvas"
-      title="Professionelle Taxidisposition – einfach, sicher, transparent"
-      description="Alles, was Sie für moderne Taxi- und Mietwagenflotten benötigen – in einer zentralen Plattform."
+      title="Kommunikation, Tracking, Einfachheit – alles in einer Plattform"
+      description="Video-Chat mit Kunden, GPS Live-Tracking und einheitliche Kommunikation. Das unterscheidet MyDispatch."
     >
       <div className="max-w-7xl mx-auto relative">
         <div ref={featuresRef} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -250,13 +302,18 @@ export const HomeFeaturesSection = () => {
               className={cn("group", featuresVisible && "animate-fade-in")}
               style={{ animationDelay: `${idx * 100}ms` }}
             >
-              <V28MarketingCard className="relative overflow-hidden transition-all duration-300 hover:shadow-2xl hover:scale-[1.02] cursor-pointer h-full">
+              <V28MarketingCard
+                className={cn(
+                  "relative overflow-hidden transition-all duration-300 hover:shadow-2xl hover:scale-[1.02] cursor-pointer h-full",
+                  feature.highlighted && "ring-2 ring-primary/20 bg-primary/5"
+                )}
+              >
                 <div className="absolute inset-0 bg-linear-to-br from-muted via-muted/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-xl" />
 
                 <div className="relative z-10">
                   <V28IconBox
                     icon={feature.icon}
-                    variant="slate"
+                    variant={feature.highlighted ? "primary" : "slate"}
                     className="group-hover:scale-110 transition-transform duration-300"
                   />
                   <h3 className="font-sans text-lg font-semibold mb-2 mt-4 text-foreground">{feature.title}</h3>

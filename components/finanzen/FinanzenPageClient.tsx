@@ -23,6 +23,7 @@ import { NewInvoiceDialog } from "@/components/invoices/NewInvoiceDialog"
 import { NewQuoteDialog } from "@/components/finanzen/NewQuoteDialog"
 import { CashBookDialog } from "@/components/finanzen/CashBookDialog"
 import { QuoteDetailsDialog } from "./QuoteDetailsDialog"
+import { ShiftsTab } from "./ShiftsTab"
 import {
   Euro,
   CheckCircle,
@@ -38,6 +39,7 @@ import {
   TrendingUp,
   TrendingDown,
   Eye,
+  CalendarClock,
 } from "lucide-react"
 import { safeNumber } from "@/lib/utils/safe-number"
 
@@ -49,9 +51,10 @@ interface FinanzenPageClientProps {
   bookings?: any[]
   company?: any
   companyId?: string | null
+  drivers?: any[]
 }
 
-type FinanceTab = "invoices" | "quotes" | "cashbook"
+type FinanceTab = "invoices" | "quotes" | "cashbook" | "shifts"
 
 export function FinanzenPageClient({
   invoices = [],
@@ -61,6 +64,7 @@ export function FinanzenPageClient({
   bookings = [],
   company = null,
   companyId = null,
+  drivers = [],
 }: FinanzenPageClientProps) {
   const [activeTab, setActiveTab] = useState<FinanceTab>("invoices")
   const [searchQuery, setSearchQuery] = useState("")
@@ -607,6 +611,17 @@ export function FinanzenPageClient({
             </CardContent>
           </Card>
         )
+
+      case "shifts":
+        return companyId ? (
+          <ShiftsTab companyId={companyId} drivers={drivers} />
+        ) : (
+          <Card className="rounded-2xl border-border">
+            <CardContent className="p-8 text-center text-muted-foreground">
+              Keine Unternehmens-ID gefunden
+            </CardContent>
+          </Card>
+        )
     }
   }
 
@@ -643,6 +658,16 @@ export function FinanzenPageClient({
             <SelectItem value="cancelled">Storniert</SelectItem>
           </>
         )
+      case "shifts":
+        return (
+          <>
+            <SelectItem value="all">Alle Status</SelectItem>
+            <SelectItem value="scheduled">Geplant</SelectItem>
+            <SelectItem value="active">Aktiv</SelectItem>
+            <SelectItem value="completed">Abgeschlossen</SelectItem>
+            <SelectItem value="cancelled">Abgebrochen</SelectItem>
+          </>
+        )
     }
   }
 
@@ -668,6 +693,8 @@ export function FinanzenPageClient({
             onSuccess={(newEntry) => setLocalCashBookEntries((prev) => [newEntry, ...prev])}
           />
         )
+      default:
+        return null
     }
   }
 
@@ -740,6 +767,20 @@ export function FinanzenPageClient({
             >
               <BookOpen className="w-4 h-4" />
               <span className="hidden sm:inline">Kassenbuch</span>
+            </button>
+            <button
+              onClick={() => {
+                setActiveTab("shifts")
+                setStatusFilter("all")
+              }}
+              className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-all duration-200 ${
+                activeTab === "shifts"
+                  ? "bg-primary text-primary-foreground shadow-sm"
+                  : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              <CalendarClock className="w-4 h-4" />
+              <span className="hidden sm:inline">Schichten</span>
             </button>
           </div>
 

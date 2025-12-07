@@ -121,6 +121,56 @@ function SmartphoneIcon({ className }: { className?: string }) {
   )
 }
 
+function VideoIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      className={className}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5" />
+      <rect x="2" y="6" width="14" height="12" rx="2" />
+    </svg>
+  )
+}
+
+function MapPinIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      className={className}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" />
+      <circle cx="12" cy="10" r="3" />
+    </svg>
+  )
+}
+
+function MessageCircleIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      className={className}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" />
+    </svg>
+  )
+}
+
 function CheckIcon({ className }: { className?: string }) {
   return (
     <svg
@@ -501,36 +551,37 @@ function CitiesSection() {
 export default function HomePage() {
   const features = [
     {
+      icon: VideoIcon,
+      title: "Video-Chat",
+      description: "Kommunizieren Sie per Video direkt mit Fahrern und Kunden. Schnelle Klärung, persönlicher Kontakt.",
+      highlighted: true,
+    },
+    {
+      icon: MapPinIcon,
+      title: "GPS Live-Tracking",
+      description: "Sehen Sie alle Fahrzeuge live auf der Karte. Fahrtenverlauf, Position und Status in Echtzeit.",
+      highlighted: true,
+    },
+    {
+      icon: MessageCircleIcon,
+      title: "Einheitliche Kommunikation",
+      description: "Chat, E-Mail, Anrufe in einer Oberfläche. Keine App-Wechsel, keine verlorenen Nachrichten.",
+      highlighted: true,
+    },
+    {
       icon: TruckIcon,
       title: "Flotten-Verwaltung",
-      description: "Verwalten Sie Ihre Fahrzeuge, Fahrer und Konzessionen an einem Ort. Echtzeit-Tracking inklusive.",
+      description: "Verwalten Sie Ihre Fahrzeuge, Fahrer und Konzessionen an einem Ort.",
     },
     {
       icon: CalendarIcon,
       title: "Buchungs-System",
-      description:
-        "Intuitive Auftrags-Verwaltung mit Drag & Drop. Automatische Fahrer-Zuweisung und Routen-Optimierung.",
-    },
-    {
-      icon: UsersIcon,
-      title: "Kunden-Verwaltung",
-      description: "CRM-Funktionen für Stamm-Kunden. Buchungs-Historie, Präferenzen und automatische Erinnerungen.",
-    },
-    {
-      icon: BarChartIcon,
-      title: "Reports & Analytics",
-      description: "Detaillierte Auswertungen über Umsatz, Auslastung und Fahrer-Performance. Export nach Excel.",
+      description: "Intuitive Auftrags-Verwaltung mit automatischer Fahrer-Zuweisung und Routen-Optimierung.",
     },
     {
       icon: ShieldIcon,
-      title: "GoBD-Konform",
-      description:
-        "Ja, MyDispatch erfüllt alle Anforderungen der GoBD. Alle Rechnungen sind revisionssicher und unveränderbar archiviert. Die Software ist TSE-vorbereitet.",
-    },
-    {
-      icon: SmartphoneIcon,
-      title: "Fahrer-App",
-      description: "Native App für iOS & Android. Auftrags-Annahme, Navigation und Status-Updates in Echtzeit.",
+      title: "DSGVO & GoBD-Konform",
+      description: "Made in Germany. Server in deutschen Rechenzentren. Revisionssicher und TSE-vorbereitet.",
     },
   ]
 

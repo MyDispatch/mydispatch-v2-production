@@ -1,0 +1,23 @@
+# =============================================================================
+# MYDISPATCH TERRAFORM VARIABLEN
+# =============================================================================
+# Kopieren Sie diese Datei zu terraform.tfvars und füllen Sie die Werte aus
+# NIEMALS terraform.tfvars in Git committen!
+# =============================================================================
+
+# Projekt
+project_name = "mydispatch"
+environment  = "production"
+domain       = "my-dispatch.de"
+
+# Vercel (https://vercel.com/account/tokens)
+vercel_token = ""
+
+# Supabase (https://supabase.com/dashboard/account/tokens)
+supabase_access_token = ""
+supabase_project_id   = "ykfufejycdgwonrlbhzn"
+
+# Stripe (https://dashboard.stripe.com/apikeys)
+stripe_secret_key      = "sk_live_..."
+stripe_webhook_secret  = "whsec_..."
+stripe_publishable_key = "pk_live_..."

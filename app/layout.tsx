@@ -4,6 +4,7 @@ import { Geist, Geist_Mono } from "next/font/google"
 import "./globals.css"
 import { CookieBanner } from "@/components/shared/CookieBanner"
 import { ServiceWorkerRegistration } from "@/components/pwa/ServiceWorkerRegistration"
+import { GlobalChatbot } from "@/components/ai/GlobalChatbot"
 
 const _geist = Geist({ subsets: ["latin"] })
 const _geistMono = Geist_Mono({ subsets: ["latin"] })
@@ -125,6 +126,7 @@ export default function RootLayout({
         <ServiceWorkerRegistration />
         {children}
         <CookieBanner />
+        <GlobalChatbot />
       </body>
     </html>
   )

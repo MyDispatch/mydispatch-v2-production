@@ -59,6 +59,21 @@ const CrownIcon = () => (
   </svg>
 )
 
+const PlusIcon = () => (
+  <svg
+    className="w-4 h-4 text-primary"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <path d="M12 5v14" />
+    <path d="M5 12h14" />
+  </svg>
+)
+
 export const HomePricingSection = () => {
   const router = useRouter()
   const [billingPeriod, setBillingPeriod] = useState<"monthly" | "yearly">("monthly")
@@ -76,15 +91,23 @@ export const HomePricingSection = () => {
     }
   }
 
+  const handleCTAClick = (tariff: typeof ALL_TARIFFS[0]) => {
+    if (tariff.inquiryOnly) {
+      router.push("/contact?subject=enterprise")
+    } else {
+      router.push("/auth/sign-up")
+    }
+  }
+
   return (
     <section className="py-12 md:py-16 lg:py-20 bg-card">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-12 md:mb-16">
           <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-foreground mb-4">
-            Transparente Preise, faire Konditionen
+            Zwei Tarife, eine klare Wahl
           </h2>
           <p className="font-sans text-lg md:text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
-            Wählen Sie den Tarif, der zu Ihrer Flottengröße passt. Monatlich kündbar, ohne versteckte Kosten.
+            Starter für den Einstieg, Business für alles Weitere. Monatlich kündbar, ohne versteckte Kosten.
           </p>
         </div>
 
@@ -95,7 +118,7 @@ export const HomePricingSection = () => {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5 md:gap-8 lg:gap-10 md:items-start">
           {ALL_TARIFFS.map((tariff) => {
             const includedFeatures = tariff.features.filter((f) => f.included)
-            const displayLimit = tariff.highlighted ? 8 : 5
+            const displayLimit = tariff.highlighted ? 8 : 6
             const displayedFeatures = includedFeatures.slice(0, displayLimit)
             const hasMoreFeatures = includedFeatures.length > displayLimit
 
@@ -111,15 +134,15 @@ export const HomePricingSection = () => {
                   name={tariff.name}
                   description={tariff.description}
                   price={billingPeriod === "monthly" ? tariff.priceMonthlyFormatted : tariff.priceYearlyFormatted}
-                  priceDetail={billingPeriod === "monthly" ? "pro Monat" : "pro Jahr"}
+                  priceDetail={tariff.inquiryOnly ? "" : (billingPeriod === "monthly" ? "pro Monat" : "pro Monat (jährlich)")}
                   icon={getTariffIcon(tariff.id)}
                   badge={tariff.badge}
                   highlighted={tariff.highlighted}
                   ctaLabel={tariff.ctaText}
-                  ctaVariant={tariff.highlighted ? "primary" : "secondary"}
+                  ctaVariant={tariff.highlighted ? "primary" : (tariff.inquiryOnly ? "outline" : "secondary")}
                   features={displayedFeatures.map((f) => ({ text: f.name, included: true }))}
                   hasMoreFeatures={hasMoreFeatures}
-                  onCTAClick={() => router.push(tariff.id === "enterprise" ? "/contact" : "/auth/sign-up")}
+                  onCTAClick={() => handleCTAClick(tariff)}
                   onShowAllFeatures={hasMoreFeatures ? () => router.push("/pricing") : undefined}
                   className={cn(
                     "animate-fade-in",
@@ -128,6 +151,13 @@ export const HomePricingSection = () => {
                       : "hover:shadow-2xl transition-shadow duration-300",
                   )}
                 />
+                {/* Add-On Hinweis für Starter */}
+                {tariff.addOnInfo && (
+                  <div className="mt-3 flex items-center justify-center gap-2 text-sm text-muted-foreground">
+                    <PlusIcon />
+                    <span>{tariff.addOnInfo}</span>
+                  </div>
+                )}
               </div>
             )
           })}
@@ -135,7 +165,7 @@ export const HomePricingSection = () => {
 
         <div className="text-center mt-12">
           <a
-            href="/preise"
+            href="/pricing"
             className="font-sans text-base font-medium no-underline transition-all duration-300 hover:opacity-80 text-muted-foreground hover:text-foreground"
           >
             Alle Features vergleichen

@@ -88,6 +88,18 @@ export default async function FinanzenPage() {
     }
   }
 
+  // Lade Fahrer für Schicht-Tab
+  let drivers: any[] = []
+  if (profile?.company_id) {
+    const { data: driversData } = await supabase
+      .from("drivers")
+      .select("id, first_name, last_name, phone, email")
+      .eq("company_id", profile.company_id)
+      .order("last_name")
+
+    drivers = driversData || []
+  }
+
   return (
     <MainLayout>
       <FinanzenPageClient
@@ -98,6 +110,7 @@ export default async function FinanzenPage() {
         bookings={bookings}
         company={company}
         companyId={profile?.company_id || null}
+        drivers={drivers}
       />
     </MainLayout>
   )

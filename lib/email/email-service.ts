@@ -20,7 +20,7 @@ export interface SendEmailOptions {
 
 /**
  * Versende E-Mail über Supabase Auth Admin API (Resend Provider)
- * 
+ *
  * Hinweis: Supabase Auth Admin API unterstützt nur Auth-bezogene E-Mails.
  * Für allgemeine E-Mails (Kontaktformular, etc.) verwenden wir eine Edge Function
  * oder direkt Resend API, falls verfügbar.
@@ -162,7 +162,7 @@ export async function sendTeamInvitationEmail(data: {
   inviteUrl: string
 }): Promise<{ success: boolean; error?: string }> {
   const roleText = data.role === "admin" ? "Administrator" : data.role === "dispatcher" ? "Disponent" : "Benutzer"
-  
+
   const content: EmailContent = {
     headline: "Team-Einladung",
     greeting: "Hallo,",
@@ -183,3 +183,196 @@ Klicken Sie auf den folgenden Link, um die Einladung anzunehmen.`,
   })
 }
 
+/**
+ * Versende Kontaktformular-Bestätigung an Absender
+ */
+export async function sendContactFormConfirmation(data: {
+  to: string
+  name: string
+  subject: string
+}): Promise<{ success: boolean; error?: string }> {
+  const content: EmailContent = {
+    headline: "Vielen Dank für Ihre Nachricht!",
+    greeting: `Hallo ${data.name},`,
+    body: `wir haben Ihre Anfrage zum Thema "${data.subject}" erhalten.
+
+Unser Team wird sich schnellstmöglich bei Ihnen melden – in der Regel innerhalb von 24 Stunden an Werktagen.
+
+Falls Sie dringende Fragen haben, erreichen Sie uns auch telefonisch unter +49 170 8004423.
+
+Mit freundlichen Grüßen
+Ihr MyDispatch-Team`,
+  }
+
+  return sendEmail({
+    to: data.to,
+    subject: `Ihre Anfrage bei MyDispatch: ${data.subject}`,
+    content,
+  })
+}
+
+/**
+ * Versende Buchungsbestätigung an Kunden
+ */
+export async function sendBookingConfirmation(data: {
+  to: string
+  customerName: string
+  bookingId: string
+  pickupAddress: string
+  dropoffAddress: string
+  pickupTime: string
+  price?: number
+  driverName?: string
+  companyName: string
+}): Promise<{ success: boolean; error?: string }> {
+  const priceText = data.price ? `\nPreis: ${data.price.toFixed(2)} €` : ""
+  const driverText = data.driverName ? `\nIhr Fahrer: ${data.driverName}` : ""
+
+  const content: EmailContent = {
+    headline: "Buchungsbestätigung",
+    greeting: `Hallo ${data.customerName},`,
+    body: `vielen Dank für Ihre Buchung bei ${data.companyName}!
+
+Ihre Fahrt wurde erfolgreich gebucht:
+
+Buchungsnummer: ${data.bookingId}
+Abholadresse: ${data.pickupAddress}
+Zieladresse: ${data.dropoffAddress}
+Abholzeit: ${data.pickupTime}${priceText}${driverText}
+
+Wir freuen uns auf Ihre Fahrt!
+
+Mit freundlichen Grüßen
+${data.companyName}`,
+  }
+
+  return sendEmail({
+    to: data.to,
+    subject: `Buchungsbestätigung #${data.bookingId} - ${data.companyName}`,
+    content,
+  })
+}
+
+/**
+ * Versende Rechnungs-E-Mail mit PDF-Link
+ */
+export async function sendInvoiceEmail(data: {
+  to: string
+  customerName: string
+  invoiceNumber: string
+  totalAmount: number
+  dueDate: string
+  pdfUrl?: string
+  companyName: string
+}): Promise<{ success: boolean; error?: string }> {
+  const content: EmailContent = {
+    headline: "Ihre Rechnung",
+    greeting: `Guten Tag ${data.customerName},`,
+    body: `anbei erhalten Sie Ihre Rechnung von ${data.companyName}.
+
+Rechnungsnummer: ${data.invoiceNumber}
+Gesamtbetrag: ${data.totalAmount.toFixed(2)} €
+Fällig am: ${data.dueDate}
+
+Bitte überweisen Sie den Betrag innerhalb der Zahlungsfrist auf das in der Rechnung angegebene Konto.
+
+Bei Fragen zur Rechnung stehen wir Ihnen gerne zur Verfügung.
+
+Mit freundlichen Grüßen
+${data.companyName}`,
+    buttonText: data.pdfUrl ? "Rechnung herunterladen" : undefined,
+    buttonUrl: data.pdfUrl,
+    footerNote: data.pdfUrl ? "Link zum PDF-Download:" : undefined,
+  }
+
+  return sendEmail({
+    to: data.to,
+    subject: `Rechnung ${data.invoiceNumber} - ${data.companyName}`,
+    content,
+  })
+}
+
+/**
+ * Versende Angebots-E-Mail mit Accept/Reject Links
+ */
+export async function sendQuoteEmail(data: {
+  to: string
+  customerName: string
+  quoteNumber: string
+  totalAmount: number
+  validUntil: string
+  description?: string
+  acceptUrl: string
+  rejectUrl: string
+  companyName: string
+}): Promise<{ success: boolean; error?: string }> {
+  const descriptionText = data.description ? `\n\nDetails:\n${data.description}` : ""
+
+  const content: EmailContent = {
+    headline: "Ihr Angebot",
+    greeting: `Guten Tag ${data.customerName},`,
+    body: `wir freuen uns, Ihnen folgendes Angebot zu unterbreiten:
+
+Angebotsnummer: ${data.quoteNumber}
+Gesamtbetrag: ${data.totalAmount.toFixed(2)} €
+Gültig bis: ${data.validUntil}${descriptionText}
+
+Klicken Sie auf "Angebot annehmen", um das Angebot zu bestätigen, oder auf "Angebot ablehnen", wenn Sie nicht interessiert sind.
+
+Bei Fragen stehen wir Ihnen gerne zur Verfügung.
+
+Mit freundlichen Grüßen
+${data.companyName}`,
+    buttonText: "Angebot annehmen",
+    buttonUrl: data.acceptUrl,
+    footerNote: `Nicht interessiert? Angebot ablehnen: ${data.rejectUrl}`,
+  }
+
+  return sendEmail({
+    to: data.to,
+    subject: `Angebot ${data.quoteNumber} - ${data.companyName}`,
+    content,
+  })
+}
+
+/**
+ * Versende Schichtabrechnung an Fahrer
+ */
+export async function sendShiftSummaryEmail(data: {
+  to: string
+  driverName: string
+  shiftDate: string
+  shiftStart: string
+  shiftEnd: string
+  totalBookings: number
+  totalRevenue: number
+  totalDistance: number
+  provision?: number
+  companyName: string
+}): Promise<{ success: boolean; error?: string }> {
+  const provisionText = data.provision ? `\nProvision (${data.provision}%): ${((data.totalRevenue * data.provision) / 100).toFixed(2)} €` : ""
+
+  const content: EmailContent = {
+    headline: "Schichtabrechnung",
+    greeting: `Hallo ${data.driverName},`,
+    body: `hier ist Ihre Schichtabrechnung für den ${data.shiftDate}:
+
+Schichtzeit: ${data.shiftStart} - ${data.shiftEnd}
+
+Zusammenfassung:
+• Fahrten: ${data.totalBookings}
+• Umsatz: ${data.totalRevenue.toFixed(2)} €
+• Gefahrene Kilometer: ${data.totalDistance.toFixed(1)} km${provisionText}
+
+Bei Fragen zu dieser Abrechnung wenden Sie sich bitte an Ihr Unternehmen.
+
+Mit freundlichen Grüßen
+${data.companyName}`,
+  }
+
+  return sendEmail({
+    to: data.to,
+    subject: `Schichtabrechnung ${data.shiftDate} - ${data.companyName}`,
+    content,
+  })
+}

@@ -398,6 +398,72 @@ export type Database = {
           },
         ]
       }
+      driver_shifts: {
+        Row: {
+          id: string
+          driver_id: string
+          company_id: string
+          shift_start: string
+          shift_end: string | null
+          breaks: Json | null
+          status: string
+          total_bookings: number | null
+          total_revenue: number | null
+          total_distance_km: number | null
+          notes: string | null
+          admin_notes: string | null
+          created_at: string | null
+          updated_at: string | null
+        }
+        Insert: {
+          id?: string
+          driver_id: string
+          company_id: string
+          shift_start: string
+          shift_end?: string | null
+          breaks?: Json | null
+          status?: string
+          total_bookings?: number | null
+          total_revenue?: number | null
+          total_distance_km?: number | null
+          notes?: string | null
+          admin_notes?: string | null
+          created_at?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          id?: string
+          driver_id?: string
+          company_id?: string
+          shift_start?: string
+          shift_end?: string | null
+          breaks?: Json | null
+          status?: string
+          total_bookings?: number | null
+          total_revenue?: number | null
+          total_distance_km?: number | null
+          notes?: string | null
+          admin_notes?: string | null
+          created_at?: string | null
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "driver_shifts_driver_id_fkey"
+            columns: ["driver_id"]
+            isOneToOne: false
+            referencedRelation: "drivers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "driver_shifts_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       invoices: {
         Row: {
           amount: number
@@ -896,4 +962,3 @@ export const Constants = {
     Enums: {},
   },
 } as const
-

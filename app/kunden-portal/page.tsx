@@ -271,10 +271,24 @@ interface Invoice {
   due_date: string
 }
 
+interface Quote {
+  id: string
+  quote_number: string
+  total_amount: number
+  status: string
+  description?: string
+  valid_until: string
+  created_at: string
+  company?: {
+    name: string
+  }
+}
+
 export default function CustomerPortalPage() {
   const [customer, setCustomer] = useState<CustomerAccount | null>(null)
   const [bookings, setBookings] = useState<Booking[]>([])
   const [invoices, setInvoices] = useState<Invoice[]>([])
+  const [quotes, setQuotes] = useState<Quote[]>([])
   const [loading, setLoading] = useState(true)
   const [activeTab, setActiveTab] = useState("fahrten")
   const supabaseRef = createClient()
@@ -293,14 +307,14 @@ export default function CustomerPortalPage() {
 
       // Lade Kundenaccount - prüfe zuerst customers Tabelle, dann customer_accounts
       let customerData = null
-      
+
       // 1. Prüfe customers Tabelle (für direkt verknüpfte Kunden)
       const { data: customerFromTable } = await supabase
         .from("customers")
         .select("*")
         .eq("user_id", user.id)
         .maybeSingle()
-      
+
       if (customerFromTable) {
         // Konvertiere customer zu customer_account Format
         customerData = {
@@ -323,7 +337,7 @@ export default function CustomerPortalPage() {
           .select("*")
           .eq("user_id", user.id)
           .maybeSingle()
-        
+
         if (customerAccountData) {
           customerData = customerAccountData
         }
@@ -343,7 +357,7 @@ export default function CustomerPortalPage() {
           .eq("customer_id", customerData.id)
           .order("pickup_time", { ascending: false })
           .limit(50)
-        
+
         if (bookingsData) {
           setBookings(bookingsData)
         }
@@ -358,6 +372,22 @@ export default function CustomerPortalPage() {
 
         if (invoicesData) {
           setInvoices(invoicesData)
+        }
+
+        // Lade Angebote
+        const { data: quotesData } = await supabase
+          .from("quotes")
+          .select(`
+            *,
+            company:companies(name)
+          `)
+          .eq("customer_id", customerData.id)
+          .in("status", ["sent", "accepted", "rejected"])
+          .order("created_at", { ascending: false })
+          .limit(20)
+
+        if (quotesData) {
+          setQuotes(quotesData)
         }
       } else {
         // Kein Kundenaccount gefunden - zeige Fehlermeldung oder leite zur Registrierung
@@ -400,7 +430,7 @@ export default function CustomerPortalPage() {
         description: "Das Dokument öffnet sich in einem neuen Fenster.",
         duration: 3000,
       })
-      
+
       // Erzeuge ein einfaches HTML-Dokument für den Beleg
       const receiptHTML = `
         <!DOCTYPE html>
@@ -431,12 +461,12 @@ export default function CustomerPortalPage() {
             <h1>Fahrbeleg</h1>
             <div class="company">${booking.company?.name || "MyDispatch"}</div>
           </div>
-          
+
           <div class="section">
             <div class="label">Datum & Uhrzeit</div>
             <div class="value">${format(new Date(booking.pickup_time), "EEEE, dd. MMMM yyyy 'um' HH:mm 'Uhr'", { locale: de })}</div>
           </div>
-          
+
           <div class="route">
             <div class="route-point">
               <div class="dot start"></div>
@@ -453,23 +483,23 @@ export default function CustomerPortalPage() {
               </div>
             </div>
           </div>
-          
+
           <div class="section">
             <div class="label">Passagiere</div>
             <div class="value">${booking.passengers} Person(en)</div>
           </div>
-          
+
           ${booking.driver ? `
           <div class="section">
             <div class="label">Fahrer</div>
             <div class="value">${booking.driver.first_name} ${booking.driver.last_name || ""}</div>
           </div>
           ` : ""}
-          
+
           <div class="total">
             Gesamtbetrag: ${safeNumber(booking.price).toFixed(2)} €
           </div>
-          
+
           <div class="footer">
             <p>Vielen Dank für Ihre Buchung!</p>
             <p>Erstellt am ${format(new Date(), "dd.MM.yyyy 'um' HH:mm 'Uhr'", { locale: de })}</p>
@@ -477,7 +507,7 @@ export default function CustomerPortalPage() {
         </body>
         </html>
       `
-      
+
       // Öffne ein neues Fenster mit dem Beleg und starte den Druck
       const printWindow = window.open("", "_blank")
       if (printWindow) {
@@ -508,7 +538,7 @@ export default function CustomerPortalPage() {
         description: "Das Dokument öffnet sich in einem neuen Fenster.",
         duration: 3000,
       })
-      
+
       // Erzeuge ein einfaches HTML-Dokument für die Rechnung
       const invoiceHTML = `
         <!DOCTYPE html>
@@ -539,7 +569,7 @@ export default function CustomerPortalPage() {
             <h1>Rechnung</h1>
             <div class="invoice-number">${invoice.invoice_number}</div>
           </div>
-          
+
           <div class="info-grid">
             <div class="section">
               <div class="label">Rechnungsdatum</div>
@@ -550,19 +580,19 @@ export default function CustomerPortalPage() {
               <div class="value">${format(new Date(invoice.due_date), "dd. MMMM yyyy", { locale: de })}</div>
             </div>
           </div>
-          
+
           <div class="section">
             <div class="label">Status</div>
             <span class="status ${invoice.status === "paid" ? "paid" : "open"}">
               ${invoice.status === "paid" ? "Bezahlt" : "Offen"}
             </span>
           </div>
-          
+
           <div class="amount-box">
             <div class="label" style="color: rgba(255,255,255,0.8);">Rechnungsbetrag</div>
             <div class="amount">${safeNumber(invoice.amount).toFixed(2)} €</div>
           </div>
-          
+
           <div class="footer">
             <p>Bei Fragen zu dieser Rechnung wenden Sie sich bitte an unseren Kundenservice.</p>
             <p>Erstellt am ${format(new Date(), "dd.MM.yyyy 'um' HH:mm 'Uhr'", { locale: de })}</p>
@@ -570,7 +600,7 @@ export default function CustomerPortalPage() {
         </body>
         </html>
       `
-      
+
       // Öffne ein neues Fenster mit der Rechnung und starte den Druck
       const printWindow = window.open("", "_blank")
       if (printWindow) {
@@ -690,10 +720,14 @@ export default function CustomerPortalPage() {
 
         {/* Tabs */}
         <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <TabsList className="grid w-full grid-cols-3">
+          <TabsList className="grid w-full grid-cols-4">
             <TabsTrigger value="fahrten" className="gap-2">
               <CarIcon className="h-4 w-4" />
               <span className="hidden sm:inline">Fahrten</span>
+            </TabsTrigger>
+            <TabsTrigger value="angebote" className="gap-2">
+              <FileTextIcon className="h-4 w-4" />
+              <span className="hidden sm:inline">Angebote</span>
             </TabsTrigger>
             <TabsTrigger value="rechnungen" className="gap-2">
               <FileTextIcon className="h-4 w-4" />
@@ -768,14 +802,113 @@ export default function CustomerPortalPage() {
                             <MessageSquareIcon className="h-4 w-4 mr-1" />
                             Feedback geben
                           </Button>
-                          <Button 
-                            variant="ghost" 
-                            size="sm" 
+                          <Button
+                            variant="ghost"
+                            size="sm"
                             className="text-muted-foreground"
                             onClick={() => handleDownloadReceipt(booking)}
                           >
                             <DownloadIcon className="h-4 w-4 mr-1" />
                             Beleg
+                          </Button>
+                        </div>
+                      )}
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            )}
+          </TabsContent>
+
+          {/* Angebote Tab */}
+          <TabsContent value="angebote" className="mt-4 space-y-4">
+            {quotes.length === 0 ? (
+              <Card>
+                <CardContent className="p-8 text-center">
+                  <FileTextIcon className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+                  <p className="text-muted-foreground">Keine offenen Angebote</p>
+                  <p className="text-sm text-muted-foreground/80 mt-1">Hier erscheinen Angebote, die Ihnen zugesendet wurden.</p>
+                </CardContent>
+              </Card>
+            ) : (
+              <div className="space-y-3">
+                {quotes.map((quote) => (
+                  <Card key={quote.id} className={quote.status === "sent" ? "border-primary/50" : ""}>
+                    <CardContent className="p-4">
+                      <div className="flex items-center justify-between mb-3">
+                        <div>
+                          <p className="font-medium">{quote.quote_number}</p>
+                          <p className="text-sm text-muted-foreground">
+                            {quote.company?.name || "Unbekannt"} • {format(new Date(quote.created_at), "dd.MM.yyyy", { locale: de })}
+                          </p>
+                        </div>
+                        <Badge
+                          variant={quote.status === "accepted" ? "default" : quote.status === "rejected" ? "destructive" : "secondary"}
+                          className={quote.status === "accepted" ? "bg-green-600" : ""}
+                        >
+                          {quote.status === "sent" && "Offen"}
+                          {quote.status === "accepted" && "Angenommen"}
+                          {quote.status === "rejected" && "Abgelehnt"}
+                        </Badge>
+                      </div>
+
+                      {quote.description && (
+                        <p className="text-sm text-muted-foreground mb-3">{quote.description}</p>
+                      )}
+
+                      <div className="flex items-center justify-between">
+                        <div className="text-sm text-muted-foreground">
+                          Gültig bis: {format(new Date(quote.valid_until), "dd.MM.yyyy", { locale: de })}
+                        </div>
+                        <p className="text-lg font-bold">{safeNumber(quote.total_amount).toFixed(2)} €</p>
+                      </div>
+
+                      {quote.status === "sent" && (
+                        <div className="mt-4 pt-3 border-t flex gap-2">
+                          <Button
+                            className="flex-1 bg-green-600 hover:bg-green-700"
+                            onClick={async () => {
+                              try {
+                                const res = await fetch(`/api/quotes/${quote.id}`, {
+                                  method: "PUT",
+                                  headers: { "Content-Type": "application/json" },
+                                  body: JSON.stringify({ status: "accepted" }),
+                                })
+                                if (res.ok) {
+                                  setQuotes(prev => prev.map(q =>
+                                    q.id === quote.id ? { ...q, status: "accepted" } : q
+                                  ))
+                                  toast.success("Angebot angenommen!")
+                                }
+                              } catch (err) {
+                                toast.error("Fehler beim Annehmen des Angebots")
+                              }
+                            }}
+                          >
+                            Annehmen
+                          </Button>
+                          <Button
+                            variant="outline"
+                            className="flex-1"
+                            onClick={async () => {
+                              try {
+                                const res = await fetch(`/api/quotes/${quote.id}`, {
+                                  method: "PUT",
+                                  headers: { "Content-Type": "application/json" },
+                                  body: JSON.stringify({ status: "rejected" }),
+                                })
+                                if (res.ok) {
+                                  setQuotes(prev => prev.map(q =>
+                                    q.id === quote.id ? { ...q, status: "rejected" } : q
+                                  ))
+                                  toast.success("Angebot abgelehnt")
+                                }
+                              } catch (err) {
+                                toast.error("Fehler beim Ablehnen des Angebots")
+                              }
+                            }}
+                          >
+                            Ablehnen
                           </Button>
                         </div>
                       )}
@@ -818,8 +951,8 @@ export default function CustomerPortalPage() {
                         </div>
                       </div>
                       <div className="mt-3 flex justify-end">
-                        <Button 
-                          variant="outline" 
+                        <Button
+                          variant="outline"
                           size="sm"
                           onClick={() => handleDownloadInvoice(invoice)}
                         >
