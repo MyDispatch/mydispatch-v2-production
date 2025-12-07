@@ -1,15 +1,17 @@
-{
+﻿{
   "$schema": "https://repomix.com/schema.json",
   "output": {
     "filePath": "repomix-output.txt",
     "style": "markdown",
-    "headerText": "AI AGENT MANDATORY CONTEXT - LIES ZUERST: docs/AI_AGENT_MANDATORY_CONTEXT.md"
+    "headerText": "AI AGENT MANDATORY CONTEXT - LIES ZUERST: docs/AI_AGENT_MANDATORY_CONTEXT.md und docs/PRODUCTION_SECRETS.md"
   },
   "include": [
     "docs/AI_AGENT_MANDATORY_CONTEXT.md",
+    "docs/PRODUCTION_SECRETS.md",
     "docs/SUPABASE_EMAIL_TEMPLATES.md",
     ".env.example",
     "middleware.ts",
+    "lib/tariff/**/*.ts",
     "app/auth/**/*.ts",
     "app/auth/**/*.tsx",
     "lib/supabase/**/*.ts",

@@ -28,6 +28,62 @@ Repository:     MyDispatch/mydispatch-v2-production
 Branch:         main (Primary), master (Sync)
 Domain:         my-dispatch.de
 Vercel Project: mydispatch-v2-production
+Project-ID:     mydispatch-v2-production-k7xy
+Owner:          mydispatchs-projects
+```
+
+### Vercel OIDC Claims (Production)
+
+```
+iss (Issuer):      https://oidc.vercel.com/mydispatchs-projects
+aud (Audience):    https://vercel.com/mydispatchs-projects
+sub (Subject):     owner:mydispatchs-projects:project:mydispatch-v2-production-k7xy:environment:production
+scope:             owner:mydispatchs-projects:project:mydispatch-v2-production-k7xy:environment:production
+```
+
+### AI Gateway
+
+```
+CLOUDFLARE_AI_GATEWAY: vck_6o9Uo7apryD9ulOUA2sSwA4rnWDavnt96qH1JPWJbi4LyXtc5R0Itg1v
+```
+
+### Postgres Datenbank (Supabase)
+
+```
+POSTGRES_PASSWORD:           BYhr9zh4vOTsDXkm
+POSTGRES_URL (Pooler):       postgres://postgres.ykfufejycdgwonrlbhzn:BYhr9zh4vOTsDXkm@aws-1-eu-central-1.pooler.supabase.com:6543/postgres?sslmode=require
+POSTGRES_PRISMA_URL:         postgres://postgres.ykfufejycdgwonrlbhzn:BYhr9zh4vOTsDXkm@aws-1-eu-central-1.pooler.supabase.com:6543/postgres?sslmode=require&pgbouncer=true
+POSTGRES_URL_NON_POOLING:    postgres://postgres.ykfufejycdgwonrlbhzn:BYhr9zh4vOTsDXkm@aws-1-eu-central-1.pooler.supabase.com:5432/postgres?sslmode=require
+```
+
+### Supabase Keys (Vollständig)
+
+```
+SUPABASE_PROJECT_ID:         ykfufejycdgwonrlbhzn
+SUPABASE_URL:                https://ykfufejycdgwonrlbhzn.supabase.co
+SUPABASE_ANON_KEY:           eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlrZnVmZWp5Y2Rnd29ucmxiaHpuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjM5ODQ0NjAsImV4cCI6MjA3OTU2MDQ2MH0.q4Zx-5bcDUWGKJbwqdQcy423thv6M5iZczM7M5SN8Y0
+SUPABASE_SERVICE_ROLE_KEY:   eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlrZnVmZWp5Y2Rnd29ucmxiaHpuIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc2Mzk4NDQ2MCwiZXhwIjoyMDc5NTYwNDYwfQ.j9vb-Vcp5VFpGTofFMkKgFP-wLVNtvlS1Cx0GDnll38
+SUPABASE_JWT_SECRET:         qA/FVx0XbRVj1BeNr0ZfX6oTcvhTaKs4S9NUcJBa6PBUr2Ec6/lFJiNDE3p6OnzgE421MyIaGlF9Q8f8rduxYw==
+```
+
+### Supabase Client Beispiele
+
+**JavaScript/Node.js:**
+
+```javascript
+import { createClient } from '@supabase/supabase-js'
+
+const supabase = createClient(
+  'https://ykfufejycdgwonrlbhzn.supabase.co',
+  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlrZnVmZWp5Y2Rnd29ucmxiaHpuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjM5ODQ0NjAsImV4cCI6MjA3OTU2MDQ2MH0.q4Zx-5bcDUWGKJbwqdQcy423thv6M5iZczM7M5SN8Y0'
+)
+```
+
+**cURL:**
+
+```bash
+curl 'https://ykfufejycdgwonrlbhzn.supabase.co/rest/v1/todos' \
+  -H "apikey: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlrZnVmZWp5Y2Rnd29ucmxiaHpuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjM5ODQ0NjAsImV4cCI6MjA3OTU2MDQ2MH0.q4Zx-5bcDUWGKJbwqdQcy423thv6M5iZczM7M5SN8Y0"
 ```
 
 ### Test-Benutzer

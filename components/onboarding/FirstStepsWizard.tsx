@@ -1,4 +1,4 @@
-"use client"
+﻿"use client"
 
 import { useState, useEffect, useCallback } from "react"
 import { motion, AnimatePresence } from "framer-motion"
@@ -40,7 +40,7 @@ const INITIAL_STEPS: Step[] = [
   },
   {
     id: "vehicle",
-    title: "Erstes Fahrzeug hinzufügen",
+    title: "Erstes Fahrzeug hinzufÃ¼gen",
     description: "Digitalisieren Sie Ihren Fuhrpark",
     icon: Car,
     href: "/fleet",
@@ -120,7 +120,7 @@ export function FirstStepsWizard({ onComplete, companyId }: FirstStepsWizardProp
     localStorage.setItem("mydispatch_wizard_progress", JSON.stringify(progressData))
   }, [])
 
-  // ECHTE API-Integration: Prüfe Datenbank auf vorhandene Einträge
+  // ECHTE API-Integration: PrÃ¼fe Datenbank auf vorhandene EintrÃ¤ge
   const checkStepProgressFromAPI = useCallback(async () => {
     if (!companyId) {
       loadStepProgressFromStorage()
@@ -132,27 +132,27 @@ export function FirstStepsWizard({ onComplete, companyId }: FirstStepsWizardProp
     try {
       const supabase = createClient()
 
-      // Parallele Abfragen für maximale Performance
+      // Parallele Abfragen fÃ¼r maximale Performance
       const [driversResult, vehiclesResult, bookingsResult, invoicesResult] = await Promise.all([
-        // Prüfe ob mindestens 1 Fahrer existiert
+        // PrÃ¼fe ob mindestens 1 Fahrer existiert
         supabase
           .from("drivers")
           .select("id", { count: "exact", head: true })
           .eq("company_id", companyId)
           .limit(1),
-        // Prüfe ob mindestens 1 Fahrzeug existiert
+        // PrÃ¼fe ob mindestens 1 Fahrzeug existiert
         supabase
           .from("vehicles")
           .select("id", { count: "exact", head: true })
           .eq("company_id", companyId)
           .limit(1),
-        // Prüfe ob mindestens 1 Buchung existiert
+        // PrÃ¼fe ob mindestens 1 Buchung existiert
         supabase
           .from("bookings")
           .select("id", { count: "exact", head: true })
           .eq("company_id", companyId)
           .limit(1),
-        // Prüfe ob mindestens 1 Rechnung existiert
+        // PrÃ¼fe ob mindestens 1 Rechnung existiert
         supabase
           .from("invoices")
           .select("id", { count: "exact", head: true })
@@ -179,11 +179,11 @@ export function FirstStepsWizard({ onComplete, companyId }: FirstStepsWizardProp
       setSteps(updatedSteps)
       saveStepProgress(updatedSteps)
 
-      // Prüfe ob alle Schritte jetzt abgeschlossen sind
+      // PrÃ¼fe ob alle Schritte jetzt abgeschlossen sind
       const allNowCompleted = updatedSteps.every((s) => s.completed)
       if (allNowCompleted && !allCompleted) {
-        toast.success("Glückwunsch! Alle ersten Schritte abgeschlossen! 🎉", {
-          description: "Sie haben die wichtigsten Grundlagen für MyDispatch eingerichtet.",
+        toast.success("GlÃ¼ckwunsch! Alle ersten Schritte abgeschlossen! ðŸŽ‰", {
+          description: "Sie haben die wichtigsten Grundlagen fÃ¼r MyDispatch eingerichtet.",
           duration: 5000,
         })
       }
@@ -196,11 +196,11 @@ export function FirstStepsWizard({ onComplete, companyId }: FirstStepsWizardProp
     }
   }, [companyId, allCompleted, loadStepProgressFromStorage, saveStepProgress])
 
-  // Initial und bei Änderungen API-Status prüfen
+  // Initial und bei Ã„nderungen API-Status prÃ¼fen
   useEffect(() => {
     if (!isVisible || !companyId) return
 
-    // Sofort beim Anzeigen prüfen
+    // Sofort beim Anzeigen prÃ¼fen
     checkStepProgressFromAPI()
 
     // Alle 30 Sekunden automatisch aktualisieren wenn sichtbar
@@ -213,7 +213,7 @@ export function FirstStepsWizard({ onComplete, companyId }: FirstStepsWizardProp
     return () => clearInterval(interval)
   }, [isVisible, companyId, checkStepProgressFromAPI])
 
-  // Bei Tab-Wechsel zurück zur Seite: Status aktualisieren
+  // Bei Tab-Wechsel zurÃ¼ck zur Seite: Status aktualisieren
   useEffect(() => {
     const handleVisibilityChange = () => {
       if (document.visibilityState === "visible" && isVisible && companyId) {
@@ -243,14 +243,13 @@ export function FirstStepsWizard({ onComplete, companyId }: FirstStepsWizardProp
 
   if (!isVisible) return null
 
-  return (
+return (
     <AnimatePresence>
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, y: 20 }}
-        className={`fixed bottom-6 right-6 z-50 ${isMinimized ? "w-auto" : "w-[420px]"}`}
-      >
+        className={`fixed bottom-4 right-4 z-50 sm:bottom-6 sm:right-6 ${isMinimized ? "w-auto" : "w-[calc(100%-2rem)] sm:w-[380px] md:w-[420px] max-w-[420px]"}`}>
         {isMinimized ? (
           <Button
             onClick={() => setIsMinimized(false)}
@@ -262,10 +261,10 @@ export function FirstStepsWizard({ onComplete, companyId }: FirstStepsWizardProp
           </Button>
         ) : (
           <Card className="shadow-2xl border-2 border-primary/20">
-            <CardHeader className="pb-4">
-              <div className="flex items-start justify-between">
+            <CardHeader className="pb-4 px-3 sm:px-6">
+              <div className="flex flex-col sm:flex-row items-start sm:justify-between gap-3">
                 <div className="flex items-center gap-3">
-                  <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center">
+                  <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
                     <Sparkles className="h-5 w-5 text-primary" />
                   </div>
                   <div>
@@ -275,7 +274,7 @@ export function FirstStepsWizard({ onComplete, companyId }: FirstStepsWizardProp
                     </CardDescription>
                   </div>
                 </div>
-                <div className="flex gap-1">
+                <div className="flex gap-1 flex-wrap justify-end w-full sm:w-auto">
                   <Button
                     variant="ghost"
                     size="sm"
@@ -300,7 +299,7 @@ export function FirstStepsWizard({ onComplete, companyId }: FirstStepsWizardProp
                     onClick={handleDismiss}
                     className="h-8 px-2 text-muted-foreground"
                   >
-                    Schließen
+                    SchlieÃŸen
                   </Button>
                 </div>
               </div>
@@ -315,13 +314,13 @@ export function FirstStepsWizard({ onComplete, companyId }: FirstStepsWizardProp
                 >
                   <Badge className="bg-success text-success-foreground">
                     <CheckCircle2 className="mr-1 h-3 w-3" />
-                    Alle Schritte abgeschlossen! 🎉
+                    Alle Schritte abgeschlossen! ðŸŽ‰
                   </Badge>
                 </motion.div>
               )}
             </CardHeader>
 
-            <CardContent className="space-y-2">
+            <CardContent className="space-y-2 px-3 sm:px-6">
               {steps.map((step, index) => {
                 const Icon = step.icon
                 return (
@@ -372,7 +371,7 @@ export function FirstStepsWizard({ onComplete, companyId }: FirstStepsWizardProp
                   size="lg"
                 >
                   <CheckCircle2 className="mr-2 h-5 w-5" />
-                  Erste Schritte abschließen
+                  Erste Schritte abschlieÃŸen
                 </Button>
               )}
             </CardContent>
@@ -382,4 +381,7 @@ export function FirstStepsWizard({ onComplete, companyId }: FirstStepsWizardProp
     </AnimatePresence>
   )
 }
+
+
+
 

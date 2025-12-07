@@ -1,0 +1,142 @@
+{
+  "timestamp": "2025-12-07T20:31:38.469Z",
+  "summary": {
+    "passed": 27,
+    "warnings": 2,
+    "errors": 2,
+    "suggestions": 0
+  },
+  "details": {
+    "errors": [
+      {
+        "category": "ENV",
+        "message": "STRIPE_SECRET_KEY fehlt in .env.local"
+      },
+      {
+        "category": "ENV",
+        "message": "STRIPE_WEBHOOK_SECRET fehlt in .env.local"
+      }
+    ],
+    "warnings": [
+      {
+        "category": "TS",
+        "message": "13 TypeScript-Warnungen (meist unused variables)"
+      },
+      {
+        "category": "MOBILE",
+        "message": "DashboardTourWrapper.tsx hat keine responsive Klassen"
+      }
+    ],
+    "suggestions": [],
+    "passed": [
+      {
+        "category": "ENV",
+        "message": "NEXT_PUBLIC_SUPABASE_URL konfiguriert"
+      },
+      {
+        "category": "ENV",
+        "message": "NEXT_PUBLIC_SUPABASE_ANON_KEY konfiguriert"
+      },
+      {
+        "category": "DEPS",
+        "message": "@supabase/supabase-js installiert"
+      },
+      {
+        "category": "DEPS",
+        "message": "@supabase/ssr installiert"
+      },
+      {
+        "category": "DEPS",
+        "message": "next installiert"
+      },
+      {
+        "category": "DEPS",
+        "message": "react installiert"
+      },
+      {
+        "category": "DEPS",
+        "message": "stripe installiert"
+      },
+      {
+        "category": "DEPS",
+        "message": "jspdf installiert"
+      },
+      {
+        "category": "DESIGN",
+        "message": "Keine hardcodierten Farben gefunden"
+      },
+      {
+        "category": "BUTTON",
+        "message": "V28Button.tsx vorhanden"
+      },
+      {
+        "category": "BUTTON",
+        "message": "Button-Nutzung: 1 V28Button, 23 regular"
+      },
+      {
+        "category": "MOBILE",
+        "message": "DashboardTour.tsx ist responsive"
+      },
+      {
+        "category": "MOBILE",
+        "message": "FirstStepsWizard.tsx ist responsive"
+      },
+      {
+        "category": "API",
+        "message": "auth/create-driver/route.ts vorhanden"
+      },
+      {
+        "category": "API",
+        "message": "billing-portal/route.ts vorhanden"
+      },
+      {
+        "category": "API",
+        "message": "contact/route.ts vorhanden"
+      },
+      {
+        "category": "SUPABASE",
+        "message": "Middleware nutzt @supabase/ssr"
+      },
+      {
+        "category": "SUPABASE",
+        "message": "Master Account Bypass konfiguriert"
+      },
+      {
+        "category": "SUPABASE",
+        "message": "Supabase Client vorhanden"
+      },
+      {
+        "category": "SEO",
+        "message": "Metadata in layout.tsx vorhanden"
+      },
+      {
+        "category": "SEO",
+        "message": "robots.ts vorhanden"
+      },
+      {
+        "category": "SEO",
+        "message": "sitemap.ts vorhanden"
+      },
+      {
+        "category": "CRON",
+        "message": "6 Cron Jobs konfiguriert"
+      },
+      {
+        "category": "TARIF",
+        "message": "Master Account in access-control.ts konfiguriert"
+      },
+      {
+        "category": "TARIF",
+        "message": "hasFeature Funktion vorhanden"
+      },
+      {
+        "category": "AI-DOC",
+        "message": "AI_AGENT_MANDATORY_CONTEXT.md vorhanden"
+      },
+      {
+        "category": "AI-DOC",
+        "message": "repomix.config.json referenziert Mandatory Context"
+      }
+    ]
+  }
+}

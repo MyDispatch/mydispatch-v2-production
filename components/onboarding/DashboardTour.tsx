@@ -239,9 +239,9 @@ export function DashboardTour({ onComplete, onSkip }: DashboardTourProps) {
             className="fixed z-[102]"
             style={getTooltipPosition()}
           >
-            <Card className="w-[400px] shadow-2xl border-2 border-primary/20">
-              <CardHeader className="pb-3 relative">
-                <div className="flex items-start justify-between gap-5">
+            <Card className="w-[calc(100vw-2rem)] sm:w-[380px] md:w-[400px] max-w-[400px] shadow-2xl border-2 border-primary/20">
+              <CardHeader className="pb-3 relative px-3 sm:px-6">
+                <div className="flex flex-col sm:flex-row items-start justify-between gap-3 sm:gap-5">
                   <div className="flex items-center gap-2">
                     <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center">
                       <Sparkles className="h-4 w-4 text-primary" />
@@ -265,7 +265,7 @@ export function DashboardTour({ onComplete, onSkip }: DashboardTourProps) {
                 <Progress value={progress} className="mt-3" />
               </CardHeader>
 
-              <CardContent className="space-y-4">
+              <CardContent className="space-y-4 px-3 sm:px-6">
                 <p className="text-sm text-muted-foreground leading-relaxed">
                   {currentStepData.description}
                 </p>
@@ -284,17 +284,17 @@ export function DashboardTour({ onComplete, onSkip }: DashboardTourProps) {
                   </Button>
                 )}
 
-                <div className="flex items-center justify-between gap-2 pt-2">
+                <div className="flex flex-col sm:flex-row items-center justify-between gap-2 pt-2">
                   <Button
                     variant="ghost"
                     size="sm"
                     onClick={handleSkip}
-                    className="text-muted-foreground"
+                    className="text-muted-foreground order-2 sm:order-1 w-full sm:w-auto"
                   >
                     Tour überspringen
                   </Button>
 
-                  <div className="flex gap-2">
+                  <div className="flex gap-2 order-1 sm:order-2 w-full sm:w-auto justify-end">
                     {currentStep > 0 && (
                       <Button variant="outline" size="sm" onClick={handlePrevious}>
                         <ArrowLeft className="mr-2 h-4 w-4" />
@@ -324,4 +324,3 @@ export function DashboardTour({ onComplete, onSkip }: DashboardTourProps) {
     </AnimatePresence>
   )
 }
-
