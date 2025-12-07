@@ -1,8 +1,8 @@
-/**
+﻿/**
  * SYSTEMWEITER FOOTER
  * ===================
- * UI-Library-Komponente für systemweite Verwendung
- * NIEMALS duplizieren oder abweichen
+ * UI-Library-Komponente fuer systemweite Verwendung
+ * CI-Blau Hintergrund + Weisse Schrift
  */
 
 "use client"
@@ -17,22 +17,16 @@ export interface FooterProps {
 
 export function Footer({ className, variant = "default" }: FooterProps) {
   return (
-    <footer
-      className={cn(
-        "border-t bg-background",
-        className
-      )}
-    >
-      <div className="container py-8">
+    <footer className={cn("bg-primary py-8", className)}>
+      <div className="container">
         <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
-          <Logo />
-          <div className="text-sm text-muted-foreground">
+          <Logo className="brightness-0 invert" />
+          <div className="text-sm text-white/80">
             <p>MyDispatch - Professionelle Fahrdienst-Software</p>
-            <p>Einfach. Übersichtlich. Vollständig. Günstig.</p>
+            <p>Einfach. Uebersichtlich. Vollstaendig. Guenstig.</p>
           </div>
         </div>
       </div>
     </footer>
   )
 }
-
