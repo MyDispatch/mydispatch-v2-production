@@ -3,7 +3,7 @@
 /**
  * MyDispatch - System-Wide Harmonization & Integration
  * Session 11: Final Phase - Complete Integration Across All Perfect-Fit Apps
- * 
+ *
  * Integrates:
  * - Vercel (✅ Session 10 complete)
  * - GitHub Actions (✅ Session 9 complete)
@@ -14,9 +14,9 @@
  * - Next.js (✅ Session 8 complete)
  */
 
-const fs = require('fs');
-const path = require('path');
-const { execSync } = require('child_process');
+const fs = require('fs')
+const path = require('path')
+const { execSync } = require('child_process')
 
 const colors = {
   reset: '\x1b[0m',
@@ -26,7 +26,7 @@ const colors = {
   blue: '\x1b[34m',
   cyan: '\x1b[36m',
   bold: '\x1b[1m',
-};
+}
 
 const log = {
   success: (msg) => console.log(`${colors.green}✅ ${msg}${colors.reset}`),
@@ -34,9 +34,9 @@ const log = {
   warn: (msg) => console.log(`${colors.yellow}⚠️  ${msg}${colors.reset}`),
   info: (msg) => console.log(`${colors.blue}ℹ️  ${msg}${colors.reset}`),
   header: (msg) => console.log(`\n${colors.bold}${colors.cyan}## ${msg}${colors.reset}`),
-};
+}
 
-let harmonizationReport = {
+const harmonizationReport = {
   timestamp: new Date().toISOString(),
   phase: 6,
   components: {
@@ -51,54 +51,55 @@ let harmonizationReport = {
   issues: [],
   recommendations: [],
   passed: [],
-};
+}
 
 // ============================================================================
 // 1. VERCEL VERIFICATION (from Session 10)
 // ============================================================================
 
 function verifyVercel() {
-  log.header('1️⃣  Vercel Integration Verification');
+  log.header('1️⃣  Vercel Integration Verification')
 
-  harmonizationReport.components.vercel.checks++;
+  harmonizationReport.components.vercel.checks++
 
   // Check vercel.json exists
   if (!fs.existsSync('vercel.json')) {
-    log.error('vercel.json not found');
-    harmonizationReport.components.vercel.status = 'FAILED';
-    return;
+    log.error('vercel.json not found')
+    harmonizationReport.components.vercel.status = 'FAILED'
+    return
   }
 
   try {
-    const vercelConfig = JSON.parse(fs.readFileSync('vercel.json', 'utf-8'));
-    
+    const vercelConfig = JSON.parse(fs.readFileSync('vercel.json', 'utf-8'))
+
     // Check cron jobs
     if (vercelConfig.crons && vercelConfig.crons.length >= 6) {
-      log.success(`Cron jobs configured: ${vercelConfig.crons.length}`);
-      harmonizationReport.components.vercel.passed++;
+      log.success(`Cron jobs configured: ${vercelConfig.crons.length}`)
+      harmonizationReport.components.vercel.passed++
     }
 
     // Check functions
     if (vercelConfig.functions) {
-      log.success('Serverless functions configured');
-      harmonizationReport.components.vercel.passed++;
+      log.success('Serverless functions configured')
+      harmonizationReport.components.vercel.passed++
     }
 
     // Check env vars in .env.example
     if (fs.existsSync('.env.example')) {
-      const envContent = fs.readFileSync('.env.example', 'utf-8');
+      const envContent = fs.readFileSync('.env.example', 'utf-8')
       if (envContent.includes('VERCEL_') || envContent.includes('NEXT_PUBLIC_')) {
-        log.success('Vercel environment variables documented');
-        harmonizationReport.components.vercel.passed++;
+        log.success('Vercel environment variables documented')
+        harmonizationReport.components.vercel.passed++
       }
     }
 
-    harmonizationReport.components.vercel.status = 'OPERATIONAL';
-    log.info(`Vercel Status: ${colors.green}OPERATIONAL${colors.reset} (Score: ${harmonizationReport.components.vercel.passed}/${harmonizationReport.components.vercel.checks})`);
-
+    harmonizationReport.components.vercel.status = 'OPERATIONAL'
+    log.info(
+      `Vercel Status: ${colors.green}OPERATIONAL${colors.reset} (Score: ${harmonizationReport.components.vercel.passed}/${harmonizationReport.components.vercel.checks})`
+    )
   } catch (err) {
-    log.error('Failed to verify Vercel config: ' + err.message);
-    harmonizationReport.components.vercel.status = 'FAILED';
+    log.error('Failed to verify Vercel config: ' + err.message)
+    harmonizationReport.components.vercel.status = 'FAILED'
   }
 }
 
@@ -107,37 +108,39 @@ function verifyVercel() {
 // ============================================================================
 
 function verifySuabase() {
-  log.header('2️⃣  Supabase Integration Verification');
+  log.header('2️⃣  Supabase Integration Verification')
 
-  harmonizationReport.components.supabase.checks++;
+  harmonizationReport.components.supabase.checks++
 
   // Check migrations
   if (!fs.existsSync('supabase/migrations')) {
-    log.error('Migrations directory not found');
-    harmonizationReport.components.supabase.status = 'FAILED';
-    return;
+    log.error('Migrations directory not found')
+    harmonizationReport.components.supabase.status = 'FAILED'
+    return
   }
 
-  const migrations = fs.readdirSync('supabase/migrations');
-  log.info(`Migrations found: ${migrations.length}`);
-  harmonizationReport.components.supabase.passed++;
+  const migrations = fs.readdirSync('supabase/migrations')
+  log.info(`Migrations found: ${migrations.length}`)
+  harmonizationReport.components.supabase.passed++
 
   // Check RLS migration exists
-  if (migrations.some(m => m.includes('enhanced_rls_security') || m.includes('rls'))) {
-    log.success('RLS security migration present');
-    harmonizationReport.components.supabase.passed++;
+  if (migrations.some((m) => m.includes('enhanced_rls_security') || m.includes('rls'))) {
+    log.success('RLS security migration present')
+    harmonizationReport.components.supabase.passed++
   } else {
-    log.warn('New RLS security migration detected - needs deployment');
+    log.warn('New RLS security migration detected - needs deployment')
   }
 
   // Check Supabase client setup
   if (fs.existsSync('lib/supabase/server.ts') && fs.existsSync('lib/supabase/client.ts')) {
-    log.success('Server/Client Supabase clients configured');
-    harmonizationReport.components.supabase.passed++;
+    log.success('Server/Client Supabase clients configured')
+    harmonizationReport.components.supabase.passed++
   }
 
-  harmonizationReport.components.supabase.status = 'OPERATIONAL';
-  log.info(`Supabase Status: ${colors.green}OPERATIONAL${colors.reset} (Score: ${harmonizationReport.components.supabase.passed}/${harmonizationReport.components.supabase.checks})`);
+  harmonizationReport.components.supabase.status = 'OPERATIONAL'
+  log.info(
+    `Supabase Status: ${colors.green}OPERATIONAL${colors.reset} (Score: ${harmonizationReport.components.supabase.passed}/${harmonizationReport.components.supabase.checks})`
+  )
 }
 
 // ============================================================================
@@ -145,36 +148,38 @@ function verifySuabase() {
 // ============================================================================
 
 function verifyStripe() {
-  log.header('3️⃣  Stripe Integration Verification');
+  log.header('3️⃣  Stripe Integration Verification')
 
-  harmonizationReport.components.stripe.checks++;
+  harmonizationReport.components.stripe.checks++
 
   // Check Stripe config
   if (fs.existsSync('lib/stripe-config.ts')) {
-    const content = fs.readFileSync('lib/stripe-config.ts', 'utf-8');
-    log.success('Stripe config file present');
-    harmonizationReport.components.stripe.passed++;
+    const content = fs.readFileSync('lib/stripe-config.ts', 'utf-8')
+    log.success('Stripe config file present')
+    harmonizationReport.components.stripe.passed++
 
     if (content.includes('webhookSecret') || content.includes('WEBHOOK_SECRET')) {
-      log.success('Webhook secret configuration found');
-      harmonizationReport.components.stripe.passed++;
+      log.success('Webhook secret configuration found')
+      harmonizationReport.components.stripe.passed++
     }
   }
 
   // Check webhook endpoint
   if (fs.existsSync('app/api/webhooks/stripe/route.ts')) {
-    const webhookContent = fs.readFileSync('app/api/webhooks/stripe/route.ts', 'utf-8');
-    
+    const webhookContent = fs.readFileSync('app/api/webhooks/stripe/route.ts', 'utf-8')
+
     if (webhookContent.includes('constructEvent')) {
-      log.success('Stripe webhook signature verification enabled');
-      harmonizationReport.components.stripe.passed++;
+      log.success('Stripe webhook signature verification enabled')
+      harmonizationReport.components.stripe.passed++
     } else {
-      log.warn('Webhook verification implementation not found');
+      log.warn('Webhook verification implementation not found')
     }
   }
 
-  harmonizationReport.components.stripe.status = 'OPERATIONAL';
-  log.info(`Stripe Status: ${colors.green}OPERATIONAL${colors.reset} (Score: ${harmonizationReport.components.stripe.passed}/${harmonizationReport.components.stripe.checks})`);
+  harmonizationReport.components.stripe.status = 'OPERATIONAL'
+  log.info(
+    `Stripe Status: ${colors.green}OPERATIONAL${colors.reset} (Score: ${harmonizationReport.components.stripe.passed}/${harmonizationReport.components.stripe.checks})`
+  )
 }
 
 // ============================================================================
@@ -182,35 +187,37 @@ function verifyStripe() {
 // ============================================================================
 
 function verifyOpenAI() {
-  log.header('4️⃣  OpenAI/AI SDK Verification');
+  log.header('4️⃣  OpenAI/AI SDK Verification')
 
-  harmonizationReport.components.openai.checks++;
+  harmonizationReport.components.openai.checks++
 
   // Check for AI SDK usage
   if (fs.existsSync('scripts/bots/master-bot.js')) {
-    const botContent = fs.readFileSync('scripts/bots/master-bot.js', 'utf-8');
-    
+    const botContent = fs.readFileSync('scripts/bots/master-bot.js', 'utf-8')
+
     if (botContent.includes('ai-sdk')) {
-      log.success('AI SDK integration present');
-      harmonizationReport.components.openai.passed++;
+      log.success('AI SDK integration present')
+      harmonizationReport.components.openai.passed++
     }
 
     if (botContent.includes('openai') || botContent.includes('OpenAI')) {
-      log.success('OpenAI provider configured');
-      harmonizationReport.components.openai.passed++;
+      log.success('OpenAI provider configured')
+      harmonizationReport.components.openai.passed++
     }
 
     // Count bots
-    const botRegex = /new Agent\(|register.*Agent|createBot/g;
-    const botMatches = botContent.match(botRegex) || [];
+    const botRegex = /new Agent\(|register.*Agent|createBot/g
+    const botMatches = botContent.match(botRegex) || []
     if (botMatches.length >= 4) {
-      log.success(`${botMatches.length} autonomous bots configured`);
-      harmonizationReport.components.openai.passed++;
+      log.success(`${botMatches.length} autonomous bots configured`)
+      harmonizationReport.components.openai.passed++
     }
   }
 
-  harmonizationReport.components.openai.status = 'OPERATIONAL';
-  log.info(`OpenAI Status: ${colors.green}OPERATIONAL${colors.reset} (Score: ${harmonizationReport.components.openai.passed}/${harmonizationReport.components.openai.checks})`);
+  harmonizationReport.components.openai.status = 'OPERATIONAL'
+  log.info(
+    `OpenAI Status: ${colors.green}OPERATIONAL${colors.reset} (Score: ${harmonizationReport.components.openai.passed}/${harmonizationReport.components.openai.checks})`
+  )
 }
 
 // ============================================================================
@@ -218,34 +225,36 @@ function verifyOpenAI() {
 // ============================================================================
 
 function verifyGitHub() {
-  log.header('5️⃣  GitHub Actions Verification');
+  log.header('5️⃣  GitHub Actions Verification')
 
-  harmonizationReport.components.github.checks++;
+  harmonizationReport.components.github.checks++
 
   if (!fs.existsSync('.github/workflows')) {
-    log.warn('GitHub workflows directory not found');
-    return;
+    log.warn('GitHub workflows directory not found')
+    return
   }
 
-  const workflows = fs.readdirSync('.github/workflows');
-  log.info(`Workflows found: ${workflows.length}`);
-  harmonizationReport.components.github.passed++;
+  const workflows = fs.readdirSync('.github/workflows')
+  log.info(`Workflows found: ${workflows.length}`)
+  harmonizationReport.components.github.passed++
 
-  const hasQuality = workflows.some(w => w.includes('quality') || w.includes('lint'));
-  const hasDeployment = workflows.some(w => w.includes('deploy') || w.includes('pipeline'));
+  const hasQuality = workflows.some((w) => w.includes('quality') || w.includes('lint'))
+  const hasDeployment = workflows.some((w) => w.includes('deploy') || w.includes('pipeline'))
 
   if (hasQuality) {
-    log.success('Quality gate workflow present');
-    harmonizationReport.components.github.passed++;
+    log.success('Quality gate workflow present')
+    harmonizationReport.components.github.passed++
   }
 
   if (hasDeployment) {
-    log.success('Deployment pipeline workflow present');
-    harmonizationReport.components.github.passed++;
+    log.success('Deployment pipeline workflow present')
+    harmonizationReport.components.github.passed++
   }
 
-  harmonizationReport.components.github.status = 'OPERATIONAL';
-  log.info(`GitHub Actions Status: ${colors.green}OPERATIONAL${colors.reset} (Score: ${harmonizationReport.components.github.passed}/${harmonizationReport.components.github.checks})`);
+  harmonizationReport.components.github.status = 'OPERATIONAL'
+  log.info(
+    `GitHub Actions Status: ${colors.green}OPERATIONAL${colors.reset} (Score: ${harmonizationReport.components.github.passed}/${harmonizationReport.components.github.checks})`
+  )
 }
 
 // ============================================================================
@@ -253,31 +262,33 @@ function verifyGitHub() {
 // ============================================================================
 
 function verifyWebRTC() {
-  log.header('6️⃣  WebRTC Integration Verification');
+  log.header('6️⃣  WebRTC Integration Verification')
 
-  harmonizationReport.components.webrtc.checks++;
+  harmonizationReport.components.webrtc.checks++
 
   if (fs.existsSync('lib/video/video-call.ts')) {
-    const videoContent = fs.readFileSync('lib/video/video-call.ts', 'utf-8');
-    
+    const videoContent = fs.readFileSync('lib/video/video-call.ts', 'utf-8')
+
     if (videoContent.includes('RTCPeerConnection') || videoContent.includes('WebRTC')) {
-      log.success('WebRTC peer connection configured');
-      harmonizationReport.components.webrtc.passed++;
+      log.success('WebRTC peer connection configured')
+      harmonizationReport.components.webrtc.passed++
     }
 
     if (videoContent.includes('STUN') || videoContent.includes('iceServers')) {
-      log.success('ICE servers (STUN/TURN) configured');
-      harmonizationReport.components.webrtc.passed++;
+      log.success('ICE servers (STUN/TURN) configured')
+      harmonizationReport.components.webrtc.passed++
     }
 
     if (videoContent.includes('Supabase') || videoContent.includes('signaling')) {
-      log.success('Signaling via Supabase Realtime');
-      harmonizationReport.components.webrtc.passed++;
+      log.success('Signaling via Supabase Realtime')
+      harmonizationReport.components.webrtc.passed++
     }
   }
 
-  harmonizationReport.components.webrtc.status = 'OPERATIONAL';
-  log.info(`WebRTC Status: ${colors.green}OPERATIONAL${colors.reset} (Score: ${harmonizationReport.components.webrtc.passed}/${harmonizationReport.components.webrtc.checks})`);
+  harmonizationReport.components.webrtc.status = 'OPERATIONAL'
+  log.info(
+    `WebRTC Status: ${colors.green}OPERATIONAL${colors.reset} (Score: ${harmonizationReport.components.webrtc.passed}/${harmonizationReport.components.webrtc.checks})`
+  )
 }
 
 // ============================================================================
@@ -285,39 +296,41 @@ function verifyWebRTC() {
 // ============================================================================
 
 function verifyNextJS() {
-  log.header('7️⃣  Next.js Framework Verification');
+  log.header('7️⃣  Next.js Framework Verification')
 
-  harmonizationReport.components.nextjs.checks++;
+  harmonizationReport.components.nextjs.checks++
 
   // Check package.json
   if (fs.existsSync('package.json')) {
-    const pkgJson = JSON.parse(fs.readFileSync('package.json', 'utf-8'));
-    
+    const pkgJson = JSON.parse(fs.readFileSync('package.json', 'utf-8'))
+
     if (pkgJson.dependencies?.['next']) {
-      const nextVersion = pkgJson.dependencies['next'];
-      log.success(`Next.js ${nextVersion} installed`);
-      harmonizationReport.components.nextjs.passed++;
+      const nextVersion = pkgJson.dependencies['next']
+      log.success(`Next.js ${nextVersion} installed`)
+      harmonizationReport.components.nextjs.passed++
     }
 
     if (pkgJson.dependencies?.['react']) {
-      const reactVersion = pkgJson.dependencies['react'];
-      log.success(`React ${reactVersion} installed`);
-      harmonizationReport.components.nextjs.passed++;
+      const reactVersion = pkgJson.dependencies['react']
+      log.success(`React ${reactVersion} installed`)
+      harmonizationReport.components.nextjs.passed++
     }
   }
 
   // Check next.config
   if (fs.existsSync('next.config.mjs')) {
-    const nextConfig = fs.readFileSync('next.config.mjs', 'utf-8');
-    
+    const nextConfig = fs.readFileSync('next.config.mjs', 'utf-8')
+
     if (nextConfig.includes('headers') || nextConfig.includes('security')) {
-      log.success('Security headers configured in next.config');
-      harmonizationReport.components.nextjs.passed++;
+      log.success('Security headers configured in next.config')
+      harmonizationReport.components.nextjs.passed++
     }
   }
 
-  harmonizationReport.components.nextjs.status = 'OPERATIONAL';
-  log.info(`Next.js Status: ${colors.green}OPERATIONAL${colors.reset} (Score: ${harmonizationReport.components.nextjs.passed}/${harmonizationReport.components.nextjs.checks})`);
+  harmonizationReport.components.nextjs.status = 'OPERATIONAL'
+  log.info(
+    `Next.js Status: ${colors.green}OPERATIONAL${colors.reset} (Score: ${harmonizationReport.components.nextjs.passed}/${harmonizationReport.components.nextjs.checks})`
+  )
 }
 
 // ============================================================================
@@ -325,37 +338,37 @@ function verifyNextJS() {
 // ============================================================================
 
 function verifyCrossAppIntegration() {
-  log.header('🔗 Cross-App Integration Verification');
+  log.header('🔗 Cross-App Integration Verification')
 
   // Check env file has all integrations
   if (fs.existsSync('.env.example')) {
-    const envContent = fs.readFileSync('.env.example', 'utf-8');
-    
+    const envContent = fs.readFileSync('.env.example', 'utf-8')
+
     const checks = [
       { name: 'Supabase', pattern: 'SUPABASE_' },
       { name: 'Stripe', pattern: 'STRIPE_' },
       { name: 'Vercel', pattern: 'VERCEL_' },
       { name: 'OpenAI', pattern: 'OPENAI_' },
       { name: 'GitHub', pattern: 'GITHUB_' },
-    ];
+    ]
 
-    checks.forEach(check => {
+    checks.forEach((check) => {
       if (envContent.includes(check.pattern)) {
-        log.success(`${check.name} variables documented`);
-        harmonizationReport.passed.push(`${check.name} integration documented`);
+        log.success(`${check.name} variables documented`)
+        harmonizationReport.passed.push(`${check.name} integration documented`)
       } else {
-        log.warn(`${check.name} variables missing from .env.example`);
-        harmonizationReport.issues.push(`Missing ${check.name} variables in .env.example`);
+        log.warn(`${check.name} variables missing from .env.example`)
+        harmonizationReport.issues.push(`Missing ${check.name} variables in .env.example`)
       }
-    });
+    })
   }
 
   // Check middleware for subscription enforcement
   if (fs.existsSync('middleware.ts')) {
-    const middlewareContent = fs.readFileSync('middleware.ts', 'utf-8');
+    const middlewareContent = fs.readFileSync('middleware.ts', 'utf-8')
     if (middlewareContent.includes('subscription')) {
-      log.success('Middleware enforces subscription checks');
-      harmonizationReport.passed.push('Subscription validation in middleware');
+      log.success('Middleware enforces subscription checks')
+      harmonizationReport.passed.push('Subscription validation in middleware')
     }
   }
 }
@@ -365,33 +378,34 @@ function verifyCrossAppIntegration() {
 // ============================================================================
 
 function generateFinalReport() {
-  log.header('📊 SYSTEM-WIDE HARMONIZATION REPORT');
+  log.header('📊 SYSTEM-WIDE HARMONIZATION REPORT')
 
   // Calculate scores
-  const scores = Object.values(harmonizationReport.components);
-  const totalChecks = scores.reduce((sum, c) => sum + c.checks, 0);
-  const totalPassed = scores.reduce((sum, c) => sum + c.passed, 0);
-  const overallScore = Math.round((totalPassed / totalChecks) * 100);
+  const scores = Object.values(harmonizationReport.components)
+  const totalChecks = scores.reduce((sum, c) => sum + c.checks, 0)
+  const totalPassed = scores.reduce((sum, c) => sum + c.passed, 0)
+  const overallScore = Math.round((totalPassed / totalChecks) * 100)
 
-  console.log(`\n${colors.bold}Component Status:${colors.reset}`);
+  console.log(`\n${colors.bold}Component Status:${colors.reset}`)
   Object.entries(harmonizationReport.components).forEach(([name, data]) => {
-    const icon = data.status === 'OPERATIONAL' ? '🟢' : 
-                 data.status === 'FAILED' ? '🔴' : '🟡';
-    const score = `${data.passed}/${data.checks}`;
-    console.log(`  ${icon} ${name.padEnd(12)}: ${data.status.padEnd(12)} (${score})`);
-  });
+    const icon = data.status === 'OPERATIONAL' ? '🟢' : data.status === 'FAILED' ? '🔴' : '🟡'
+    const score = `${data.passed}/${data.checks}`
+    console.log(`  ${icon} ${name.padEnd(12)}: ${data.status.padEnd(12)} (${score})`)
+  })
 
-  console.log(`\n${colors.bold}Overall Score: ${overallScore}%${colors.reset}`);
-  console.log(`${colors.green}✅ PASSED: ${totalPassed}/${totalChecks}${colors.reset}`);
+  console.log(`\n${colors.bold}Overall Score: ${overallScore}%${colors.reset}`)
+  console.log(`${colors.green}✅ PASSED: ${totalPassed}/${totalChecks}${colors.reset}`)
 
   if (harmonizationReport.issues.length > 0) {
-    console.log(`\n${colors.red}❌ ISSUES (${harmonizationReport.issues.length}):${colors.reset}`);
-    harmonizationReport.issues.forEach(i => console.log(`  • ${i}`));
+    console.log(`\n${colors.red}❌ ISSUES (${harmonizationReport.issues.length}):${colors.reset}`)
+    harmonizationReport.issues.forEach((i) => console.log(`  • ${i}`))
   }
 
   if (harmonizationReport.passed.length > 0) {
-    console.log(`\n${colors.green}✅ PASSED CHECKS (${harmonizationReport.passed.length}):${colors.reset}`);
-    harmonizationReport.passed.forEach(p => console.log(`  • ${p}`));
+    console.log(
+      `\n${colors.green}✅ PASSED CHECKS (${harmonizationReport.passed.length}):${colors.reset}`
+    )
+    harmonizationReport.passed.forEach((p) => console.log(`  • ${p}`))
   }
 
   // Generate markdown report
@@ -403,10 +417,12 @@ function generateFinalReport() {
 
 ## Component Status
 
-${Object.entries(harmonizationReport.components).map(([name, data]) => {
-  const statusIcon = data.status === 'OPERATIONAL' ? '✅' : '❌';
-  return `- **${name}**: ${statusIcon} ${data.status} (${data.passed}/${data.checks})`;
-}).join('\n')}
+${Object.entries(harmonizationReport.components)
+  .map(([name, data]) => {
+    const statusIcon = data.status === 'OPERATIONAL' ? '✅' : '❌'
+    return `- **${name}**: ${statusIcon} ${data.status} (${data.passed}/${data.checks})`
+  })
+  .join('\n')}
 
 ## Integration Summary
 
@@ -422,9 +438,11 @@ All perfect-fit apps are now harmonized across the system:
 
 ## Recommendations
 
-${harmonizationReport.issues.length > 0 ? 
-  '- ' + harmonizationReport.issues.join('\n- ') : 
-  'All integration points verified and operational'}
+${
+  harmonizationReport.issues.length > 0
+    ? '- ' + harmonizationReport.issues.join('\n- ')
+    : 'All integration points verified and operational'
+}
 
 ## Next Steps
 
@@ -437,12 +455,12 @@ ${harmonizationReport.issues.length > 0 ?
 ---
 Generated by System-Wide Harmonization Script (Session 11)
 Session 11 Phase 6: Perfect-Fit Apps Full Configuration
-`;
+`
 
-  fs.writeFileSync('SYSTEM_HARMONIZATION_REPORT.md', reportMd);
-  log.success('Report saved to SYSTEM_HARMONIZATION_REPORT.md');
+  fs.writeFileSync('SYSTEM_HARMONIZATION_REPORT.md', reportMd)
+  log.success('Report saved to SYSTEM_HARMONIZATION_REPORT.md')
 
-  return overallScore >= 80;
+  return overallScore >= 80
 }
 
 // ============================================================================
@@ -450,35 +468,35 @@ Session 11 Phase 6: Perfect-Fit Apps Full Configuration
 // ============================================================================
 
 async function main() {
-  console.log(`\n${colors.bold}${colors.cyan}MyDispatch - System-Wide Harmonization${colors.reset}`);
-  console.log(`Session 11 - Phase 6: Perfect-Fit Apps Integration`);
-  console.log('='.repeat(60));
+  console.log(`\n${colors.bold}${colors.cyan}MyDispatch - System-Wide Harmonization${colors.reset}`)
+  console.log(`Session 11 - Phase 6: Perfect-Fit Apps Integration`)
+  console.log('='.repeat(60))
 
   try {
-    verifyVercel();
-    verifySuabase();
-    verifyStripe();
-    verifyOpenAI();
-    verifyGitHub();
-    verifyWebRTC();
-    verifyNextJS();
-    verifyCrossAppIntegration();
+    verifyVercel()
+    verifySuabase()
+    verifyStripe()
+    verifyOpenAI()
+    verifyGitHub()
+    verifyWebRTC()
+    verifyNextJS()
+    verifyCrossAppIntegration()
 
-    const passed = generateFinalReport();
+    const passed = generateFinalReport()
 
-    console.log(`\n${colors.bold}=== HARMONIZATION STATUS ===${colors.reset}`);
+    console.log(`\n${colors.bold}=== HARMONIZATION STATUS ===${colors.reset}`)
     if (passed) {
-      log.success('System-Wide Harmonization COMPLETE');
-      log.success('All perfect-fit apps integrated and operational');
-      process.exit(0);
+      log.success('System-Wide Harmonization COMPLETE')
+      log.success('All perfect-fit apps integrated and operational')
+      process.exit(0)
     } else {
-      log.warn('Review SYSTEM_HARMONIZATION_REPORT.md for details');
-      process.exit(1);
+      log.warn('Review SYSTEM_HARMONIZATION_REPORT.md for details')
+      process.exit(1)
     }
   } catch (error) {
-    log.error('Harmonization verification failed: ' + error.message);
-    process.exit(1);
+    log.error('Harmonization verification failed: ' + error.message)
+    process.exit(1)
   }
 }
 
-main();
+main()

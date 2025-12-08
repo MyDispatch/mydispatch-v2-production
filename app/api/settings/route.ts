@@ -1,152 +1,134 @@
-export const dynamic = 'force-dynamic'
-
-﻿/**
+/**
  * MYDISPATCH SETTINGS API
  * =======================
  * Endpoint: /api/settings
- * 
+ *
  * GET  - Hole aktuelle Einstellungen
  * POST - Aktualisiere Einstellungen
  */
 
-import { NextRequest, NextResponse } from "next/server"
-import { createClient } from "@/lib/supabase/server"
+import { NextRequest, NextResponse } from 'next/server'
+import { createClient } from '@/lib/supabase/server'
 
-export const dynamic = "force-dynamic"
+export const dynamic = 'force-dynamic'
 
 // Validierung für Company-Daten
 function validateCompanyData(data: any): { valid: boolean; errors: string[] } {
   const errors: string[] = []
-  
+
   // Pflichtfelder prüfen
   if (!data.name || data.name.trim().length < 2) {
-    errors.push("Firmenname muss mindestens 2 Zeichen haben")
+    errors.push('Firmenname muss mindestens 2 Zeichen haben')
   }
-  
+
   // E-Mail validieren
   if (data.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) {
-    errors.push("Ungültiges E-Mail-Format")
+    errors.push('Ungültiges E-Mail-Format')
   }
-  
+
   // IBAN validieren (wenn vorhanden)
   if (data.bank_info?.iban) {
-    const iban = data.bank_info.iban.replace(/\s/g, "").toUpperCase()
+    const iban = data.bank_info.iban.replace(/\s/g, '').toUpperCase()
     if (iban.length < 15 || iban.length > 34) {
-      errors.push("Ungültiges IBAN-Format")
+      errors.push('Ungültiges IBAN-Format')
     }
   }
-  
+
   // URL-Slug validieren
   if (data.company_slug && !/^[a-z0-9-]+$/.test(data.company_slug)) {
-    errors.push("Slug darf nur Kleinbuchstaben, Zahlen und Bindestriche enthalten")
+    errors.push('Slug darf nur Kleinbuchstaben, Zahlen und Bindestriche enthalten')
   }
-  
+
   return { valid: errors.length === 0, errors }
 }
 
 export async function GET() {
   try {
     const supabase = await createClient()
-    
-    const { data: { user }, error: authError } = await supabase.auth.getUser()
-    
+
+    const {
+      data: { user },
+      error: authError,
+    } = await supabase.auth.getUser()
+
     if (authError || !user) {
-      return NextResponse.json(
-        { error: "Nicht authentifiziert" },
-        { status: 401 }
-      )
+      return NextResponse.json({ error: 'Nicht authentifiziert' }, { status: 401 })
     }
-    
+
     // Hole Profil mit Company
     const { data: profile, error: profileError } = await supabase
-      .from("profiles")
-      .select("company_id, role")
-      .eq("id", user.id)
+      .from('profiles')
+      .select('company_id, role')
+      .eq('id', user.id)
       .single()
-    
+
     if (profileError || !profile?.company_id) {
-      return NextResponse.json(
-        { error: "Kein Unternehmen gefunden" },
-        { status: 404 }
-      )
+      return NextResponse.json({ error: 'Kein Unternehmen gefunden' }, { status: 404 })
     }
-    
+
     // Hole Company-Daten
     const { data: company, error: companyError } = await supabase
-      .from("companies")
-      .select("*")
-      .eq("id", profile.company_id)
+      .from('companies')
+      .select('*')
+      .eq('id', profile.company_id)
       .single()
-    
+
     if (companyError) {
-      console.error("[Settings API] Company fetch error:", companyError)
-      return NextResponse.json(
-        { error: "Fehler beim Laden der Einstellungen" },
-        { status: 500 }
-      )
+      console.error('[Settings API] Company fetch error:', companyError)
+      return NextResponse.json({ error: 'Fehler beim Laden der Einstellungen' }, { status: 500 })
     }
-    
+
     return NextResponse.json({
       success: true,
       data: company,
-      role: profile.role
+      role: profile.role,
     })
-    
   } catch (error) {
-    console.error("[Settings API] Error:", error)
-    return NextResponse.json(
-      { error: "Interner Serverfehler" },
-      { status: 500 }
-    )
+    console.error('[Settings API] Error:', error)
+    return NextResponse.json({ error: 'Interner Serverfehler' }, { status: 500 })
   }
 }
 
 export async function POST(request: NextRequest) {
   try {
     const supabase = await createClient()
-    
-    const { data: { user }, error: authError } = await supabase.auth.getUser()
-    
+
+    const {
+      data: { user },
+      error: authError,
+    } = await supabase.auth.getUser()
+
     if (authError || !user) {
-      return NextResponse.json(
-        { error: "Nicht authentifiziert" },
-        { status: 401 }
-      )
+      return NextResponse.json({ error: 'Nicht authentifiziert' }, { status: 401 })
     }
-    
+
     // Hole Profil
     const { data: profile, error: profileError } = await supabase
-      .from("profiles")
-      .select("company_id, role")
-      .eq("id", user.id)
+      .from('profiles')
+      .select('company_id, role')
+      .eq('id', user.id)
       .single()
-    
+
     if (profileError || !profile?.company_id) {
-      return NextResponse.json(
-        { error: "Kein Unternehmen gefunden" },
-        { status: 404 }
-      )
+      return NextResponse.json({ error: 'Kein Unternehmen gefunden' }, { status: 404 })
     }
-    
+
     // Nur Owner und Admin dürfen speichern
-    if (!["owner", "admin"].includes(profile.role || "")) {
-      return NextResponse.json(
-        { error: "Keine Berechtigung zum Bearbeiten" },
-        { status: 403 }
-      )
+    if (!['owner', 'admin'].includes(profile.role || '')) {
+      return NextResponse.json({ error: 'Keine Berechtigung zum Bearbeiten' }, { status: 403 })
     }
-    
+
     const body = await request.json()
-    
+
     // Validierung
     const validation = validateCompanyData(body)
     if (!validation.valid) {
       return NextResponse.json(
-        { error: "Validierungsfehler", details: validation.errors },
+        { error: 'Validierungsfehler', details: validation.errors },
         { status: 400 }
       )
     }
-    
+
     // Bereite Update-Daten vor
     const updateData: any = {
       name: body.name || null,
@@ -166,7 +148,7 @@ export async function POST(request: NextRequest) {
       landingpage_description: body.landingpage_description || null,
       landingpage_hero_text: body.landingpage_hero_text || null,
       widget_button_text: body.widget_button_text || null,
-      widget_size: body.widget_size || "medium",
+      widget_size: body.widget_size || 'medium',
       branding: body.branding || {
         primary_color: body.primary_color || null,
         secondary_color: body.secondary_color || null,
@@ -200,49 +182,48 @@ export async function POST(request: NextRequest) {
       },
       minimum_lead_time: body.minimum_lead_time || 30,
       accepted_payment_methods: body.accepted_payment_methods || [],
-      updated_at: new Date().toISOString()
+      updated_at: new Date().toISOString(),
     }
-    
-    console.log("[Settings API] Updating company:", profile.company_id)
-    
+
+    console.log('[Settings API] Updating company:', profile.company_id)
+
     const { data, error } = await supabase
-      .from("companies")
+      .from('companies')
       .update(updateData)
-      .eq("id", profile.company_id)
+      .eq('id', profile.company_id)
       .select()
-    
+
     if (error) {
-      console.error("[Settings API] Update error:", error)
+      console.error('[Settings API] Update error:', error)
       return NextResponse.json(
-        { error: "Fehler beim Speichern", details: error.message },
+        { error: 'Fehler beim Speichern', details: error.message },
         { status: 500 }
       )
     }
-    
+
     // Revalidiere Landingpage wenn aktiviert
     if (updateData.landingpage_enabled && updateData.company_slug) {
       try {
-        await fetch(`${process.env.NEXT_PUBLIC_APP_URL}/api/revalidate?path=/c/${updateData.company_slug}`, {
-          method: "POST"
-        })
+        await fetch(
+          `${process.env.NEXT_PUBLIC_APP_URL}/api/revalidate?path=/c/${updateData.company_slug}`,
+          {
+            method: 'POST',
+          }
+        )
       } catch (e) {
-        console.warn("[Settings API] Revalidation failed:", e)
+        console.warn('[Settings API] Revalidation failed:', e)
       }
     }
-    
-    console.log("[Settings API] Update successful")
-    
+
+    console.log('[Settings API] Update successful')
+
     return NextResponse.json({
       success: true,
-      message: "Einstellungen erfolgreich gespeichert",
-      data: data?.[0] || null
+      message: 'Einstellungen erfolgreich gespeichert',
+      data: data?.[0] || null,
     })
-    
   } catch (error) {
-    console.error("[Settings API] Error:", error)
-    return NextResponse.json(
-      { error: "Interner Serverfehler" },
-      { status: 500 }
-    )
+    console.error('[Settings API] Error:', error)
+    return NextResponse.json({ error: 'Interner Serverfehler' }, { status: 500 })
   }
 }
