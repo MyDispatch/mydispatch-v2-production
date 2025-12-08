@@ -2,12 +2,17 @@
  * Vercel Webhook Signature Verification
  * ======================================
  * Verifiziert die Authentizität von Vercel Webhook-Requests
- * 
- * Secret: mbDmy0nOH2HjaK53lHX2gvLM
+ *
+ * Secret: Aus Environment Variable VERCEL_WEBHOOK_SECRET
  * Header: x-vercel-signature
+ *
+ * SICHERHEIT:
+ * - VERCEL_WEBHOOK_SECRET muss in .env.local / Vercel Dashboard gesetzt sein
+ * - Niemals im Code hardcoden!
+ * - In Vercel Dashboard generieren: Settings → Deployments → Webhooks
  */
 
-import crypto from "crypto"
+import crypto from 'crypto'
 
 /**
  * Verifiziert die Vercel Webhook-Signatur
@@ -15,51 +20,48 @@ import crypto from "crypto"
  * @returns true wenn Signatur gültig ist, false sonst
  */
 export async function verifyVercelWebhookSignature(req: Request): Promise<boolean> {
-  const webhookSecret = process.env.VERCEL_WEBHOOK_SECRET || "mbDmy0nOH2HjaK53lHX2gvLM"
-  
+  const webhookSecret = process.env.VERCEL_WEBHOOK_SECRET
+
   if (!webhookSecret) {
-    console.error("VERCEL_WEBHOOK_SECRET ist nicht gesetzt")
+    console.error('VERCEL_WEBHOOK_SECRET ist nicht gesetzt')
     return false
   }
 
   try {
     // Lade den Request-Body als Text
     const payload = await req.text()
-    
+
     // Hole die Signatur aus dem Header
-    const signature = req.headers.get("x-vercel-signature")
-    
+    const signature = req.headers.get('x-vercel-signature')
+
     if (!signature) {
-      console.error("x-vercel-signature Header fehlt")
+      console.error('x-vercel-signature Header fehlt')
       return false
     }
 
     // Erstelle HMAC SHA1 Hash
-    const expectedSignature = crypto
-      .createHmac("sha1", webhookSecret)
-      .update(payload)
-      .digest("hex")
+    const expectedSignature = crypto.createHmac('sha1', webhookSecret).update(payload).digest('hex')
 
     // Vergleiche Signaturen (timing-safe comparison)
     // Konvertiere beide Strings zu Uint8Array für timingSafeEqual
-    const signatureBuffer = new Uint8Array(Buffer.from(signature, "utf-8"))
-    const expectedBuffer = new Uint8Array(Buffer.from(expectedSignature, "utf-8"))
-    
+    const signatureBuffer = new Uint8Array(Buffer.from(signature, 'utf-8'))
+    const expectedBuffer = new Uint8Array(Buffer.from(expectedSignature, 'utf-8'))
+
     // Sicherstellen, dass beide Buffer die gleiche Länge haben
     if (signatureBuffer.length !== expectedBuffer.length) {
       return false
     }
-    
+
     const isValid = crypto.timingSafeEqual(signatureBuffer, expectedBuffer)
 
     if (!isValid) {
-      console.error("Webhook-Signatur-Verifizierung fehlgeschlagen")
+      console.error('Webhook-Signatur-Verifizierung fehlgeschlagen')
       return false
     }
 
     return true
   } catch (error) {
-    console.error("Fehler bei Webhook-Signatur-Verifizierung:", error)
+    console.error('Fehler bei Webhook-Signatur-Verifizierung:', error)
     return false
   }
 }
@@ -70,9 +72,8 @@ export async function verifyVercelWebhookSignature(req: Request): Promise<boolea
  */
 export async function requireVercelWebhookSignature(req: Request): Promise<void> {
   const isValid = await verifyVercelWebhookSignature(req)
-  
+
   if (!isValid) {
-    throw new Error("Invalid Vercel webhook signature")
+    throw new Error('Invalid Vercel webhook signature')
   }
 }
-
