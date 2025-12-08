@@ -9,9 +9,9 @@ import { join } from "path"
  * ==================
  * Automatische Fehler-Erkennung und -Behebung
  * Bot-basierte Analyse und Selbstheilung
- * 
+ *
  * Schedule: Täglich um 5:00 UTC
- * 
+ *
  * Funktionen:
  * - Linter-Fehler automatisch erkennen
  * - TypeScript-Fehler automatisch beheben
@@ -64,7 +64,7 @@ export async function GET(request: Request) {
         // Extrahiere Datei, Zeile und Fehlermeldung
         const match = errorLine.match(/(.+?)\((\d+),(\d+)\): error TS(\d+): (.+)/)
         if (match) {
-          const [, filePath, line, , errorCode, message] = match
+          const [, filePath, line, , _errorCode, message] = match
           const fullPath = join(process.cwd(), filePath.trim())
 
           // Lerne aus Fehler
@@ -101,14 +101,14 @@ export async function GET(request: Request) {
     }
 
     // 3. SystemBot: Analysiere Codebase auf bekannte Fehler-Patterns
-    if (bots.systemBot) {
+    if (bots.system) {
       console.log("[Self-Heal] SystemBot analysiert Codebase...")
       // SystemBot würde hier Codebase analysieren
       // und bekannte Fehler-Patterns identifizieren
     }
 
     // 4. QualityBot: Prüfe auf Design-Violations
-    if (bots.qualityBot) {
+    if (bots.quality) {
       console.log("[Self-Heal] QualityBot prüft Design-Violations...")
       // QualityBot würde hier Design-Violations prüfen
     }
@@ -216,4 +216,3 @@ async function fixTypeScriptError(filePath: string, lineNumber: number, errorMes
     return { fixed: false, message: `Fehler beim Fix: ${error.message}` }
   }
 }
-
