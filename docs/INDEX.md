@@ -9,8 +9,10 @@
 **Für neue Developer/AI-Agents:**
 
 1. Start: `.github/copilot-instructions.md` (5 Min read)
-2. Understanding: `docs/DEPENDENCY_MAPPING.md` (10 Min read)
-3. Deep Dive: Task-spezifisch weiter (siehe unten)
+2. Architecture: `docs/ARCHITECTURE_MASTER.md` (12 Min read - NEW!)
+3. System Profile: `docs/SYSTEM_REQUIREMENTS_PROFILE.md` (8 Min read - NEW!)
+4. Understanding: `docs/DEPENDENCY_MAPPING.md` (10 Min read)
+5. Deep Dive: Task-spezifisch weiter (siehe unten)
 
 ---
 
@@ -183,110 +185,156 @@ Enthält:
 
 ---
 
-## 🎯 Task-Based Navigation
+## 🏗️ NEW: Architektur-Dokumentation (Phase 8+)
 
-### Task: "Ich möchte einen neuen API-Endpoint erstellen"
+### 📐 Vollständige System-Architektur
 
-1. `docs/API_EDGE_FUNCTIONS.md` → Verstehe Pattern
-2. `docs/DEPENDENCY_MAPPING.md` → Welche Tables brauche ich?
-3. `.github/copilot-instructions.md` → Multi-Tenant prüfen
-4. `app/api/` → Existierende Routes als Template
-5. Code: Immer `.eq('company_id', companyId)` !
+```
+Wann zu lesen:
+  - Gesamtsystem verstehen
+  - Neue Feature planen & bewerten
+  - Abhängigkeiten visualisieren
+  - System-Design-Entscheidungen treffen
 
-### Task: "Ich möchte ein UI-Component erstellen"
+Dateien:
+  📄 docs/ARCHITECTURE_MASTER.md (NEW - HAUPTDATEI)
+    → High-Level System-Übersicht
+    → Frontend/Backend/Database Architektur
+    → Multi-Tenant Isolation (3-Layer)
+    → Auth & Session Flow
+    → Entity-Relationship Diagram (13 Tables)
+    → API Route Map (alle 18+ Endpoints)
+    → Externe Service-Integrationen
+    → Realtime Subscription Flow
+    → Stripe Payment Flow
+    → Deployment Pipeline
+    → Error Handling & Monitoring
 
-1. `docs/COMPONENT_PATTERNS.md` → Server vs. Client?
-2. `components/` → Ähnliche Components anschauen
-3. `config/design-tokens.ts` → Farben & Tokens
-4. `components/ui/` → shadcn/ui Basis-Komponenten
-5. Code: `'use client'` wenn interaktiv, sonst Server
+Enthält: 12 ASCII-Schaltpläne, alle Patterns, alle Service-Verbindungen
+```
 
-### Task: "Ich muss einen Fehler in Produktion debuggen"
+### 🤖 MCP Server & AI Integration
 
-1. `docs/BUILD_TEST_DEPLOY.md` → Debugging Section
-2. `docs/DEPENDENCY_MAPPING.md` → Wo entstand der Fehler?
-3. Check `.github/copilot-instructions.md` → Häufige Fallstricke
-4. `docs/DATABASE_SCHEMA.md` → RLS Policy Fehler?
-5. `supabase` Dashboard → Logs anschauen
+```
+Wann zu lesen:
+  - AI-Agents in Projekt integrieren
+  - HuggingFace/DeepSeek Models nutzen
+  - MCP Server konfigurieren
+  - Supabase MCP verwenden
 
-### Task: "Ich muss eine neue Tabelle designen"
+Dateien:
+  📄 docs/MCP_SERVER.md (NEW - HAUPTDATEI)
+    → Was ist MCP?
+    → Konfiguration & Setup
+    → Service-Verbindungen (Supabase, HuggingFace, Stripe)
+    → Verwendung mit AI-Agents
+    → Health Checks & Monitoring
+    → Troubleshooting
 
-1. `docs/DATABASE_SCHEMA.md` → Schema Pattern verstehen
-2. `types/supabase.ts` → Existing Tables als Template
-3. RLS Policy prüfen (company_id filtering)
-4. `docs/DEPENDENCY_MAPPING.md` → Welche Abhängigkeiten?
-5. Supabase Migration: `supabase migration new add_new_table`
+Enthält: MCP Architektur-Diagram, Service-Integration Patterns
+```
 
-### Task: "Ich muss auf Production deployen"
+### 📋 System-Anforderungsprofil
 
-1. `docs/BUILD_TEST_DEPLOY.md` → Deployment Process
-2. `pnpm build` → Prüfe auf Errors
-3. `pnpm test:e2e` → Smoke Tests
-4. `supabase db push --linked` → DB Migrations (nur wenn nötig)
-5. `git push origin main` → Auto-Deploy via Vercel
+```
+Wann zu lesen:
+  - Alle gelösten Probleme aus Sessions 1-12 verstehen
+  - Systemweite Anforderungen prüfen
+  - Best Practices im Projekt finden
+  - Für AI-Agents: Bekannte Lösungen
 
----
+Dateien:
+  📄 docs/SYSTEM_REQUIREMENTS_PROFILE.md (NEW - HAUPTDATEI)
+    → Alle gelösten Probleme dokumentiert
+    → Systemweites Anforderungsprofil
+    → Implementierte Best Practices
+    → Validierung & Qualitätsmetriken
+    → Für AI-Agents: Häufigste Fehler & Lösungen
 
-## 🔍 Schnelle Suche
-
-### Fehlermeldung: "Multi-tenant Datenleck"
-
-→ `docs/DEPENDENCY_MAPPING.md` → "Multi-Tenant Isolation"
-
-### Fehlermeldung: "RLS Policy Error"
-
-→ `docs/DATABASE_SCHEMA.md` → "RLS Policies"
-
-### Fehlermeldung: "Company-ID kommt null zurück"
-
-→ `docs/DATABASE_SCHEMA.md` → "user_companies" Table
-→ `docs/DEPENDENCY_MAPPING.md` → "Multi-Tenant Isolation"
-
-### Fehlermeldung: "Subscription nicht geprüft"
-
-→ `.github/copilot-instructions.md` → "Subscription-System"
-→ `middleware.ts` (Code)
-
-### Wie schreibe ich einen API-Route?
-
-→ `docs/API_EDGE_FUNCTIONS.md` → "REST API Routes"
-→ `app/api/` → Bestehende Route anschauen
-
-### Wie erstelle ich ein Component?
-
-→ `docs/COMPONENT_PATTERNS.md` → "Server vs. Client Components"
-→ `components/` → Ähnliches Component finden
-
-### Wie teste ich meine Changes?
-
-→ `docs/BUILD_TEST_DEPLOY.md` → "Testing"
-→ `e2e/` → Playwright Tests
-
-### Wie deploye ich?
-
-→ `docs/BUILD_TEST_DEPLOY.md` → "Vercel Deployment"
-→ `vercel.json` (Config)
+Enthält: Session-Archive, Lösungs-Patterns, Quality Scores
+```
 
 ---
 
-## 📊 Dokumentations-Matrix
+## 🏗️ Architektur & MCP (NEW)
 
-| Task                   | Hauptdatei              | Sekundär                          | Code                 |
-| ---------------------- | ----------------------- | --------------------------------- | -------------------- |
-| API-Route erstellen    | `API_EDGE_FUNCTIONS.md` | `.github/copilot-instructions.md` | `app/api/`           |
-| Component erstellen    | `COMPONENT_PATTERNS.md` | `DATABASE_SCHEMA.md`              | `components/`        |
-| Tabelle designen       | `DATABASE_SCHEMA.md`    | `DEPENDENCY_MAPPING.md`           | `types/supabase.ts`  |
-| Bug debuggen           | `DEPENDENCY_MAPPING.md` | `.github/copilot-instructions.md` | `middleware.ts`      |
-| Deployen               | `BUILD_TEST_DEPLOY.md`  | `.github/copilot-instructions.md` | `vercel.json`        |
-| Multi-Tenant verstehen | `DEPENDENCY_MAPPING.md` | `DATABASE_SCHEMA.md`              | `middleware.ts`      |
-| RLS Policy schreiben   | `DATABASE_SCHEMA.md`    | `API_EDGE_FUNCTIONS.md`           | Supabase SQL         |
-| Test schreiben         | `BUILD_TEST_DEPLOY.md`  | `.github/copilot-instructions.md` | `e2e/`, `__tests__/` |
+| Bereich              | Datei                            | Zweck                                  |
+| -------------------- | -------------------------------- | -------------------------------------- |
+| **System-Übersicht** | `ARCHITECTURE_MASTER.md`         | Alle 12 Schaltpläne + 3-Layer Security |
+| **MCP Integration**  | `MCP_SERVER.md`                  | HuggingFace, Supabase, Stripe APIs     |
+| **Requirements**     | `SYSTEM_REQUIREMENTS_PROFILE.md` | Phase 1-12 Zusammenfassung             |
+| **Dev Tools**        | `.vscode/tasks.json`             | VSCode Build/Test/Deploy Tasks         |
+| **Supabase CLI**     | `supabase/config.toml`           | Projekt-Konfiguration                  |
 
 ---
 
-## ✅ Checkliste für neue Developer
+## 🔍 Schnelle Suche (UPDATED)
+
+### Architektur-Fragen
+
+→ `docs/ARCHITECTURE_MASTER.md`
+
+- "Wie ist das System aufgebaut?" → Section 1 (High-Level)
+- "Wie funktioniert Multi-Tenant?" → Section 4 (3-Layer)
+- "Wie ist der Auth-Flow?" → Section 5
+- "Wie ist die Datenbank?" → Section 6 (ERD)
+- "Alle API Routes?" → Section 7
+- "Wie funktioniert Stripe?" → Section 10
+- "Deployment Pipeline?" → Section 11
+
+### MCP & AI-Agenten
+
+→ `docs/MCP_SERVER.md`
+
+- "Wie konfiguriere ich MCP?" → Section 2
+- "Supabase MCP?" → Section 3
+- "Stripe Webhooks?" → Section 3
+- "HuggingFace Integration?" → Section 3
+- "Wie nutze ich AI-Agents?" → Section 4
+- "Health Checks?" → Section 5
+
+### Gelöste Probleme & Best Practices
+
+→ `docs/SYSTEM_REQUIREMENTS_PROFILE.md`
+
+- "Session 11/12 Lösungen?" → Section 1
+- "Security Requirements?" → Section 2
+- "Best Practices Frontend?" → Section 3
+- "Best Practices Backend?" → Section 3
+- "Häufigste Fehler & Lösungen?" → Section 5
+
+---
+
+## 🎯 Task-Based Navigation (UPDATED)
+
+### Task: "Ich muss die komplette Architektur verstehen"
+
+1. `docs/ARCHITECTURE_MASTER.md` → Section 1 (High-Level)
+2. `docs/ARCHITECTURE_MASTER.md` → Section 4 (Multi-Tenant)
+3. `docs/ARCHITECTURE_MASTER.md` → Section 6 (Database)
+4. `.github/copilot-instructions.md` → Lese Master-Kontext
+
+### Task: "Ich will die Architektur erweitern"
+
+1. `docs/ARCHITECTURE_MASTER.md` → Verstehe aktuelle Architektur
+2. `docs/SYSTEM_REQUIREMENTS_PROFILE.md` → Anforderungen prüfen
+3. `.github/copilot-instructions.md` → Security-Pattern
+4. `docs/DATABASE_SCHEMA.md` → Datenbank-Changes
+
+### Task: "Ich muss einen komplexen Bug fixen"
+
+1. `docs/ARCHITECTURE_MASTER.md` → Welche Layer betroffen?
+2. `docs/SYSTEM_REQUIREMENTS_PROFILE.md` → Ähnliches Problem gelöst?
+3. `docs/DEPENDENCY_MAPPING.md` → Abhängigkeits-Analyse
+4. `.github/copilot-instructions.md` → Multi-Tenant Check
+
+---
+
+## ✅ Checkliste für neue Developer (UPDATED)
 
 - [ ] `.github/copilot-instructions.md` gelesen (5 Min)
+- [ ] `docs/ARCHITECTURE_MASTER.md` überflogen (Sections 1+4) (10 Min)
+- [ ] `docs/SYSTEM_REQUIREMENTS_PROFILE.md` überflogen (5 Min)
 - [ ] `docs/DEPENDENCY_MAPPING.md` verstanden (10 Min)
 - [ ] Lokal `pnpm install && pnpm dev` durchgeführt
 - [ ] `.env.local` mit Secrets aufgesetzt
@@ -296,39 +344,43 @@ Enthält:
 - [ ] Multi-Tenant Pattern verstanden (company_id!)
 - [ ] Server vs. Client Components verstanden
 - [ ] RLS Concept verstanden
+- [ ] 3-Layer Security verstanden (middleware + API + RLS)
 
 ---
 
-## 🚀 Pro Tips für Developers
+## 📊 Dokumentations-Matrix (UPDATED)
 
-1. **Immer Multi-Tenant denken** - company_id ist dein Best Friend
-2. **Server Components sind Standard** - Minimiere Client-Side Code
-3. **Lese die Error-Messages** - Sie sind meist hilfreich
-4. **Nutze Logging** - `console.log()` in Edge Functions
-5. **Test lokal** - `pnpm test:e2e` bevor du deployest
-6. **Read the Docs** - Die Docs sind dein Cheat Sheet
-7. **Git macht alles rückgängig** - `git reset --hard` wenn nötig
-8. **Kommuniziere mit Team** - Frag wenn du unsicher bist
-
----
-
-## 📞 Support & Hilfe
-
-**Häufige Fragen:**
-
-- "Wie ist Multi-Tenant aufgebaut?" → `DEPENDENCY_MAPPING.md` → "Multi-Tenant"
-- "Welche RLS Policy brauche ich?" → `DATABASE_SCHEMA.md` → "RLS Policies"
-- "Wie schreibe ich einen Test?" → `BUILD_TEST_DEPLOY.md` → "Testing"
-- "Deployment schlägt fehl" → `BUILD_TEST_DEPLOY.md` → "Debugging"
-
-**Dokumentation aktualisieren:**
-
-- Issue/PR mit "Docs:" prefix erstellen
-- Pull Request mit Änderungen
-- Review & Merge
+| Task                | Hauptdatei               | Architektur              | Requirements             |
+| ------------------- | ------------------------ | ------------------------ | ------------------------ |
+| System verstehen    | `ARCHITECTURE_MASTER.md` | Alle Sections            | `SYSTEM_REQUIREMENTS.md` |
+| Feature planen      | `ARCHITECTURE_MASTER.md` | Relevante Section        | `SYSTEM_REQUIREMENTS.md` |
+| API-Route erstellen | `API_EDGE_FUNCTIONS.md`  | Section 3 (Backend)      | Section 2 (API Req.)     |
+| Component erstellen | `COMPONENT_PATTERNS.md`  | Section 2 (Frontend)     | Section 3 (Best Pract.)  |
+| Tabelle designen    | `DATABASE_SCHEMA.md`     | Section 6 (Database)     | Section 2 (DB Req.)      |
+| Bug debuggen        | `DEPENDENCY_MAPPING.md`  | Section 4 (Multi-Tenant) | Section 5 (Known Issues) |
+| Deployen            | `BUILD_TEST_DEPLOY.md`   | Section 11 (Pipeline)    | Security Check           |
+| MCP verwenden       | `MCP_SERVER.md`          | Sections 2-4             | Not in Requirements      |
 
 ---
 
-_Letzte Aktualisierung: 08.12.2025_
+## 🚀 Pro Tips für Developers (UPDATED)
+
+1. **Architektur zuerst** - Lese `ARCHITECTURE_MASTER.md` bevor du größere Changes machst
+2. **Multi-Tenant denken** - company_id ist in JEDEM Query
+3. **3-Layer Security** - middleware + API + RLS (Alle drei!)
+4. **Server Components Standard** - Minimiere Client-Side Code
+5. **Lese die Error-Messages** - Sie sind usually hilfreich
+6. **Nutze Logging** - `console.log()` in Edge Functions
+7. **Test lokal** - `pnpm test:e2e` bevor du deployest
+8. **Read the Docs** - Docs sind aktuell & komplett
+9. **Git macht alles rückgängig** - `git reset --hard` wenn nötig
+10. **Kommuniziere mit Team** - Frag wenn du unsicher bist
+
+---
+
+_Letzte Aktualisierung: 09.12.2025 (Phase 8 Preparation)_
+
+```
 
 **Status:** ✅ Complete & AI-Ready
+```

@@ -1,0 +1,52 @@
+# Supabase CLI Configuration for MyDispatch
+# Generated: 09.12.2025
+
+[project]
+project_id = "ykfufejycdgwonrlbhzn"
+region = "eu-central-1"
+database_url = "postgresql://postgres.ykfufejycdgwonrlbhzn:[PASSWORD]@aws-0-eu-central-1.pooler.supabase.com:6543/postgres"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public", "auth", "storage", "graphql_public"]
+max_rows = 1000
+
+[db]
+port = 54322
+shadow_port = 54323
+
+[studio]
+enabled = true
+port = 54323
+api_url = "http://localhost:54321"
+
+[auth]
+enabled = true
+site_url = "https://my-dispatch.de"
+additional_redirect_urls = [
+  "https://my-dispatch.de/auth/callback",
+  "http://localhost:3000/auth/callback"
+]
+
+[storage]
+enabled = true
+file_size_limit = 52428800
+
+[functions]
+nodejs_version = 18
+verify_jwt = true
+
+[analytics]
+enabled = true
+
+[jwt]
+expiration_seconds = 3600
+renewal_enabled = true
+renewal_seconds = 3600
+
+[environment]
+SUPABASE_URL = "https://ykfufejycdgwonrlbhzn.supabase.co"
+SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+SUPABASE_SERVICE_ROLE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+SUPABASE_PROJECT_ID = "ykfufejycdgwonrlbhzn"
