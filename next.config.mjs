@@ -10,10 +10,6 @@ const nextConfig = {
         protocol: 'https',
         hostname: 'ykfufejycdgwonrlbhzn.supabase.co',
       },
-      {
-        protocol: 'https',
-        hostname: '*.supabase.co',
-      },
     ],
   },
   turbopack: {

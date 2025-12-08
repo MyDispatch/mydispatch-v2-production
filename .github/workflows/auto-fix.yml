@@ -186,7 +186,7 @@ ${errorLines}
 
 ### Nächste Schritte:
 1. Prüfe die TypeScript-Fehler
-2. Führe \\\`pnpm build\\\` lokal aus
+2. Führe \\`pnpm build\\` lokal aus
 3. Behebe die Fehler und pushe
 
 ### Workflow-Run:
