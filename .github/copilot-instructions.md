@@ -1,274 +1,302 @@
-# MyDispatch - Copilot Instructions
+# MyDispatch - Copilot Instructions for AI Agents
 
-## Projekt-Übersicht
+**Zielgruppe:** AI Coding Agents (GitHub Copilot, Claude, etc.) | **Version:** 2.1.0 | **Stand:** 08.12.2025
+
+## 🎯 Projekt-Übersicht
 
 **MyDispatch** ist eine deutschsprachige SaaS-Plattform für Personenbeförderungsunternehmen (Taxi, Mietwagen, Chauffeur).
 
 - **Produktions-Domain:** my-dispatch.de
 - **Tech Stack:** Next.js 16 (App Router), React 19, TypeScript 5, Tailwind CSS 4, Supabase, Stripe, shadcn/ui
-- **Multi-Tenant:** Jeder User hat `company_id` - **ALLE Queries MÜSSEN filtern nach `company_id`**
+- **Multi-Tenant SaaS:** Strikte `company_id`-Isolation auf **ALLE Ebenen** (App + Datenbank RLS)
 - **Supabase Projekt:** `ykfufejycdgwonrlbhzn` (Frankfurt/eu-central-1)
+- **Master Account:** `nexify.login@gmail.com` → Superuser-Bypass (siehe unten)
 
 ---
 
-## Kritische Architektur-Muster
+## 🏗️ Kritische Architektur-Muster
 
-### Multi-Tenant-Isolation (ESSENTIAL!)
+### 1. Multi-Tenant Isolation (Defense-in-Depth!)
 
-```typescript
-// ❌ FALSCH: Datenleck - zeigt Daten aller Firmen
-const { data } = await supabase.from('bookings').select('*')
+**3-Layer Security:**
 
-// ✅ RICHTIG: Mit company_id filtern
-const { data } = await supabase.from('bookings').select('*').eq('company_id', companyId) // IMMER hinzufügen!
+```
+Layer 1: middleware.ts        → Subscription check (active/trial) + Master-Account bypass
+Layer 2: API Routes           → Auth + company_id validation (user-input CANNOT override!)
+Layer 3: RLS Policies (DB)    → Final row-level filtering (= defense-in-depth)
 ```
 
-### Supabase-Client Pattern (Server vs. Client)
+**Fehler-Szenario (WENN company_id von User-Input kommt):**
 
 ```typescript
-// Server Components/Actions → lib/supabase/server.ts
-import { createClient } from '@/lib/supabase/server'
-const supabase = await createClient()
+// ❌ FALSCH - Datenleck!
+POST /api/bookings
+{ customer_name: "Hacker", company_id: "OTHER_COMPANY_ID" }
 
-// Client Components → lib/supabase/client.ts
-import { createClient } from '@/lib/supabase/client'
-const supabase = createClient()
-
-// ❌ FALSCH: server.ts in Client-Komponenten verursacht Build-Fehler
+const booking = await supabase.from('bookings')
+  .insert({ ...request.body })  // company_id kommt vom User!
 ```
 
-### Page-Rendering (Force Dynamic für Auth)
+**Richtig-Szenario:**
 
 ```typescript
-// ALL authenticated pages: app/dashboard/page.tsx
-export const dynamic = 'force-dynamic' // Verhindert falsch gecachte Auth-States
+// ✅ KORREKT - company_id wird AUS PROFIL entnommen
+const { data: profile } = await supabase
+  .from('profiles')
+  .select('company_id')
+  .eq('id', user.id)
+  .single()
 
-export default async function Page() {
-  const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
-  if (!user) redirect('/auth/login')
+const booking = await supabase.from('bookings').insert({
+  customer_name: request.body.customer_name,
+  company_id: profile.company_id, // ← FORCED!
+})
+```
+
+### 2. Master Account Superuser-Bypass (middleware.ts)
+
+```typescript
+// Master-Account kann ALLE Subscriptions ignorieren
+if (user.email?.toLowerCase() === 'nexify.login@gmail.com') {
+  // Kein subscription_status check!
+  return NextResponse.next()
 }
 ```
 
+**Implikation für Agents:**
+
+- Wenn Master-Account testet → kann auf `/dashboard` ohne aktive Subscription zugreifen
+- Für normal users → `middleware.ts` blockiert auf `/subscription-required` wenn `subscription_status ≠ 'active' | 'trial'`
+
+### 3. Supabase-Client Pattern (Server vs. Client)
+
+**SERVER COMPONENTS / ROUTES (→ `lib/supabase/server.ts`):**
+
+```typescript
+import { createClient } from '@/lib/supabase/server'
+
+export const dynamic = 'force-dynamic' // ⚠️ MUSS sein!
+
+export default async function Page() {
+  const supabase = await createClient() // ← await!
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+}
+```
+
+**CLIENT COMPONENTS (→ `lib/supabase/client.ts`):**
+
+```typescript
+'use client'
+import { createClient } from '@/lib/supabase/client'
+
+const supabase = createClient() // ← NO await! (Browser)
+const { data } = await supabase.from('bookings').select('*')
+```
+
+**Why `export const dynamic = 'force-dynamic'` ESSENTIAL?**
+
+- Next.js 16 caches Server Component output by default
+- Wenn User A logged in mit Cache, User B sieht User A's data!
+- `force-dynamic` = always fresh render
+
+### 4. Real-Time Data (Supabase RealtimeClient)
+
+```typescript
+'use client'
+const supabase = createClient()
+
+useEffect(() => {
+  // Subscribe zu ALLEN Changes in bookings (mit RLS-Filter)
+  const subscription = supabase
+    .channel('bookings-channel')
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'bookings' }, (payload) =>
+      setBookings((prev) => [...prev, payload.new])
+    )
+    .subscribe()
+
+  // ACHTUNG: RLS Policy MUSS einen filtern für company_id!
+  // Sonst sieht man bookings von ALLEN companies
+}, [])
+```
+
 ---
 
-## Portal-Architektur
+## 🔄 Workflow-Patterns (Developer Perspective)
 
-| Route            | User-Typ   | Beschreibung                        |
-| ---------------- | ---------- | ----------------------------------- |
-| `/dashboard`     | Dispatcher | Aufträge, Fahrer, Statistiken       |
-| `/fahrer-portal` | Fahrer     | Verfügbarkeit, zugewiesene Aufträge |
-| `/kunden-portal` | Kunde      | Buchungen, Rechnungen               |
-| `/c/[company]`   | Öffentlich | White-Label Landingpage pro Mandant |
+### Booking Lifecycle Flow
+
+```
+pending → confirmed → assigned → in_progress → completed
+
+middleware.ts: Checks subscription_status='active'
+API Route: Verifies user.company_id matches booking.company_id
+RLS Policy: Ensures no cross-company visibility
+Stripe: Charges after completion (webhook)
+```
+
+### File Placement Decisions
+
+- **Page Components** → `app/[route]/page.tsx` (Server, `export const dynamic = 'force-dynamic'`)
+- **Interactive Features** → `components/[feature]/ComponentName.tsx` (Client, `'use client'`)
+- **Data Fetching** → `app/api/[resource]/route.ts` (Server, auth + subscription checks)
+- **Business Logic** → `lib/[domain]/service.ts` (pure functions, use in both server & client)
 
 ---
 
-## Developer Workflows
+## 📦 Developer Workflows
 
 ### Development Starten
 
 ```bash
-pnpm dev          # Next.js mit Turbopack
-pnpm lint         # ESLint + TypeScript
+pnpm dev          # Next.js mit Turbopack (localhost:3000)
+pnpm lint         # ESLint + TypeScript check
+pnpm type-check   # TypeScript compilation
 pnpm test:e2e     # Playwright E2E (e2e/*.spec.ts)
-pnpm quality:check # Code-Qualitätsprüfung
 ```
 
-### Supabase & Deployment
+### Debugging Multi-Tenant Issues
 
 ```bash
-supabase functions deploy send-email  # Edge Function deployen
-supabase db push                       # Migrations anwenden
-pnpm build && pnpm start               # Production Build auf Vercel
+# 1. Check if company_id is being filtered
+grep -r "eq('company_id'" app/api/
+
+# 2. Verify RLS policies in Supabase Dashboard
+# Settings → Authentication → Policies
+
+# 3. Test with Master Account (nexify.login@gmail.com)
+# Should bypass subscription checks
+
+# 4. View logs
+supabase functions logs ai-chat
+```
+
+### Database Migrations
+
+```bash
+supabase migrations new add_new_column_to_bookings
+# Edit supabase/migrations/...
+supabase db push    # Apply locally
+# Test changes
+git add . && git commit -m "feat(db): new column"
+```
+
+### Deployment Pipeline
+
+```
+git push → GitHub Actions (lint, type-check, tests)
+          ↓
+        Vercel (auto-deploys to preview URL)
+          ↓
+        Main branch → Production at my-dispatch.de
 ```
 
 ---
 
-## Subscription-System
+## 🚨 Häufigste Fehler (AI-Agent Fallstricke)
 
-- **Tiers:** `starter` (3 Fahrzeuge/Fahrer, 50 Kunden, 100 Buchungen/Monat), `business` (unbegrenzt), `enterprise`
-- **Master Account:** `nexify.login@gmail.com` → immer vollen Zugriff (nicht an Subscription gebunden)
-- **Prüfung:** `middleware.ts` blockiert `/dashboard`, `/auftraege`, `/finanzen` etc. für inaktive Subscriptions
-- **Stripe Billing Portal:** `bpc_1RxQ0jLX5M8TT990YlRPctFy`
-
----
-
-## Datenbank-Schlüsseltabellen
-
-| Tabelle     | Kritisch | Besonderheit                                                                                  |
-| ----------- | -------- | --------------------------------------------------------------------------------------------- |
-| `profiles`  | JA       | `company_id` + `role` (dispatcher/driver/customer)                                            |
-| `companies` | JA       | `subscription_status`, `subscription_plan`                                                    |
-| `bookings`  | JA       | Status-Flow: pending→confirmed→assigned→in_progress→completed; **IMMER `company_id` filtern** |
-| `drivers`   | JA       | `status` (available/busy/offline), `company_id`                                               |
-| `customers` | -        | `company_id`                                                                                  |
-| `invoices`  | -        | `status` (pending/paid/overdue), `company_id`                                                 |
-| `vehicles`  | -        | `company_id`                                                                                  |
+| Fehler                                         | Auswirkung                    | Lösung                                            |
+| ---------------------------------------------- | ----------------------------- | ------------------------------------------------- |
+| `company_id` nicht gefiltert                   | **DATENLECK** 🔴              | Alle queries `.eq('company_id', companyId)`       |
+| `server.ts` in `'use client'`                  | Build-Error                   | Use `lib/supabase/client.ts` stattdessen          |
+| `client.ts` mit `await`                        | Runtime-Error                 | Remove `await` in browser code                    |
+| Keine `export const dynamic = 'force-dynamic'` | Auth-Cache-Fehler             | Add zu ALL auth-required pages                    |
+| Subscription-Check vergessen                   | Inaktive Kunden können access | Middleware checkt `/subscription-required` routes |
+| Deutsche UI-Texte vergessen                    | Benutzer-Verwirrung           | Use `"Ausstehend"` not `"Pending"`                |
 
 ---
 
-## Häufige Fallstricke
+## 🗄️ Datenbank-Kernkonzepte
 
-1. **Company-ID vergessen:** Query hat Sicherheitsleck → zeigt Daten anderer Mandanten
-2. **Falscher Supabase-Client:** `server.ts` in Browser → Runtime Error. `client.ts` in Server → Build Error
-3. **Auth Caching:** Ohne `export const dynamic = 'force-dynamic'` zeigt alte Login-States
-4. **Sprache:** Deutsche UI-Texte erwünscht (z.B. `Ausstehend` statt `Pending`)
-5. **Fehlerhafte Imports:** `@/` Alias immer verwenden, nie relative Pfade
-
----
-
-## API Routes & Edge Functions
-
-### REST API Routes (`app/api/**`)
-
-**Kritische Routes:**
-
-- `POST /api/billing/webhook` - Stripe Event Handler (Subscription aktivieren/kündigen)
-- `GET|POST /api/settings` - Company-Einstellungen (mit Validierung)
-- `GET|POST|PUT|DELETE /api/shifts` - Fahrer-Schichten
-- `GET|POST /api/quotes` - Angebote (mit Pricing)
-- `GET /api/maps/*` - Google Maps Integration
-- `POST /api/team/invite` - Team-Mitglied einladen
-
-**Alle Routes müssen:**
-
-- ✅ User authentifizieren (`supabase.auth.getUser()`)
-- ✅ `company_id` aus Profile abrufen
-- ✅ Nach `company_id` filtern (Multi-Tenant!)
-- ✅ Subscription-Limits prüfen (mit `lib/tariff/access-control`)
-- ✅ Fehler mit aussagekräftigen Messages zurückgeben
-
-### Supabase Edge Functions (`supabase/functions/**`)
-
-- `ai-chat/` - KI-Antworten pro Portal (customer|driver|admin|partner)
-- `auth/create-driver/` - Fahrer erstellen mit Temp-Passwort
-- `team/invite/` - Einladungs-E-Mail versenden
-- Alle verwenden Deno + `@supabase/supabase-js`
-
----
-
-## React Component Patterns
-
-### Server vs. Client Components
-
-**✅ Server Components** (async, default in App Router)
-
-```typescript
-export const dynamic = 'force-dynamic' // IMMER für Auth-Seiten!
-export default async function Page() {
-  const supabase = await createClient() // server.ts!
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
-  const { data: bookings } = await supabase
-    .from('bookings')
-    .select('*')
-    .eq('company_id', user.company_id)
-  return <BookingsClient initialData={bookings} />
-}
-```
-
-**🖱️ Client Components** (`'use client'`)
-
-```typescript
-'use client'
-const supabase = createClient() // client.ts!
-const { data, error } = await supabase.from('bookings').insert({ ...data, company_id }) // Muss komponente mitgeben!
-```
-
-**Regel:** Server fetcht Daten + prüft Auth. Client macht nur UI-Updates.
-
-### Styling & Design System
-
-- Farben aus `config/design-tokens.ts`: Primary #343f60
-- **Footer IMMER:** `bg-primary text-white`
-- shadcn/ui Komponenten in `components/ui/`
-- Tailwind CSS 4 für Styling
-- Deutsche UI-Texte (Status: "Ausstehend" nicht "Pending")
-
----
-
-## Datenbank-Schema (Kritisch!)
-
-### Kern-Tabellen
-
-- `companies` - Unternehmen (mit `subscription_status`, `subscription_plan`)
-- `profiles` - User (mit `role`: dispatcher|driver|customer)
-- `user_companies` - Multi-Tenant Mapping
-- `bookings` - Aufträge (Status-Flow: pending→confirmed→assigned→in_progress→completed)
-- `drivers`, `customers`, `vehicles` - Transport-Daten
-- `invoices`, `cash_book_entries` - Finanzen
-
-### RLS Policies (ESSENTIAL!)
-
-**ALLE Tabellen müssen:**
-
-- ✅ RLS aktiviert haben (`ALTER TABLE ... ENABLE ROW LEVEL SECURITY`)
-- ✅ SELECT Policy mit `company_id` Filter
-- ✅ INSERT Policy mit auto-set `company_id = current_user.company_id`
-- ✅ UPDATE/DELETE Policies mit Owner + Role-Check
-
-**Beispiel:**
+### Multi-Tenant Mapping
 
 ```sql
-CREATE POLICY "Users see own company data" ON bookings
+-- user → companies (M:N relationship)
+user_companies(user_id, company_id)
+
+-- Profile denormalizes company_id for quick lookup
+profiles(id, company_id, role)  -- ← denormalized for performance
+```
+
+### RLS Policy Template (MUSS auf allen Tabellen sein!)
+
+```sql
+-- Beispiel: bookings table
+CREATE POLICY "select_own_company" ON bookings
   FOR SELECT USING (
-    company_id IN (SELECT company_id FROM user_companies WHERE user_id = auth.uid())
+    company_id IN (SELECT company_id FROM profiles WHERE id = auth.uid())
+  );
+
+CREATE POLICY "insert_own_company" ON bookings
+  FOR INSERT WITH CHECK (
+    company_id = (SELECT company_id FROM profiles WHERE id = auth.uid())
   );
 ```
 
----
+### Subscription-Tiers (Impact auf Features)
 
-## Build & Deployment
-
-### Development
-
-```bash
-pnpm dev              # Turbopack mit Hot-Reload
-pnpm lint             # ESLint
-pnpm type-check       # TypeScript
-pnpm test:e2e         # Playwright Tests
-pnpm quality:check    # Code-Qualität
-```
-
-### Production
-
-```bash
-pnpm build            # Next.js Optimierung
-pnpm start            # Local Server
-# Oder: Vercel Auto-Deploy von `main` Branch
-```
-
-### Supabase
-
-```bash
-supabase db push      # Migrations lokal anwenden
-supabase functions deploy ai-chat  # Edge Function deployen
-```
+| Tier       | Vehicles | Drivers | Customers | Bookings/Mo | Features         |
+| ---------- | -------- | ------- | --------- | ----------- | ---------------- |
+| starter    | 3        | 3       | 50        | 100         | Basic booking    |
+| business   | ∞        | ∞       | ∞         | ∞           | Full features    |
+| enterprise | ∞        | ∞       | ∞         | ∞           | Custom + support |
 
 ---
 
-## Wichtige Dateien & Abhängigkeiten
+## 📚 Integration-Punkte
 
-| Datei                                 | Zweck                     | Kritisch |
-| ------------------------------------- | ------------------------- | -------- |
-| `middleware.ts`                       | Auth + Subscription Check | ⭐⭐⭐   |
-| `lib/supabase/server.ts`, `client.ts` | Supabase-Clients          | ⭐⭐⭐   |
-| `lib/tariff/access-control.ts`        | Subscription-Limits       | ⭐⭐     |
-| `lib/stripe-config.ts`                | Stripe Konfiguration      | ⭐⭐     |
-| `app/api/**`                          | REST API Routes           | ⭐⭐⭐   |
-| `components/layout/MainLayout.tsx`    | Page-Layout               | ⭐       |
-| `types/supabase.ts`                   | TypeScript Types          | ⭐       |
+### Stripe Integration
+
+- **Webhook:** `POST /api/billing/webhook` (validates `event.id` signature!)
+- **Trigger:** Customer upgrades → `subscription.updated` → Updates `companies.subscription_status`
+- **Portal:** Stripe Billing Portal ID = `bpc_1RxQ0jLX5M8TT990YlRPctFy`
+
+### Email / Templates
+
+- **Edge Function:** `supabase/functions/team/invite/` (sends invite email)
+- **Resend Integration:** Check `lib/email/send.ts`
+- **Templates:** Stored in `supabase/templates/` (Handlebars format)
+
+### External APIs
+
+- **Google Maps:** `GET /api/maps/*` for route optimization
+- **AI Chat:** `POST /api/ai/chat` (calls `supabase/functions/ai-chat/`)
+- **Rate Limiting:** Not yet implemented (Priority 3 in audit)
 
 ---
 
-## Dokumentation (in `docs/`)
+## 🎨 UI/Component Conventions
 
-- `API_EDGE_FUNCTIONS.md` - Alle REST Routes + Edge Functions
-- `COMPONENT_PATTERNS.md` - React Server/Client Patterns
-- `DATABASE_SCHEMA.md` - Tabellen, RLS Policies, Indizes
-- `BUILD_TEST_DEPLOY.md` - CI/CD, Testing, Workflows
-- `DEPENDENCY_MAPPING.md` - Abhängigkeits-Graph
-- `AI_AGENT_MANDATORY_CONTEXT.md` - Erweiterte Konfiguration
+- **Primary Color:** `#343f60` (see `config/design-tokens.ts`)
+- **Components:** All from `shadcn/ui` in `components/ui/`
+- **Forms:** Use `react-hook-form` + `zod` for validation
+- **Status Labels:** German only (`"Ausstehend"`, `"Bestätigt"`, `"Zugewiesen"`)
+- **Layout:** Wrapped in `<MainLayout>` for consistency
+- **Styling:** Tailwind CSS 4 (utility-first, no custom CSS)
+
+---
+
+## 🔐 Security Checklist (Before Commit)
+
+- [ ] All queries filtered by `company_id` (api routes, components)
+- [ ] RLS policies exist for new tables
+- [ ] `export const dynamic = 'force-dynamic'` on auth pages
+- [ ] Stripe webhook signature validated
+- [ ] No hardcoded secrets (use `.env.local`)
+- [ ] Error messages don't leak sensitive data
+- [ ] Master account bypass is intentional only
+
+---
+
+## 📖 Documentation Map
+
+| File                                   | Purpose                 | When to Read               |
+| -------------------------------------- | ----------------------- | -------------------------- |
+| `docs/INDEX.md`                        | Quick navigation        | First time                 |
+| `docs/API_EDGE_FUNCTIONS.md`           | All API routes          | Adding API endpoints       |
+| `docs/COMPONENT_PATTERNS.md`           | Server/Client patterns  | Building UI                |
+| `docs/DATABASE_SCHEMA.md`              | 13 tables + RLS         | Database questions         |
+| `docs/ADVANCED_DEPENDENCY_DIAGRAMS.md` | Deep dependency flows   | Understanding architecture |
+| `CODE_AUDIT_REPORT.md`                 | Security audit (95/100) | Security review            |
+| `MULTI_TENANT_SECURITY_TESTS.md`       | 6 test scenarios        | Testing multi-tenant       |
