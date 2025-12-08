@@ -1,0 +1,200 @@
+name: Auto-Fix Errors
+
+on:
+  # Täglich um 3:00 UTC
+  schedule:
+    - cron: '0 3 * * *'
+  # Manual trigger
+  workflow_dispatch:
+    inputs:
+      fix_type:
+        description: 'Type of fix to apply'
+        required: false
+        default: 'all'
+        type: choice
+        options:
+          - all
+          - lint
+          - types
+          - dependencies
+
+env:
+  NODE_VERSION: '20'
+  PNPM_VERSION: '10'
+
+jobs:
+  # ============================================
+  # DETECT & FIX ERRORS
+  # ============================================
+  auto-fix:
+    name: Auto-Fix Errors
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: ${{ env.PNPM_VERSION }}
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'pnpm'
+
+      - name: Install Dependencies
+        run: pnpm install --frozen-lockfile
+
+      # ----------------------------------------
+      # LINT FIXES
+      # ----------------------------------------
+      - name: Run ESLint Auto-Fix
+        if: ${{ github.event.inputs.fix_type == 'all' || github.event.inputs.fix_type == 'lint' || github.event_name == 'schedule' }}
+        run: |
+          echo "🔧 Running ESLint auto-fix..."
+          pnpm lint --fix || true
+        continue-on-error: true
+
+      # ----------------------------------------
+      # PRETTIER FORMATTING
+      # ----------------------------------------
+      - name: Run Prettier
+        if: ${{ github.event.inputs.fix_type == 'all' || github.event.inputs.fix_type == 'lint' || github.event_name == 'schedule' }}
+        run: |
+          echo "✨ Running Prettier..."
+          npx prettier --write "**/*.{ts,tsx,js,jsx,json,css,md}" --ignore-path .gitignore || true
+        continue-on-error: true
+
+      # ----------------------------------------
+      # DEPENDENCY UPDATES
+      # ----------------------------------------
+      - name: Check for Outdated Dependencies
+        if: ${{ github.event.inputs.fix_type == 'all' || github.event.inputs.fix_type == 'dependencies' || github.event_name == 'schedule' }}
+        run: |
+          echo "📦 Checking for outdated dependencies..."
+          pnpm outdated || true
+        continue-on-error: true
+
+      # ----------------------------------------
+      # TYPE CHECK REPORT
+      # ----------------------------------------
+      - name: TypeScript Check
+        if: ${{ github.event.inputs.fix_type == 'all' || github.event.inputs.fix_type == 'types' || github.event_name == 'schedule' }}
+        run: |
+          echo "🔍 Running TypeScript check..."
+          pnpm type-check 2>&1 | tee typescript-errors.log || true
+        continue-on-error: true
+
+      # ----------------------------------------
+      # BUILD TEST
+      # ----------------------------------------
+      - name: Test Build
+        run: |
+          echo "🏗️ Testing build..."
+          pnpm build 2>&1 | tee build.log || true
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+        continue-on-error: true
+
+      # ----------------------------------------
+      # CHECK FOR CHANGES
+      # ----------------------------------------
+      - name: Check for Changes
+        id: changes
+        run: |
+          if [[ -n $(git status --porcelain) ]]; then
+            echo "has_changes=true" >> $GITHUB_OUTPUT
+            echo "📝 Changes detected!"
+          else
+            echo "has_changes=false" >> $GITHUB_OUTPUT
+            echo "✅ No changes needed"
+          fi
+
+      # ----------------------------------------
+      # CREATE FIX COMMIT
+      # ----------------------------------------
+      - name: Commit Fixes
+        if: steps.changes.outputs.has_changes == 'true'
+        run: |
+          git config --local user.email "github-actions[bot]@users.noreply.github.com"
+          git config --local user.name "github-actions[bot]"
+          git add -A
+          git commit -m "🤖 Auto-fix: Lint, format & type corrections [skip ci]"
+
+      - name: Push Changes
+        if: steps.changes.outputs.has_changes == 'true'
+        run: |
+          git push origin main
+
+      # ----------------------------------------
+      # CREATE ISSUE IF BUILD FAILS
+      # ----------------------------------------
+      - name: Check Build Status
+        id: build_check
+        run: |
+          if grep -q "error" build.log 2>/dev/null; then
+            echo "build_failed=true" >> $GITHUB_OUTPUT
+          else
+            echo "build_failed=false" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Create Issue for Build Failure
+        if: steps.build_check.outputs.build_failed == 'true'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const buildLog = fs.readFileSync('build.log', 'utf8');
+            const errorLines = buildLog.split('\n').filter(line =>
+              line.includes('error') || line.includes('Error')
+            ).slice(0, 20).join('\n');
+
+            await github.rest.issues.create({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              title: '🚨 Build-Fehler erkannt - Automatische Behebung erforderlich',
+              body: `## Build-Fehler erkannt
+
+Der automatische Build ist fehlgeschlagen.
+
+### Fehler-Log (Auszug):
+\`\`\`
+${errorLines}
+\`\`\`
+
+### Nächste Schritte:
+1. Prüfe die TypeScript-Fehler
+2. Führe \`pnpm build\` lokal aus
+3. Behebe die Fehler und pushe
+
+### Workflow-Run:
+[Siehe Details](https://github.com/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId})
+
+---
+*Automatisch erstellt von GitHub Actions*`,
+              labels: ['bug', 'auto-detected', 'build-failure']
+            });
+
+      # ----------------------------------------
+      # SUMMARY
+      # ----------------------------------------
+      - name: Job Summary
+        run: |
+          echo "## 🤖 Auto-Fix Summary" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "| Check | Status |" >> $GITHUB_STEP_SUMMARY
+          echo "|-------|--------|" >> $GITHUB_STEP_SUMMARY
+          echo "| Changes Applied | ${{ steps.changes.outputs.has_changes }} |" >> $GITHUB_STEP_SUMMARY
+          echo "| Build Status | ${{ steps.build_check.outputs.build_failed == 'true' && '❌ Failed' || '✅ Success' }} |" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "Run completed at: $(date -u)" >> $GITHUB_STEP_SUMMARY

@@ -1,0 +1,54 @@
+version: 2
+updates:
+  # NPM Dependencies
+  - package-ecosystem: 'npm'
+    directory: '/'
+    schedule:
+      interval: 'weekly'
+      day: 'monday'
+      time: '06:00'
+      timezone: 'Europe/Berlin'
+    open-pull-requests-limit: 5
+    labels:
+      - 'dependencies'
+      - 'automated'
+    commit-message:
+      prefix: 'deps'
+      include: 'scope'
+    groups:
+      # Gruppiere Next.js Updates
+      next:
+        patterns:
+          - 'next'
+          - 'next-*'
+          - '@next/*'
+      # Gruppiere React Updates
+      react:
+        patterns:
+          - 'react'
+          - 'react-dom'
+          - '@types/react*'
+      # Gruppiere Supabase
+      supabase:
+        patterns:
+          - '@supabase/*'
+      # Gruppiere Dev-Dependencies
+      dev-dependencies:
+        dependency-type: 'development'
+        patterns:
+          - 'eslint*'
+          - '@typescript-eslint/*'
+          - 'prettier*'
+          - 'typescript'
+
+  # GitHub Actions
+  - package-ecosystem: 'github-actions'
+    directory: '/'
+    schedule:
+      interval: 'weekly'
+      day: 'monday'
+    labels:
+      - 'github-actions'
+      - 'automated'
+    commit-message:
+      prefix: 'ci'

@@ -1,0 +1,77 @@
+name: ✨ Feature Request
+description: Schlage ein neues Feature für MyDispatch vor
+title: '[Feature]: '
+labels: ['enhancement', 'triage']
+assignees: []
+
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Danke für deinen Feature-Vorschlag! Hilf uns, MyDispatch besser zu machen.
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Bereich
+      description: Welcher Bereich soll verbessert werden?
+      options:
+        - Auftragsmanagement
+        - Fahrerportal
+        - Kundenportal
+        - Dashboard
+        - Statistiken
+        - Abrechnung/Finanzen
+        - Kommunikation/Chat
+        - KI-Funktionen
+        - Mandanten-Verwaltung
+        - Sonstiges
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem / Motivation
+      description: Welches Problem soll gelöst werden?
+      placeholder: Aktuell ist es schwierig/unmöglich...
+    validations:
+      required: true
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: Gewünschte Lösung
+      description: Wie sollte die Lösung aussehen?
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternativen
+      description: Hast du alternative Lösungen in Betracht gezogen?
+
+  - type: dropdown
+    id: priority
+    attributes:
+      label: Priorität (aus deiner Sicht)
+      options:
+        - Kritisch - Ohne nicht nutzbar
+        - Hoch - Wichtig für den Alltag
+        - Mittel - Nice to have
+        - Niedrig - Irgendwann mal
+
+  - type: textarea
+    id: mockup
+    attributes:
+      label: Mockups/Skizzen
+      description: Falls verfügbar, füge Mockups oder Skizzen hinzu
+
+  - type: checkboxes
+    id: terms
+    attributes:
+      label: Bestätigung
+      options:
+        - label: Ich habe geprüft, dass dieses Feature noch nicht existiert oder geplant ist
+          required: true

@@ -1,0 +1,105 @@
+name: 🐛 Bug Report
+description: Melde einen Fehler in MyDispatch
+title: '[Bug]: '
+labels: ['bug', 'triage']
+assignees: []
+
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Danke für deinen Bug-Report! Bitte fülle alle relevanten Felder aus.
+
+  - type: input
+    id: page
+    attributes:
+      label: Betroffene Seite/Route
+      description: Welche Seite ist betroffen?
+      placeholder: z.B. /dashboard, /auftraege, /kunden
+    validations:
+      required: true
+
+  - type: dropdown
+    id: portal
+    attributes:
+      label: Portal
+      description: In welchem Portal tritt der Fehler auf?
+      options:
+        - Dashboard (Dispatcher)
+        - Fahrer-Portal
+        - Kunden-Portal
+        - Mandanten-Landingpage (/c/...)
+        - Öffentliche Seiten
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Fehlerbeschreibung
+      description: Was genau passiert?
+      placeholder: Beschreibe den Fehler so detailliert wie möglich...
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Schritte zur Reproduktion
+      description: Wie kann der Fehler reproduziert werden?
+      placeholder: |
+        1. Gehe zu '...'
+        2. Klicke auf '...'
+        3. Scrolle zu '...'
+        4. Fehler erscheint
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Erwartetes Verhalten
+      description: Was sollte eigentlich passieren?
+    validations:
+      required: true
+
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots
+      description: Falls verfügbar, füge Screenshots hinzu
+
+  - type: dropdown
+    id: browser
+    attributes:
+      label: Browser
+      options:
+        - Chrome
+        - Firefox
+        - Safari
+        - Edge
+        - Andere
+
+  - type: dropdown
+    id: device
+    attributes:
+      label: Gerät
+      options:
+        - Desktop
+        - Tablet
+        - Smartphone
+
+  - type: textarea
+    id: console
+    attributes:
+      label: Konsolen-Fehler
+      description: Öffne die Browser-Konsole (F12) und kopiere Fehlermeldungen
+      render: shell
+
+  - type: checkboxes
+    id: terms
+    attributes:
+      label: Bestätigung
+      options:
+        - label: Ich habe die existierenden Issues durchsucht
+          required: true

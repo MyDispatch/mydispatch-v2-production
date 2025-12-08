@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 💬 Fragen & Diskussionen
+    url: https://github.com/MyDispatch/mydispatch-v2-production/discussions
+    about: Stelle Fragen oder diskutiere Ideen
+  - name: 📖 Dokumentation
+    url: https://my-dispatch.de/docs
+    about: Lies die Dokumentation
+  - name: 🆘 Support
+    url: https://my-dispatch.de/contact
+    about: Kontaktiere den Support für dringende Probleme
