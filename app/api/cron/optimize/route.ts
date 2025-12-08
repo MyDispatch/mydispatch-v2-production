@@ -2,14 +2,19 @@ import { NextResponse } from 'next/server';
 
 /**
  * Cron-Endpoint für erweiterte Optimierungen
- * Wird wöchentlich am Sonntag um 3:00 UTC ausgeführt
+ * Wird wöchentlich am Sonntag um 2:00 UTC ausgeführt
  */
 export async function GET(request: Request) {
-  // Sicherheitsvalidierung
-  const authHeader = request.headers.get('Authorization');
+  // Vercel Cron Authentifizierung
+  const authHeader = request.headers.get('authorization');
+  const vercelCronHeader = request.headers.get('x-vercel-cron');
   const expectedSecret = process.env.CRON_SECRET;
 
-  if (!expectedSecret || authHeader !== `Bearer ${expectedSecret}`) {
+  const isVercelCron = vercelCronHeader === '1';
+  const isAuthorized = isVercelCron ||
+    (expectedSecret && authHeader === `Bearer ${expectedSecret}`);
+
+  if (!isAuthorized) {
     return NextResponse.json(
       { error: 'Unauthorized' },
       { status: 401 }
