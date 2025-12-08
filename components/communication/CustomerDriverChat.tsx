@@ -4,8 +4,6 @@ import { useState, useEffect } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { ChatWidget } from './ChatWidget'
 import { Card, CardContent } from '@/components/ui/card'
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-import { Badge } from '@/components/ui/badge'
 import { AlertCircle, Clock } from 'lucide-react'
 import { differenceInMinutes } from 'date-fns'
 
@@ -17,6 +15,7 @@ interface CustomerDriverChatProps {
   bookingPickupTime: string
   bookingStatus: string
   customerName?: string
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   driverName?: string
 }
 

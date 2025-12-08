@@ -21,7 +21,7 @@
 
 - 17× `"X" ist deklariert, aber der zugehörige Wert wird nie gelesen` (mit eslint-disable)
 - 2× Icon-Import-Fehler (CheckCircle vs CheckCircle2)
-- 1× Tailwind CSS Syntax (min-h-[44px] → min-h-11 ✅)
+- 1× Tailwind CSS Syntax (Tailwind-Class modernisiert ✅)
 
 **Nicht behebbar (Expected):**
 

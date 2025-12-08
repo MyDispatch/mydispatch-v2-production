@@ -127,7 +127,7 @@ const ShieldIcon = () => (
   </svg>
 )
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
+// Reserved for custom icon implementation
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 const _SmartphoneIcon = () => (
   <svg
@@ -144,7 +144,7 @@ const _SmartphoneIcon = () => (
   </svg>
 )
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
+// Reserved for custom icon implementation
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 const _ZapIcon = () => (
   <svg

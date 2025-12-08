@@ -145,7 +145,7 @@ export function NewDriverDialog({ companyId, onSuccess }: NewDriverDialogProps) 
   const [errors, setErrors] = useState<Record<string, string>>({})
 
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const uploadFile = async (file: File, path: string): Promise<string | null> => {
+  const _uploadFile = async (file: File, path: string): Promise<string | null> => {
     try {
       const fileExt = file.name.split('.').pop()
       const fileName = `${path}/${Date.now()}.${fileExt}`
