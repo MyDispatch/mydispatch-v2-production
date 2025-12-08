@@ -122,6 +122,9 @@ export function useGpsTracking(
 // FLEET TRACKING HOOK (Dashboard)
 // =============================================================================
 
+// Type-Alias für Rückwärtskompatibilität mit v0-header-component
+export type FleetPosition = DriverLocation
+
 interface UseFleetTrackingReturn {
   locations: DriverLocation[]
   isConnected: boolean

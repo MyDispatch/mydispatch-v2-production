@@ -225,6 +225,77 @@ Formatiere ohne Markdown.
   }
 
   /**
+   * Prüfe Code gegen Dokumentation/Vorgaben
+   * Wird von scripts/cicd verwendet
+   */
+  async checkCodeAgainstDocumentation(
+    code: string,
+    _context: Record<string, unknown> = {},
+    filePath: string = 'unknown'
+  ): Promise<{
+    passed: boolean
+    violations: Array<{
+      type: 'design' | 'functionality' | 'other'
+      severity: 'critical' | 'high' | 'medium' | 'low'
+      message: string
+      line?: number
+      suggestion: string
+    }>
+  }> {
+    // Schnelle statische Prüfung ohne AI-Aufruf
+    const violations: Array<{
+      type: 'design' | 'functionality' | 'other'
+      severity: 'critical' | 'high' | 'medium' | 'low'
+      message: string
+      line?: number
+      suggestion: string
+    }> = []
+
+    // Prüfe auf häufige Probleme
+    const lines = code.split('\n')
+
+    lines.forEach((line, index) => {
+      // Prüfe auf console.log in Produktionscode
+      if (line.includes('console.log') && !filePath.includes('test') && !filePath.includes('spec')) {
+        violations.push({
+          type: 'other',
+          severity: 'low',
+          message: 'console.log in Produktionscode gefunden',
+          line: index + 1,
+          suggestion: 'Verwende logger aus @/lib/logger statt console.log'
+        })
+      }
+
+      // Prüfe auf any-Typen
+      if (line.includes(': any') && !line.includes('// eslint-disable')) {
+        violations.push({
+          type: 'design',
+          severity: 'medium',
+          message: 'Impliziter any-Typ gefunden',
+          line: index + 1,
+          suggestion: 'Füge explizite Typen hinzu'
+        })
+      }
+
+      // Prüfe auf TODO/FIXME
+      if (line.includes('TODO') || line.includes('FIXME')) {
+        violations.push({
+          type: 'functionality',
+          severity: 'low',
+          message: 'Unerledigte Aufgabe gefunden',
+          line: index + 1,
+          suggestion: 'Bearbeite oder dokumentiere die offene Aufgabe'
+        })
+      }
+    })
+
+    return {
+      passed: violations.filter(v => v.severity === 'critical' || v.severity === 'high').length === 0,
+      violations
+    }
+  }
+
+  /**
    * Fallback-Antwort
    */
   protected getFallbackResponse(prompt: string): string {

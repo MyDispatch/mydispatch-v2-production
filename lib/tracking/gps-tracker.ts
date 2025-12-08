@@ -43,6 +43,9 @@ export interface TrackingConfig {
   batteryOptimized: boolean  // Batterieschonender Modus
 }
 
+// Alias für Rückwärtskompatibilität mit v0-header-component
+export type GpsTrackerOptions = Partial<TrackingConfig>
+
 // =============================================================================
 // KONFIGURATION
 // =============================================================================

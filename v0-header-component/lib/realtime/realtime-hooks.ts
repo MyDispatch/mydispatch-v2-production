@@ -41,7 +41,7 @@ export interface ConnectionStatus {
   reconnectAttempts: number;
 }
 
-type ChangePayload<T> = RealtimePostgresChangesPayload<T>;
+type ChangePayload<T extends Record<string, unknown>> = RealtimePostgresChangesPayload<T>;
 
 // ============================================================================
 // GENERIC REALTIME HOOK
@@ -85,7 +85,7 @@ export function useRealtimeData<T extends { id: string }>(
 
       // Parse filter if provided
       if (filter) {
-        const [column, op, value] = filter.split(/=|\./).filter(Boolean);
+        const [column, _op, value] = filter.split(/=|\./).filter(Boolean);
         if (column && value) {
           query = query.eq(column, value);
         }
@@ -153,7 +153,7 @@ export function useRealtimeData<T extends { id: string }>(
         },
         handleChange
       )
-      .subscribe((status) => {
+      .subscribe((status: string) => {
         console.log(`[Realtime] Channel ${channelName} status:`, status);
 
         if (status === 'SUBSCRIBED') {
@@ -430,11 +430,11 @@ export function usePresence(
         const presenceUsers: PresenceUser[] = [];
 
         Object.values(state).forEach((presences) => {
-          presences.forEach((presence: any) => {
+          (presences as Array<{ id: string; name: string; status?: string; lastSeen?: string }>).forEach((presence) => {
             presenceUsers.push({
-              id: presence.id,
-              name: presence.name,
-              status: presence.status || 'online',
+              id: presence.id as string,
+              name: presence.name as string,
+              status: (presence.status as 'online' | 'away' | 'busy') || 'online',
               lastSeen: new Date(presence.lastSeen || Date.now())
             });
           });
@@ -442,7 +442,7 @@ export function usePresence(
 
         setUsers(presenceUsers);
       })
-      .subscribe(async (status) => {
+      .subscribe(async (status: string) => {
         if (status === 'SUBSCRIBED') {
           await channel.track({
             id: currentUser.id,

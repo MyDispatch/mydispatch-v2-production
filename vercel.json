@@ -4,14 +4,25 @@
       "main": true
     }
   },
+  "functions": {
+    "api/cron/self-heal/route.ts": {
+      "maxDuration": 60
+    },
+    "api/cron/optimize/route.ts": {
+      "maxDuration": 60
+    },
+    "api/cron/auto-fix/route.ts": {
+      "maxDuration": 30
+    }
+  },
   "crons": [
     {
-      "path": "/api/cron/bot-monitor",
-      "schedule": "0 */2 * * *"
+      "path": "/api/cron",
+      "schedule": "*/5 * * * *"
     },
     {
-      "path": "/api/cron/auto-fix",
-      "schedule": "0 */2 * * *"
+      "path": "/api/cron/bot-monitor",
+      "schedule": "0 */4 * * *"
     },
     {
       "path": "/api/cron/auto-fix",
@@ -19,7 +30,7 @@
     },
     {
       "path": "/api/cron/optimize",
-      "schedule": "0 3 * * 0"
+      "schedule": "0 2 * * 0"
     },
     {
       "path": "/api/cron/prompt-optimize",
@@ -31,4 +42,3 @@
     }
   ]
 }
-

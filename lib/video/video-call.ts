@@ -103,7 +103,7 @@ export function useVideoCall(
   useEffect(() => {
     const channel = supabase.channel(`calls:${companyId}:${callerId}`)
 
-    channel.on('broadcast', { event: 'call_offer' }, async (payload) => {
+    channel.on('broadcast', { event: 'call_offer' }, async (payload: { payload: { callId: string; caller: CallParticipant; offer: RTCSessionDescriptionInit } }) => {
       const { callId, caller, offer } = payload.payload
       setIncomingCall({ callId, caller })
       currentCallId.current = callId
@@ -112,7 +112,7 @@ export function useVideoCall(
       sessionStorage.setItem(`call_offer_${callId}`, JSON.stringify(offer))
     })
 
-    channel.on('broadcast', { event: 'call_answer' }, async (payload) => {
+    channel.on('broadcast', { event: 'call_answer' }, async (payload: { payload: { answer: RTCSessionDescriptionInit } }) => {
       const { answer } = payload.payload
       if (peerConnection.current && peerConnection.current.signalingState === 'have-local-offer') {
         await peerConnection.current.setRemoteDescription(new RTCSessionDescription(answer))
@@ -121,7 +121,7 @@ export function useVideoCall(
       }
     })
 
-    channel.on('broadcast', { event: 'ice_candidate' }, async (payload) => {
+    channel.on('broadcast', { event: 'ice_candidate' }, async (payload: { payload: { candidate: RTCIceCandidateInit | null } }) => {
       const { candidate } = payload.payload
       if (peerConnection.current && candidate) {
         await peerConnection.current.addIceCandidate(new RTCIceCandidate(candidate))
@@ -213,7 +213,7 @@ export function useVideoCall(
   // Anruf starten
   const startCall = useCallback(async (
     targetId: string,
-    targetType: 'driver' | 'dispatcher' | 'customer',
+    _targetType: 'driver' | 'dispatcher' | 'customer',
     config: CallConfig = { video: true, audio: true }
   ) => {
     setCallState(prev => ({ ...prev, status: 'calling', error: null }))
@@ -244,7 +244,7 @@ export function useVideoCall(
           isVideoEnabled: config.video,
           isAudioEnabled: config.audio
         },
-        offer: offer.toJSON()
+        offer: { type: offer.type, sdp: offer.sdp }
       }
     })
   }, [callerId, callerName, callerType, companyId, createPeerConnection, startLocalStream, supabase])
@@ -279,7 +279,7 @@ export function useVideoCall(
     await supabase.channel(`calls:${companyId}:${incomingCall.caller.id}`).send({
       type: 'broadcast',
       event: 'call_answer',
-      payload: { answer: answer.toJSON() }
+      payload: { answer: { type: answer.type, sdp: answer.sdp } }
     })
 
     setIncomingCall(null)
