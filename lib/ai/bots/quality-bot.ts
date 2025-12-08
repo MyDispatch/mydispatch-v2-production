@@ -5,7 +5,8 @@
  * Prüft Code-Qualität, CI/CD-Compliance und Best Practices
  */
 
-import { BaseBot, BotTask, BotResponse, formatBotResponse } from './base-bot'
+import { BaseBot, BotResponse, formatBotResponse } from './base-bot'
+// BotTask wird nicht verwendet in dieser Datei
 
 const QUALITY_BOT_PROMPT = `
 Du bist der Quality-Bot von MyDispatch - verantwortlich für Qualitätssicherung.

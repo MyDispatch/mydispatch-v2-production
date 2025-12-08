@@ -28,23 +28,24 @@ serve(async (req) => {
     const { message, portal, userId } = (await req.json()) as ChatRequest
 
     if (!message) {
-      return new Response(
-        JSON.stringify({ error: 'Message is required' }),
-        { status: 400, headers: { 'Content-Type': 'application/json', ...corsHeaders } }
-      )
+      return new Response(JSON.stringify({ error: 'Message is required' }), {
+        status: 400,
+        headers: { 'Content-Type': 'application/json', ...corsHeaders },
+      })
     }
 
     // Portal-spezifische Systemanweisungen
-    const systemPrompts: Record<string, string> = {
-      customer: 'Du bist ein freundlicher Kundenservice-Bot fuer MyDispatch. Helfe Kunden mit Fragen zu Bestellungen und Services.',
-      driver: 'Du bist ein unterstuetzender Bot fuer Fahrer. Hilf mit Fragen zu Einsaetzen, Routen und Verdiensten.',
-      admin: 'Du bist ein technischer Support-Bot fuer Administratoren. Hilf mit System, Konfiguration und Benutzerverwaltung.',
-      partner: 'Du bist ein Partner-Support-Bot. Hilf mit Integration, API und Geschaeftsfragen.',
-    }
+    // const systemPrompts: Record<string, string> = {
+    //   customer: 'Du bist ein freundlicher Kundenservice-Bot fuer MyDispatch. Helfe Kunden mit Fragen zu Bestellungen und Services.',
+    //   driver: 'Du bist ein unterstuetzender Bot fuer Fahrer. Hilf mit Fragen zu Einsaetzen, Routen und Verdiensten.',
+    //   admin: 'Du bist ein technischer Support-Bot fuer Administratoren. Hilf mit System, Konfiguration und Benutzerverwaltung.',
+    //   partner: 'Du bist ein Partner-Support-Bot. Hilf mit Integration, API und Geschaeftsfragen.',
+    // }
 
     // Hier wuerde die AI-Integration stattfinden
     const portalName = portal.charAt(0).toUpperCase() + portal.slice(1)
-    const response = 'Antwort vom ' + portalName + ' Bot: Danke fuer Ihre Nachricht. Wir bearbeiten Ihre Anfrage.'
+    const response =
+      'Antwort vom ' + portalName + ' Bot: Danke fuer Ihre Nachricht. Wir bearbeiten Ihre Anfrage.'
 
     const supabaseUrl = Deno.env.get('SUPABASE_URL')
     const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')
@@ -62,12 +63,9 @@ serve(async (req) => {
       })
     }
 
-    return new Response(
-      JSON.stringify({ response, portal } as ChatResponse),
-      {
-        headers: { 'Content-Type': 'application/json', ...corsHeaders },
-      }
-    )
+    return new Response(JSON.stringify({ response, portal } as ChatResponse), {
+      headers: { 'Content-Type': 'application/json', ...corsHeaders },
+    })
   } catch (error) {
     return new Response(
       JSON.stringify({ error: error instanceof Error ? error.message : 'Unknown error' }),

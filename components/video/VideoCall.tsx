@@ -1,4 +1,4 @@
-"use client"
+'use client'
 
 /**
  * MYDISPATCH VIDEO CALL KOMPONENTE
@@ -10,10 +10,10 @@
  * - Dauer-Anzeige
  */
 
-import { useEffect, useRef } from "react"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
+import { useEffect, useRef } from 'react'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent } from '@/components/ui/card'
+import { Badge } from '@/components/ui/badge'
 import {
   Video,
   VideoOff,
@@ -22,14 +22,14 @@ import {
   Phone,
   PhoneOff,
   PhoneIncoming,
-  X,
+  // X, - nicht verwendet
   User,
   Maximize2,
-  Minimize2
-} from "lucide-react"
-import { useVideoCall, formatCallDuration, CallParticipant } from "@/lib/video/video-call"
-import { cn } from "@/lib/utils"
-import { useState } from "react"
+  Minimize2,
+} from 'lucide-react'
+import { useVideoCall, formatCallDuration, CallParticipant } from '@/lib/video/video-call'
+import { cn } from '@/lib/utils'
+import { useState } from 'react'
 
 // =============================================================================
 // TYPEN
@@ -55,7 +55,7 @@ function VideoElement({
   stream,
   muted = false,
   mirror = false,
-  className
+  className,
 }: {
   stream: MediaStream | null
   muted?: boolean
@@ -72,10 +72,7 @@ function VideoElement({
 
   if (!stream) {
     return (
-      <div className={cn(
-        "bg-muted flex items-center justify-center",
-        className
-      )}>
+      <div className={cn('bg-muted flex items-center justify-center', className)}>
         <User className="w-16 h-16 text-muted-foreground" />
       </div>
     )
@@ -87,11 +84,7 @@ function VideoElement({
       autoPlay
       playsInline
       muted={muted}
-      className={cn(
-        "object-cover",
-        mirror && "scale-x-[-1]",
-        className
-      )}
+      className={cn('object-cover', mirror && 'scale-x-[-1]', className)}
     />
   )
 }
@@ -103,7 +96,7 @@ function VideoElement({
 function IncomingCallDialog({
   caller,
   onAccept,
-  onReject
+  onReject,
 }: {
   caller: CallParticipant
   onAccept: () => void
@@ -157,7 +150,7 @@ export function VideoCall({
   targetId,
   targetType,
   autoStart = false,
-  className
+  className,
 }: VideoCallProps) {
   const [isFullscreen, setIsFullscreen] = useState(false)
 
@@ -169,7 +162,7 @@ export function VideoCall({
     rejectCall,
     endCall,
     toggleVideo,
-    toggleAudio
+    toggleAudio,
   } = useVideoCall(userId, userType, userName, companyId)
 
   // Auto-Start wenn Target angegeben
@@ -195,11 +188,7 @@ export function VideoCall({
     if (!targetId || !targetType) return null
 
     return (
-      <Button
-        onClick={() => startCall(targetId, targetType)}
-        className="gap-2"
-        variant="outline"
-      >
+      <Button onClick={() => startCall(targetId, targetType)} className="gap-2" variant="outline">
         <Video className="w-4 h-4" />
         Videoanruf starten
       </Button>
@@ -236,33 +225,26 @@ export function VideoCall({
   // Connected State - Vollständige Video UI
   if (callState.status === 'connected') {
     return (
-      <div className={cn(
-        "fixed z-50 flex flex-col bg-black",
-        isFullscreen ? "inset-0" : "bottom-4 right-4 w-[400px] h-[300px] rounded-xl overflow-hidden shadow-2xl",
-        className
-      )}>
+      <div
+        className={cn(
+          'fixed z-50 flex flex-col bg-black',
+          isFullscreen
+            ? 'inset-0'
+            : 'bottom-4 right-4 w-[400px] h-[300px] rounded-xl overflow-hidden shadow-2xl',
+          className
+        )}
+      >
         {/* Remote Video (groß) */}
         <div className="flex-1 relative">
-          <VideoElement
-            stream={callState.remoteStream}
-            className="w-full h-full"
-          />
+          <VideoElement stream={callState.remoteStream} className="w-full h-full" />
 
           {/* Local Video (klein, oben rechts) */}
           <div className="absolute top-4 right-4 w-32 h-24 rounded-lg overflow-hidden border-2 border-white shadow-lg">
-            <VideoElement
-              stream={callState.localStream}
-              muted
-              mirror
-              className="w-full h-full"
-            />
+            <VideoElement stream={callState.localStream} muted mirror className="w-full h-full" />
           </div>
 
           {/* Duration Badge */}
-          <Badge
-            variant="secondary"
-            className="absolute top-4 left-4"
-          >
+          <Badge variant="secondary" className="absolute top-4 left-4">
             {formatCallDuration(callState.duration)}
           </Badge>
 
@@ -282,7 +264,7 @@ export function VideoCall({
           <div className="flex items-center justify-center gap-4">
             {/* Mikrofon */}
             <Button
-              variant={callState.isAudioEnabled ? "secondary" : "destructive"}
+              variant={callState.isAudioEnabled ? 'secondary' : 'destructive'}
               size="lg"
               className="w-12 h-12 rounded-full"
               onClick={toggleAudio}
@@ -306,7 +288,7 @@ export function VideoCall({
 
             {/* Kamera */}
             <Button
-              variant={callState.isVideoEnabled ? "secondary" : "destructive"}
+              variant={callState.isVideoEnabled ? 'secondary' : 'destructive'}
               size="lg"
               className="w-12 h-12 rounded-full"
               onClick={toggleVideo}
@@ -334,9 +316,7 @@ export function VideoCall({
             </div>
 
             <h3 className="text-xl font-semibold mb-1">Anruf beendet</h3>
-            <p className="text-muted-foreground">
-              Dauer: {formatCallDuration(callState.duration)}
-            </p>
+            <p className="text-muted-foreground">Dauer: {formatCallDuration(callState.duration)}</p>
           </CardContent>
         </Card>
       </div>
@@ -371,7 +351,7 @@ export function CallButton({
   targetType,
   targetName,
   variant = 'outline',
-  size = 'default'
+  size = 'default',
 }: CallButtonProps) {
   const [showCall, setShowCall] = useState(false)
 
@@ -396,12 +376,7 @@ export function CallButton({
   }
 
   return (
-    <Button
-      variant={variant}
-      size={size}
-      onClick={() => setShowCall(true)}
-      className="gap-2"
-    >
+    <Button variant={variant} size={size} onClick={() => setShowCall(true)} className="gap-2">
       <Video className="w-4 h-4" />
       {targetName ? `${targetName} anrufen` : 'Videoanruf'}
     </Button>

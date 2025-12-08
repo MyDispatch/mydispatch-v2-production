@@ -28,7 +28,7 @@ export async function GET(request: NextRequest) {
   }
 
   if (code) {
-    const _supabase = createServerClient(
+    // const _supabase = createServerClient( // Wird später in Middleware genutzt
       supabaseUrl,
       supabaseAnonKey,
       {

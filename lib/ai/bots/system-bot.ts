@@ -5,7 +5,8 @@
  * Führt Bug-Fixes, Optimierungen und Codebase-Analysen durch
  */
 
-import { BaseBot, BotTask, BotResponse, formatBotResponse } from './base-bot'
+import { BaseBot, formatBotResponse } from './base-bot'
+// BotTask, BotResponse werden nicht direkt verwendet
 
 const SYSTEM_BOT_PROMPT = `
 Du bist der System-Bot von MyDispatch - verantwortlich für automatische Wartung und Optimierung.

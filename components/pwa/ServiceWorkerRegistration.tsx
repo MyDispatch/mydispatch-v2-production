@@ -1,29 +1,29 @@
-"use client"
+'use client'
 
-import { useEffect } from "react"
-import { getPWAManager } from "@/lib/pwa/pwa-manager"
+import { useEffect } from 'react'
+import { getPWAManager } from '@/lib/pwa/pwa-manager'
 
 export function ServiceWorkerRegistration() {
   useEffect(() => {
-    if (typeof window === "undefined") return
+    if (typeof window === 'undefined') return
 
-    const manager = getPWAManager()
+    // const manager = getPWAManager() // Wird später für PWA-Setup genutzt
 
     // Register service worker
-    if ("serviceWorker" in navigator) {
+    if ('serviceWorker' in navigator) {
       navigator.serviceWorker
-        .register("/sw.js", { scope: "/" })
+        .register('/sw.js', { scope: '/' })
         .then((registration) => {
-          console.log("[SW] Registered successfully:", registration.scope)
+          console.log('[SW] Registered successfully:', registration.scope)
 
           // Update Handler
-          registration.addEventListener("updatefound", () => {
+          registration.addEventListener('updatefound', () => {
             const newWorker = registration.installing
             if (newWorker) {
-              newWorker.addEventListener("statechange", () => {
-                if (newWorker.state === "installed" && navigator.serviceWorker.controller) {
-                  console.log("[SW] New version available")
-                  window.dispatchEvent(new CustomEvent("pwa-update-available"))
+              newWorker.addEventListener('statechange', () => {
+                if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                  console.log('[SW] New version available')
+                  window.dispatchEvent(new CustomEvent('pwa-update-available'))
                 }
               })
             }
@@ -31,7 +31,7 @@ export function ServiceWorkerRegistration() {
         })
         .catch((error) => {
           // Silent fail in development/preview
-          console.log("[SW] Registration skipped:", error.message)
+          console.log('[SW] Registration skipped:', error.message)
         })
     }
   }, [])

@@ -3,6 +3,21 @@
 import { V28MarketingSection } from '@/components/design-system/V28MarketingSection'
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
+const ShieldIcon = ({ className }: { className?: string }) => (
+  <svg
+    className={className}
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+  </svg>
+)
+
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 const TrendingUpIcon = ({ className }: { className?: string }) => (
   <svg
     className={className}

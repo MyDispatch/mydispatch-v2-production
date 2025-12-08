@@ -1,5 +1,5 @@
-import { createServerClient } from "@supabase/ssr"
-import { NextResponse, type NextRequest } from "next/server"
+import { createServerClient } from '@supabase/ssr'
+import { NextResponse, type NextRequest } from 'next/server'
 
 export async function updateSession(request: NextRequest) {
   let supabaseResponse = NextResponse.next({
@@ -14,37 +14,35 @@ export async function updateSession(request: NextRequest) {
     return supabaseResponse
   }
 
-  const supabase = createServerClient(
-    url,
-    key,
-    {
-      cookies: {
-        getAll() {
-          return request.cookies.getAll()
-        },
-        setAll(cookiesToSet) {
-          cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value))
-          supabaseResponse = NextResponse.next({
-            request,
-          })
-          cookiesToSet.forEach(({ name, value, options }) => supabaseResponse.cookies.set(name, value, options))
-        },
+  const supabase = createServerClient(url, key, {
+    cookies: {
+      getAll() {
+        return request.cookies.getAll()
+      },
+      setAll(cookiesToSet) {
+        cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value))
+        supabaseResponse = NextResponse.next({
+          request,
+        })
+        cookiesToSet.forEach(({ name, value, options }) =>
+          supabaseResponse.cookies.set(name, value, options)
+        )
       },
     },
-  )
+  })
 
   let user = null
   try {
     const { data, error } = await supabase.auth.getUser()
     if (error) {
       // If refresh token is invalid, clear the session cookies
-      if (error.message?.includes("Refresh Token") || error.message?.includes("refresh_token")) {
+      if (error.message?.includes('Refresh Token') || error.message?.includes('refresh_token')) {
         // Clear all Supabase auth cookies
         const cookiesToClear = request.cookies
           .getAll()
-          .filter((c) => c.name.includes("sb-") || c.name.includes("supabase"))
+          .filter((c) => c.name.includes('sb-') || c.name.includes('supabase'))
         cookiesToClear.forEach((cookie) => {
-          supabaseResponse.cookies.set(cookie.name, "", { maxAge: 0 })
+          supabaseResponse.cookies.set(cookie.name, '', { maxAge: 0 })
         })
       }
     } else {
@@ -52,47 +50,49 @@ export async function updateSession(request: NextRequest) {
     }
   } catch (error) {
     // Silently handle auth errors - user will be treated as unauthenticated
-    console.error("[v0] Auth error in middleware:", error)
+    console.error('[v0] Auth error in middleware:', error)
   }
 
   // Define public routes that don't require authentication
   const publicRoutes = [
-    "/",
-    "/auth",
-    "/pricing",
-    "/preise",
-    "/docs",
-    "/faq",
-    "/fragen",
-    "/contact",
-    "/kontakt",
-    "/impressum",
-    "/datenschutz",
-    "/agb",
-    "/terms",
-    "/nutzungsbedingungen",
-    "/ki-vorschriften",
-    "/nexify-support",
-    "/kunden-portal",
-    "/fahrer-portal",
-    "/admin/setup-master",
-    "/api/ai",
-    "/c", // Company tenant pages
-    "/stadt", // SEO Stadt-Landingpages
+    '/',
+    '/auth',
+    '/pricing',
+    '/preise',
+    '/docs',
+    '/faq',
+    '/fragen',
+    '/contact',
+    '/kontakt',
+    '/impressum',
+    '/datenschutz',
+    '/agb',
+    '/terms',
+    '/nutzungsbedingungen',
+    '/ki-vorschriften',
+    '/nexify-support',
+    '/kunden-portal',
+    '/fahrer-portal',
+    '/admin/setup-master',
+    '/api/ai',
+    '/c', // Company tenant pages
+    '/stadt', // SEO Stadt-Landingpages
   ]
 
   const pathname = request.nextUrl.pathname
-  const isPublicRoute = publicRoutes.some((route) => pathname === route || pathname.startsWith(route + "/"))
+  const isPublicRoute = publicRoutes.some(
+    (route) => pathname === route || pathname.startsWith(route + '/')
+  )
 
-  const isAuthCallback = pathname === "/auth/callback"
-  const isAuthSignUpSuccess = pathname === "/auth/sign-up-success"
-  const isAuthLogout = pathname === "/auth/logout"
+  const isAuthCallback = pathname === '/auth/callback'
+  const isAuthSignUpSuccess = pathname === '/auth/sign-up-success'
+  // const isAuthLogout = pathname === "/auth/logout" // Für zukünftige Logout-Logik
 
   // Redirect to login if not authenticated and not on a public route
   if (!user && !isPublicRoute && !isAuthCallback && !isAuthSignUpSuccess) {
     const url = request.nextUrl.clone()
-    url.pathname = "/auth/login"
-    url.searchParams.set("redirect", pathname)
+    url.pathname = '/auth/login'
+    url.searchParams.set('redirect', pathname)
     return NextResponse.redirect(url)
   }
 

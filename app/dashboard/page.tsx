@@ -266,13 +266,7 @@ export default async function DashboardPage() {
           if (rpcError) {
             console.warn('Dashboard Stats RPC Error (using fallback):', rpcError)
             // Fallback auf einzelne Queries
-            safeStats = await getDashboardStatsFallback(
-              supabase,
-              companyId,
-              todayStr,
-              yesterdayStr,
-              thirtyDaysAgo
-            )
+            safeStats = await getDashboardStatsFallback(supabase, companyId, todayStr, yesterdayStr)
           } else {
             safeStats = rpcStats || {}
           }

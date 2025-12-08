@@ -5,7 +5,7 @@
  * Koordiniert alle anderen Bots und trifft strategische Entscheidungen
  */
 
-import { BaseBot, BotResponse, ChangeRequest, formatBotResponse } from "./base-bot"
+import { BaseBot, BotResponse, ChangeRequest, formatBotResponse } from './base-bot'
 
 const MASTER_BOT_SYSTEM_PROMPT = `
 Du bist der Master-Bot von MyDispatch - der systemweite Verantwortungsträger.
@@ -40,7 +40,7 @@ export class MasterBot extends BaseBot {
   private changeRequests: Map<string, ChangeRequest & { status: string; createdAt: string }>
 
   constructor() {
-    super("Master-Bot", "Systemweiter Verantwortungsträger", MASTER_BOT_SYSTEM_PROMPT)
+    super('Master-Bot', 'Systemweiter Verantwortungsträger', MASTER_BOT_SYSTEM_PROMPT)
     this.changeRequests = new Map()
   }
 
@@ -49,7 +49,7 @@ export class MasterBot extends BaseBot {
    */
   async processChat(message: string, context?: string): Promise<string> {
     const prompt = `
-KONTEXT: ${context || "Allgemeine Anfrage"}
+KONTEXT: ${context || 'Allgemeine Anfrage'}
 
 BENUTZER-NACHRICHT:
 ${message}
@@ -58,7 +58,7 @@ Antworte als Master-Bot: gewissenhaft, durchdacht, systemweit denkend.
 Gib eine strukturierte Antwort ohne Markdown-Formatierung.
 `
 
-    const response = await this.generateResponse(prompt, "code-generation", 2048)
+    const response = await this.generateResponse(prompt, 'code-generation', 2048)
     return formatBotResponse(response)
   }
 
@@ -70,13 +70,16 @@ Gib eine strukturierte Antwort ohne Markdown-Formatierung.
 
     this.changeRequests.set(id, {
       ...request,
-      status: "pending",
+      status: 'pending',
       createdAt: new Date().toISOString(),
     })
 
     this.log(`Change Request erstellt: ${id} - ${request.title}`)
 
-    return this.createResponse(true, `Change Request ${id} wurde erstellt und wird geprüft.`, { id, request })
+    return this.createResponse(true, `Change Request ${id} wurde erstellt und wird geprüft.`, {
+      id,
+      request,
+    })
   }
 
   /**
@@ -107,7 +110,7 @@ Analysiere:
 Antworte strukturiert ohne Markdown.
 `
 
-    const analysis = await this.generateResponse(prompt, "code-analysis", 1024)
+    const analysis = await this.generateResponse(prompt, 'code-analysis', 1024)
 
     return this.createResponse(true, analysis, { id, request, analysis })
   }
@@ -122,10 +125,14 @@ Antworte strukturiert ohne Markdown.
       return this.createResponse(false, `Change Request ${id} nicht gefunden.`)
     }
 
-    request.status = "approved"
+    request.status = 'approved'
     this.log(`Change Request genehmigt: ${id}`)
 
-    return this.createResponse(true, `Change Request ${id} wurde genehmigt und kann umgesetzt werden.`, { id, request })
+    return this.createResponse(
+      true,
+      `Change Request ${id} wurde genehmigt und kann umgesetzt werden.`,
+      { id, request }
+    )
   }
 
   /**
@@ -138,10 +145,14 @@ Antworte strukturiert ohne Markdown.
       return this.createResponse(false, `Change Request ${id} nicht gefunden.`)
     }
 
-    request.status = "rejected"
+    request.status = 'rejected'
     this.log(`Change Request abgelehnt: ${id} - Grund: ${reason}`)
 
-    return this.createResponse(true, `Change Request ${id} wurde abgelehnt. Grund: ${reason}`, { id, request, reason })
+    return this.createResponse(true, `Change Request ${id} wurde abgelehnt. Grund: ${reason}`, {
+      id,
+      request,
+      reason,
+    })
   }
 
   /**
@@ -167,7 +178,7 @@ Prüfe alle betroffenen Bereiche:
 Gib eine vollständige Analyse ohne Markdown-Formatierung.
 `
 
-    const analysis = await this.generateResponse(prompt, "code-analysis", 2048)
+    const analysis = await this.generateResponse(prompt, 'code-analysis', 2048)
 
     return this.createResponse(true, analysis)
   }
@@ -175,7 +186,7 @@ Gib eine vollständige Analyse ohne Markdown-Formatierung.
   /**
    * Fallback-Antwort
    */
-  protected getFallbackResponse(prompt: string): string {
+  protected getFallbackResponse(_prompt: string): string {
     return `Als Master-Bot habe ich Ihre Anfrage erhalten, kann sie aber derzeit nicht vollständig verarbeiten.
 
 Bitte beachten Sie:
