@@ -137,8 +137,9 @@ main() {
   echo ""
 
   # AI Gateway Key
-  AI_GATEWAY_API_KEY="vck_8GGkJ34zmsaNjvXEBnYpInRJqMCTO8FivfNAAhR4gbSQTU5CoT0FM1l0"
-  print_success "AI_GATEWAY_API_KEY vorgespeichert"
+  print_info "Geben Sie den AI Gateway API Key ein (erforderlich, von Vercel beziehen)"
+  read -sp "AI_GATEWAY_API_KEY: " AI_GATEWAY_API_KEY
+  echo ""
 
   # Secrets setzen
   print_header "Speichere GitHub Secrets"

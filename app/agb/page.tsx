@@ -2,20 +2,6 @@
 import { PreLoginHeader } from "@/components/layout/PreLoginHeader"
 import { PreLoginFooter } from "@/components/layout/PreLoginFooter"
 
-// =============================================================================
-// INLINE COMPANY DATA - Single Source of Truth (aus Pflichtenheft)
-// =============================================================================
-// const COMPANY = {
-//   name: "RideHub Solutions",
-//   domain: "my-dispatch.de",
-//   copyright: `© ${new Date().getFullYear()} my-dispatch.de by RideHub Solutions`,
-//   description: "Die moderne Dispositionssoftware für Taxi, Mietwagen und Chauffeur-Unternehmen. Made in Germany.",
-//   pricing: {
-//     starter: { price: 39, drivers: 3, vehicles: 3 },
-//     business: { price: 99, drivers: "unbegrenzt", vehicles: "unbegrenzt" },
-//   },
-// }
-
 export default function AGBPage() {
   return (
     <div className="min-h-screen bg-background">

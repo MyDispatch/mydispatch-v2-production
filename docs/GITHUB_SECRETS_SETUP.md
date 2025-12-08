@@ -43,7 +43,7 @@ Gehe zu: https://github.com/MyDispatch/mydispatch-v2-production/settings/secrets
 
 ### AI Services
 - `HUGGINGFACE_API_KEY` - HuggingFace API Token
-- `AI_GATEWAY_API_KEY` - `vck_8GGkJ34zmsaNjvXEBnYpInRJqMCTO8FivfNAAhR4gbSQTU5CoT0FM1l0`
+- `AI_GATEWAY_API_KEY` - Your Vercel AI Gateway key (obtain from Vercel Dashboard)
 
 ## 🔐 Sicherheit
 
