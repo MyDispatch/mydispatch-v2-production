@@ -8,47 +8,55 @@ import { defineConfig, devices } from "@playwright/test"
 
 export default defineConfig({
   testDir: "./e2e",
-  
+
   // Timeout für einzelne Tests
   timeout: 30 * 1000,
-  
+
   // Expect-Timeout
   expect: {
     timeout: 5000,
   },
-  
+
   // Parallelisierung
-  fullyParallel: true,
-  
+  fullyParallel: !process.env.CI,
+
   // Fail fast bei CI
   forbidOnly: !!process.env.CI,
-  
+
   // Retry bei Flaky Tests
-  retries: process.env.CI ? 2 : 0,
-  
-  // Workers (parallel)
+  retries: process.env.CI ? 3 : 0,
+
+  // Workers (parallel) - 1 in CI für Stabilität
   workers: process.env.CI ? 1 : undefined,
-  
+
   // Reporter
   reporter: process.env.CI ? "html" : "list",
-  
+
+  // Web Server für Tests
+  webServer: process.env.CI ? undefined : {
+    command: "pnpm dev",
+    url: "http://localhost:3000",
+    reuseExistingServer: !process.env.CI,
+    timeout: 120 * 1000,
+  },
+
   // Shared Settings
   use: {
     // Base URL
     baseURL: process.env.PLAYWRIGHT_TEST_BASE_URL || "http://localhost:3000",
-    
+
     // Screenshot bei Fehlern
     screenshot: "only-on-failure",
-    
+
     // Video bei Fehlern
     video: "retain-on-failure",
-    
+
     // Trace bei Fehlern
     trace: "on-first-retry",
-    
+
     // Action Timeout
     actionTimeout: 10 * 1000,
-    
+
     // Navigation Timeout
     navigationTimeout: 30 * 1000,
   },
@@ -88,4 +96,3 @@ export default defineConfig({
         timeout: 120 * 1000,
       },
 })
-
