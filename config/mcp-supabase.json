@@ -1,8 +1,41 @@
 {
   "mcpServers": {
     "supabase": {
-      "url": "https://mcp.supabase.com/mcp?project_ref=ykfufejycdgwonrlbhzn&features=docs%2Caccount%2Cdatabase%2Cdebugging%2Cdevelopment%2Cfunctions%2Cbranching%2Cstorage"
+      "name": "Supabase Database, Auth & Functions",
+      "url": "https://mcp.supabase.com/mcp",
+      "projectId": "ykfufejycdgwonrlbhzn",
+      "region": "eu-central-1",
+      "params": {
+        "project_ref": "ykfufejycdgwonrlbhzn",
+        "features": "docs,account,database,debugging,development,functions,branching,storage,realtime"
+      },
+      "env": {
+        "SUPABASE_URL": "https://ykfufejycdgwonrlbhzn.supabase.co",
+        "SUPABASE_ANON_KEY": "${NEXT_PUBLIC_SUPABASE_ANON_KEY}",
+        "SUPABASE_SERVICE_ROLE_KEY": "${SUPABASE_SERVICE_ROLE_KEY}"
+      },
+      "capabilities": [
+        "database",
+        "auth",
+        "storage",
+        "edge-functions",
+        "realtime",
+        "branching"
+      ],
+      "healthCheck": {
+        "endpoint": "/rest/v1/",
+        "interval": 30000,
+        "timeout": 5000
+      },
+      "retryPolicy": {
+        "maxRetries": 3,
+        "backoffMs": 1000
+      }
     }
+  },
+  "metadata": {
+    "version": "2.0",
+    "lastUpdated": "2025-12-08",
+    "maintainer": "MyDispatch CI/CD"
   }
 }
-
