@@ -1,3 +1,5 @@
+export const dynamic = 'force-dynamic'
+
 /**
  * QUOTES API - GET/POST Angebote
  * ==============================

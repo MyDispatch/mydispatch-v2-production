@@ -1,3 +1,5 @@
+export const dynamic = 'force-dynamic'
+
 /**
  * SHIFTS API - GET/PUT/DELETE einzelne Schicht
  * =============================================
