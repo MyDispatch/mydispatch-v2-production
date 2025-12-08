@@ -6,11 +6,31 @@
 
 import Stripe from "stripe"
 
-// Server-side Stripe Client
-export const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
-  apiVersion: "2025-11-17.clover",
-  typescript: true
-})
+// Lazy initialization to avoid build-time errors
+let stripeInstance: Stripe | null = null
+
+function getStripeClient(): Stripe {
+  if (!stripeInstance) {
+    const secretKey = process.env.STRIPE_SECRET_KEY
+    if (!secretKey) {
+      throw new Error("STRIPE_SECRET_KEY environment variable is not set")
+    }
+    stripeInstance = new Stripe(secretKey, {
+      apiVersion: "2025-11-17.clover",
+      typescript: true
+    })
+  }
+  return stripeInstance
+}
+
+// Server-side Stripe Client with lazy initialization
+export const stripe = {
+  get checkout() { return getStripeClient().checkout },
+  get subscriptions() { return getStripeClient().subscriptions },
+  get customers() { return getStripeClient().customers },
+  get billingPortal() { return getStripeClient().billingPortal },
+  get webhooks() { return getStripeClient().webhooks },
+} as unknown as Stripe
 
 // Tarif-Konfiguration mit Stripe Price IDs
 export const STRIPE_PRICES = {

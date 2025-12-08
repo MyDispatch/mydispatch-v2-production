@@ -4,9 +4,16 @@ import { createClient } from "@supabase/supabase-js"
 import Stripe from "stripe"
 import { STRIPE_PRODUCTS } from "@/lib/stripe-products"
 
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
-  apiVersion: "2025-11-17.clover",
-})
+// Lazy initialization to avoid build-time errors
+function getStripe(): Stripe {
+  const secretKey = process.env.STRIPE_SECRET_KEY
+  if (!secretKey) {
+    throw new Error("STRIPE_SECRET_KEY environment variable is not set")
+  }
+  return new Stripe(secretKey, {
+    apiVersion: "2025-11-17.clover",
+  })
+}
 
 // Admin client nur fuer Webhook verwenden
 const supabaseAdmin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
@@ -36,6 +43,7 @@ interface SignUpData {
 
 export async function createSubscription(data: SignUpData) {
   try {
+    const stripe = getStripe()
     const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://my-dispatch.de"
 
     const { data: existingUsers } = await supabaseAdmin.auth.admin.listUsers()
