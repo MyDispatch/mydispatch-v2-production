@@ -5,7 +5,7 @@
  * Führt Bug-Fixes, Optimierungen und Codebase-Analysen durch
  */
 
-import { BaseBot, BotTask, BotResponse, formatBotResponse } from "./base-bot"
+import { BaseBot, BotTask, BotResponse, formatBotResponse } from './base-bot'
 
 const SYSTEM_BOT_PROMPT = `
 Du bist der System-Bot von MyDispatch - verantwortlich für automatische Wartung und Optimierung.
@@ -41,7 +41,7 @@ export interface SystemTask extends BotTask {
 
 export interface ExecutionResult {
   taskId: string
-  status: "success" | "partial" | "failed"
+  status: 'success' | 'partial' | 'failed'
   fixes: Array<{
     file: string
     issue: string
@@ -62,7 +62,7 @@ export class SystemBot extends BaseBot {
   private executionHistory: ExecutionResult[]
 
   constructor() {
-    super("System-Bot", "Automatische System-Wartung", SYSTEM_BOT_PROMPT)
+    super('System-Bot', 'Automatische System-Wartung', SYSTEM_BOT_PROMPT)
     this.executionHistory = []
   }
 
@@ -73,7 +73,7 @@ export class SystemBot extends BaseBot {
     const startTime = Date.now()
     const result: ExecutionResult = {
       taskId: task.id,
-      status: "success",
+      status: 'success',
       fixes: [],
       optimizations: [],
       errors: [],
@@ -85,13 +85,13 @@ export class SystemBot extends BaseBot {
       this.log(`Starte Task: ${task.id} - ${task.description}`)
 
       switch (task.type) {
-        case "bug-fix":
+        case 'bug-fix':
           await this.executeBugFix(task, result)
           break
-        case "optimization":
+        case 'optimization':
           await this.executeOptimization(task, result)
           break
-        case "analysis":
+        case 'analysis':
           await this.executeAnalysis(task, result)
           break
         default:
@@ -100,12 +100,11 @@ export class SystemBot extends BaseBot {
 
       // Status basierend auf Ergebnissen
       if (result.errors.length > 0) {
-        result.status = result.fixes.length > 0 ? "partial" : "failed"
+        result.status = result.fixes.length > 0 ? 'partial' : 'failed'
       }
-
     } catch (error: any) {
-      this.log(`Fehler bei Task ${task.id}: ${error.message}`, "error")
-      result.status = "failed"
+      this.log(`Fehler bei Task ${task.id}: ${error.message}`, 'error')
+      result.status = 'failed'
       result.errors.push(error.message)
     }
 
@@ -126,7 +125,7 @@ Analysiere folgende Bug-Fix-Anfrage:
 
 TASK: ${task.description}
 BEREICH: ${task.area}
-DATEIEN: ${task.files?.join(", ") || "Gesamte Codebase"}
+DATEIEN: ${task.files?.join(', ') || 'Gesamte Codebase'}
 
 Identifiziere:
 1. Potenzielle Bugs und deren Ursachen
@@ -137,12 +136,12 @@ Identifiziere:
 Gib strukturierte Empfehlungen ohne Markdown.
 `
 
-    const analysis = await this.generateResponse(prompt, "bug-fix", 1024)
+    const analysis = await this.generateResponse(prompt, 'bug-fix', 1024)
 
     // Simuliere Fix-Ergebnisse basierend auf Analyse
     result.fixes.push({
       file: task.area,
-      issue: "Automatische Codebase-Analyse durchgeführt",
+      issue: 'Automatische Codebase-Analyse durchgeführt',
       fix: formatBotResponse(analysis),
       applied: false, // Änderungen werden nur vorgeschlagen, nicht automatisch angewendet
     })
@@ -168,12 +167,12 @@ Identifiziere Optimierungspotenziale:
 Gib konkrete, umsetzbare Empfehlungen ohne Markdown.
 `
 
-    const analysis = await this.generateResponse(prompt, "optimization", 1024)
+    const analysis = await this.generateResponse(prompt, 'optimization', 1024)
 
     result.optimizations.push({
       area: task.area,
       improvement: formatBotResponse(analysis),
-      impact: "mittel",
+      impact: 'mittel',
     })
   }
 
@@ -197,12 +196,12 @@ Analysiere:
 Gib einen strukturierten Bericht ohne Markdown.
 `
 
-    const analysis = await this.generateResponse(prompt, "code-analysis", 2048)
+    const analysis = await this.generateResponse(prompt, 'code-analysis', 2048)
 
     result.optimizations.push({
       area: task.area,
       improvement: formatBotResponse(analysis),
-      impact: "hoch",
+      impact: 'hoch',
     })
   }
 
@@ -216,18 +215,18 @@ Verarbeite folgende System-Wartungs-Anfrage:
 TASK: ${task.description}
 TYP: ${task.type}
 BEREICH: ${task.area}
-PRIORITÄT: ${task.priority || "normal"}
+PRIORITÄT: ${task.priority || 'normal'}
 
 Gib eine strukturierte Antwort mit konkreten Handlungsempfehlungen.
 Verwende keine Markdown-Formatierung.
 `
 
-    const response = await this.generateResponse(prompt, "code-generation", 1024)
+    const response = await this.generateResponse(prompt, 'code-generation', 1024)
 
     result.optimizations.push({
       area: task.area,
       improvement: formatBotResponse(response),
-      impact: "mittel",
+      impact: 'mittel',
     })
   }
 
@@ -255,7 +254,7 @@ Verwende keine Markdown-Formatierung.
   /**
    * Fallback-Antwort
    */
-  protected getFallbackResponse(prompt: string): string {
+  protected getFallbackResponse(_prompt: string): string {
     return `System-Bot Wartungsanalyse konnte nicht vollständig durchgeführt werden.
 
 Empfohlene manuelle Prüfung:

@@ -5,7 +5,7 @@
  * Lernt kontinuierlich aus Feedback und Test-Ergebnissen
  */
 
-import { BaseBot, BotResponse, formatBotResponse } from "./base-bot"
+import { BaseBot, BotResponse, formatBotResponse } from './base-bot'
 
 const PROMPT_BOT_SYSTEM_PROMPT = `
 Du bist der Prompt-Optimization-Bot von MyDispatch.
@@ -58,7 +58,7 @@ export class PromptOptimizationBot extends BaseBot {
   private supportBotKnowledge: string[]
 
   constructor() {
-    super("Prompt-Optimization-Bot", "Prompt-Optimierung", PROMPT_BOT_SYSTEM_PROMPT)
+    super('Prompt-Optimization-Bot', 'Prompt-Optimierung', PROMPT_BOT_SYSTEM_PROMPT)
     this.prompts = new Map()
     this.testResults = []
     this.supportBotKnowledge = []
@@ -70,14 +70,14 @@ export class PromptOptimizationBot extends BaseBot {
   async loadSupportBotKnowledge(): Promise<void> {
     // Lade vordefiniertes Wissen für Support-Bot
     this.supportBotKnowledge = [
-      "MyDispatch ist eine Dispositions-Software für Taxi und Mietwagen",
-      "Tarife: Starter 39 Euro/Monat, Business 99 Euro/Monat",
-      "Kontakt: info@my-dispatch.de, +49 170 8004423",
-      "Features: Auftragsverwaltung, Fahrermanagement, Kundenportal",
-      "DSGVO-konform, Server in Deutschland",
+      'MyDispatch ist eine Dispositions-Software für Taxi und Mietwagen',
+      'Tarife: Starter 39 Euro/Monat, Business 99 Euro/Monat',
+      'Kontakt: info@my-dispatch.de, +49 170 8004423',
+      'Features: Auftragsverwaltung, Fahrermanagement, Kundenportal',
+      'DSGVO-konform, Server in Deutschland',
     ]
 
-    this.log("Support-Bot Wissen geladen")
+    this.log('Support-Bot Wissen geladen')
   }
 
   /**
@@ -86,7 +86,7 @@ export class PromptOptimizationBot extends BaseBot {
   async loadTestResults(): Promise<void> {
     // Lade vorhandene Test-Ergebnisse
     // In Produktion würde dies aus einer Datenbank kommen
-    this.log("Test-Ergebnisse geladen")
+    this.log('Test-Ergebnisse geladen')
   }
 
   /**
@@ -97,7 +97,7 @@ export class PromptOptimizationBot extends BaseBot {
 Führe eine kontinuierliche Prompt-Optimierung durch:
 
 AKTUELLES WISSEN:
-${this.supportBotKnowledge.join("\n")}
+${this.supportBotKnowledge.join('\n')}
 
 LETZTE TEST-ERGEBNISSE:
 ${this.testResults.length} Tests durchgeführt
@@ -111,7 +111,7 @@ AUFGABEN:
 Gib strukturierte Empfehlungen ohne Markdown.
 `
 
-    const analysis = await this.generateResponse(prompt, "optimization", 1024)
+    const analysis = await this.generateResponse(prompt, 'optimization', 1024)
 
     return this.createResponse(true, formatBotResponse(analysis), {
       promptsAnalyzed: this.prompts.size,
@@ -142,12 +142,12 @@ Gib den optimierten Prompt und die Verbesserungen an.
 Formatiere ohne Markdown.
 `
 
-    const response = await this.generateResponse(prompt, "optimization", 1024)
+    const response = await this.generateResponse(prompt, 'optimization', 1024)
 
     const analysis: PromptAnalysis = {
       originalPrompt,
       optimizedPrompt: formatBotResponse(response),
-      improvements: ["Struktur verbessert", "Klarheit erhöht", "Formatierung angepasst"],
+      improvements: ['Struktur verbessert', 'Klarheit erhöht', 'Formatierung angepasst'],
       score: 85,
       timestamp: new Date().toISOString(),
     }
@@ -176,7 +176,7 @@ PRÜFE:
 Gib eine detaillierte Analyse ohne Markdown.
 `
 
-    const response = await this.generateResponse(analysisPrompt, "code-analysis", 1024)
+    const response = await this.generateResponse(analysisPrompt, 'code-analysis', 1024)
 
     return this.createResponse(true, formatBotResponse(response))
   }
@@ -186,16 +186,21 @@ Gib eine detaillierte Analyse ohne Markdown.
    */
   registerTestResult(result: TestResult): void {
     this.testResults.push(result)
-    this.log(`Test-Ergebnis registriert: ${result.promptId} - ${result.success ? "Erfolg" : "Fehlgeschlagen"}`)
+    this.log(
+      `Test-Ergebnis registriert: ${result.promptId} - ${
+        result.success ? 'Erfolg' : 'Fehlgeschlagen'
+      }`
+    )
   }
 
   /**
    * Hole Optimierungs-Statistiken
    */
   getStatistics(): { prompts: number; tests: number; avgQuality: number } {
-    const avgQuality = this.testResults.length > 0
-      ? this.testResults.reduce((sum, r) => sum + r.responseQuality, 0) / this.testResults.length
-      : 0
+    const avgQuality =
+      this.testResults.length > 0
+        ? this.testResults.reduce((sum, r) => sum + r.responseQuality, 0) / this.testResults.length
+        : 0
 
     return {
       prompts: this.prompts.size,
@@ -214,7 +219,7 @@ Gib eine detaillierte Analyse ohne Markdown.
   /**
    * Fallback-Antwort
    */
-  protected getFallbackResponse(prompt: string): string {
+  protected getFallbackResponse(_prompt: string): string {
     return `Prompt-Optimierung konnte nicht vollständig durchgeführt werden.
 
 Allgemeine Empfehlungen:

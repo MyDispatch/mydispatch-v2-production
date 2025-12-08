@@ -5,7 +5,7 @@
  * Prüft Code-Qualität, CI/CD-Compliance und Best Practices
  */
 
-import { BaseBot, BotTask, BotResponse, formatBotResponse } from "./base-bot"
+import { BaseBot, BotTask, BotResponse, formatBotResponse } from './base-bot'
 
 const QUALITY_BOT_PROMPT = `
 Du bist der Quality-Bot von MyDispatch - verantwortlich für Qualitätssicherung.
@@ -42,7 +42,7 @@ export interface QualityReport {
   score: number
   areas: Array<{
     name: string
-    grade: "A" | "B" | "C" | "D" | "F"
+    grade: 'A' | 'B' | 'C' | 'D' | 'F'
     score: number
     issues: string[]
     suggestions: string[]
@@ -56,7 +56,7 @@ export class QualityBot extends BaseBot {
   private reports: QualityReport[]
 
   constructor() {
-    super("Quality-Bot", "Qualitätssicherung", QUALITY_BOT_PROMPT)
+    super('Quality-Bot', 'Qualitätssicherung', QUALITY_BOT_PROMPT)
     this.reports = []
   }
 
@@ -68,7 +68,7 @@ export class QualityBot extends BaseBot {
 Führe eine vollständige Qualitätsprüfung durch:
 
 BEREICH: ${area}
-${code ? `CODE:\n${code.substring(0, 2000)}` : "CODE: Gesamter Bereich"}
+${code ? `CODE:\n${code.substring(0, 2000)}` : 'CODE: Gesamter Bereich'}
 
 Prüfe und bewerte:
 1. Code-Qualität (Lesbarkeit, Wartbarkeit)
@@ -86,7 +86,7 @@ Konkrete Verbesserungsvorschläge
 Formatiere ohne Markdown.
 `
 
-    const analysis = await this.generateResponse(prompt, "code-analysis", 2048)
+    const analysis = await this.generateResponse(prompt, 'code-analysis', 2048)
 
     // Parse Analyse zu strukturiertem Report
     const report = this.parseAnalysisToReport(area, analysis)
@@ -103,7 +103,7 @@ Formatiere ohne Markdown.
 Prüfe folgende Änderungen auf CI/CD-Compliance:
 
 ÄNDERUNGEN:
-${changes.join("\n")}
+${changes.join('\n')}
 
 Prüfe:
 1. Sind alle Tests vorhanden?
@@ -115,7 +115,7 @@ Prüfe:
 Gib eine Compliance-Bewertung ohne Markdown.
 `
 
-    const analysis = await this.generateResponse(prompt, "code-analysis", 1024)
+    const analysis = await this.generateResponse(prompt, 'code-analysis', 1024)
 
     return this.createResponse(true, formatBotResponse(analysis))
   }
@@ -141,7 +141,7 @@ Prüfe:
 Gib konstruktives Feedback ohne Markdown.
 `
 
-    const review = await this.generateResponse(prompt, "code-analysis", 1024)
+    const review = await this.generateResponse(prompt, 'code-analysis', 1024)
 
     return this.createResponse(true, formatBotResponse(review))
   }
@@ -154,7 +154,7 @@ Gib konstruktives Feedback ohne Markdown.
 Erstelle einen Verbesserungsplan für folgende Probleme:
 
 PROBLEME:
-${issues.join("\n")}
+${issues.join('\n')}
 
 Erstelle einen Plan mit:
 1. Priorisierung (kritisch/hoch/mittel/niedrig)
@@ -165,7 +165,7 @@ Erstelle einen Plan mit:
 Formatiere ohne Markdown.
 `
 
-    const plan = await this.generateResponse(prompt, "code-generation", 1024)
+    const plan = await this.generateResponse(prompt, 'code-generation', 1024)
 
     return this.createResponse(true, formatBotResponse(plan))
   }
@@ -196,8 +196,8 @@ Formatiere ohne Markdown.
           name: area,
           grade,
           score,
-          issues: hasIssues ? ["Siehe Analyse für Details"] : [],
-          suggestions: hasSuggestions ? ["Siehe Analyse für Details"] : [],
+          issues: hasIssues ? ['Siehe Analyse für Details'] : [],
+          suggestions: hasSuggestions ? ['Siehe Analyse für Details'] : [],
         },
       ],
       criticalIssues: [],
@@ -209,12 +209,12 @@ Formatiere ohne Markdown.
   /**
    * Konvertiere Score zu Note
    */
-  private scoreToGrade(score: number): "A" | "B" | "C" | "D" | "F" {
-    if (score >= 95) return "A"
-    if (score >= 80) return "B"
-    if (score >= 60) return "C"
-    if (score >= 40) return "D"
-    return "F"
+  private scoreToGrade(score: number): 'A' | 'B' | 'C' | 'D' | 'F' {
+    if (score >= 95) return 'A'
+    if (score >= 80) return 'B'
+    if (score >= 60) return 'C'
+    if (score >= 40) return 'D'
+    return 'F'
   }
 
   /**
@@ -256,13 +256,17 @@ Formatiere ohne Markdown.
 
     lines.forEach((line, index) => {
       // Prüfe auf console.log in Produktionscode
-      if (line.includes('console.log') && !filePath.includes('test') && !filePath.includes('spec')) {
+      if (
+        line.includes('console.log') &&
+        !filePath.includes('test') &&
+        !filePath.includes('spec')
+      ) {
         violations.push({
           type: 'other',
           severity: 'low',
           message: 'console.log in Produktionscode gefunden',
           line: index + 1,
-          suggestion: 'Verwende logger aus @/lib/logger statt console.log'
+          suggestion: 'Verwende logger aus @/lib/logger statt console.log',
         })
       }
 
@@ -273,7 +277,7 @@ Formatiere ohne Markdown.
           severity: 'medium',
           message: 'Impliziter any-Typ gefunden',
           line: index + 1,
-          suggestion: 'Füge explizite Typen hinzu'
+          suggestion: 'Füge explizite Typen hinzu',
         })
       }
 
@@ -284,21 +288,22 @@ Formatiere ohne Markdown.
           severity: 'low',
           message: 'Unerledigte Aufgabe gefunden',
           line: index + 1,
-          suggestion: 'Bearbeite oder dokumentiere die offene Aufgabe'
+          suggestion: 'Bearbeite oder dokumentiere die offene Aufgabe',
         })
       }
     })
 
     return {
-      passed: violations.filter(v => v.severity === 'critical' || v.severity === 'high').length === 0,
-      violations
+      passed:
+        violations.filter((v) => v.severity === 'critical' || v.severity === 'high').length === 0,
+      violations,
     }
   }
 
   /**
    * Fallback-Antwort
    */
-  protected getFallbackResponse(prompt: string): string {
+  protected getFallbackResponse(_prompt: string): string {
     return `Quality-Bot konnte die Prüfung nicht vollständig durchführen.
 
 Empfohlene manuelle Prüfung:

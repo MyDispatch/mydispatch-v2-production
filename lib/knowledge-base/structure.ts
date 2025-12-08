@@ -14,40 +14,40 @@ export interface KnowledgeEntry {
   relatedEntries: string[]
   version: string
   lastUpdated: string
-  priority: "critical" | "high" | "medium" | "low"
+  priority: 'critical' | 'high' | 'medium' | 'low'
 }
 
 export type KnowledgeCategory =
-  | "design-guidelines"
-  | "coding-rules"
-  | "forbidden-terms"
-  | "architecture"
-  | "api-documentation"
-  | "error-handling"
-  | "best-practices"
-  | "account-rules"
-  | "routing-rules"
-  | "pdf-generation"
-  | "email-templates"
-  | "ci-cd"
-  | "ui-consistency"
-  | "systemwide-thinking"
-  | "bot-instructions"
-  | "mydispatch-core"
-  | "agent-responsibility"
-  | "documentation"
-  | "legal"
-  | "compliance"
-  | "text-quality"
-  | "seo-optimization"
-  | "account-routing"
-  | "pdf-email"
-  | "partner-data"
-  | "cicd-rules"
-  | "ui-consistency-detailed"
-  | "visual-logical-validation"
-  | "quality-thinking-detailed"
-  | "functionality-rules"
+  | 'design-guidelines'
+  | 'coding-rules'
+  | 'forbidden-terms'
+  | 'architecture'
+  | 'api-documentation'
+  | 'error-handling'
+  | 'best-practices'
+  | 'account-rules'
+  | 'routing-rules'
+  | 'pdf-generation'
+  | 'email-templates'
+  | 'ci-cd'
+  | 'ui-consistency'
+  | 'systemwide-thinking'
+  | 'bot-instructions'
+  | 'mydispatch-core'
+  | 'agent-responsibility'
+  | 'documentation'
+  | 'legal'
+  | 'compliance'
+  | 'text-quality'
+  | 'seo-optimization'
+  | 'account-routing'
+  | 'pdf-email'
+  | 'partner-data'
+  | 'cicd-rules'
+  | 'ui-consistency-detailed'
+  | 'visual-logical-validation'
+  | 'quality-thinking-detailed'
+  | 'functionality-rules'
 
 export interface KnowledgeBase {
   version: string
@@ -77,9 +77,9 @@ export interface TableOfContents {
  */
 
 export const KNOWLEDGE_BASE_RULES: KnowledgeEntry = {
-  id: "rules-001",
-  category: "best-practices",
-  title: "WICHTIGE REGELN FÜR ALLE BOTS",
+  id: 'rules-001',
+  category: 'best-practices',
+  title: 'WICHTIGE REGELN FÜR ALLE BOTS',
   content: `
 # WICHTIGE REGELN FÜR ALLE BOTS
 
@@ -112,17 +112,17 @@ export const KNOWLEDGE_BASE_RULES: KnowledgeEntry = {
 - Keine Breaking Changes
 - Funktionalität erhalten
   `,
-  tags: ["rules", "obligatory", "bots", "quality"],
-  relatedEntries: ["design-guidelines-001", "coding-rules-001"],
-  version: "1.0.0",
+  tags: ['rules', 'obligatory', 'bots', 'quality'],
+  relatedEntries: ['design-guidelines-001', 'coding-rules-001'],
+  version: '1.0.0',
   lastUpdated: new Date().toISOString(),
-  priority: "critical",
+  priority: 'critical',
 }
 
 export const DESIGN_GUIDELINES: KnowledgeEntry = {
-  id: "design-guidelines-001",
-  category: "design-guidelines",
-  title: "Design & Layout Vorgaben - UNVERÄNDERLICH",
+  id: 'design-guidelines-001',
+  category: 'design-guidelines',
+  title: 'Design & Layout Vorgaben - UNVERÄNDERLICH',
   content: `
 # Design & Layout Vorgaben - UNVERÄNDERLICH
 
@@ -149,17 +149,17 @@ export const DESIGN_GUIDELINES: KnowledgeEntry = {
 - Standard-Gap: 4px/8px Grid
 - Konsistente Abstände
   `,
-  tags: ["design", "layout", "colors", "forbidden"],
-  relatedEntries: ["rules-001", "coding-rules-001"],
-  version: "1.0.0",
+  tags: ['design', 'layout', 'colors', 'forbidden'],
+  relatedEntries: ['rules-001', 'coding-rules-001'],
+  version: '1.0.0',
   lastUpdated: new Date().toISOString(),
-  priority: "critical",
+  priority: 'critical',
 }
 
 export const ACCOUNT_RULES: KnowledgeEntry = {
-  id: "account-rules-001",
-  category: "account-rules",
-  title: "Account-spezifische Routing-Regeln",
+  id: 'account-rules-001',
+  category: 'account-rules',
+  title: 'Account-spezifische Routing-Regeln',
   content: `
 # Account-spezifische Routing-Regeln
 
@@ -179,17 +179,17 @@ export const ACCOUNT_RULES: KnowledgeEntry = {
 - Dashboard-Page prüft Rollen-basierte Weiterleitung
 - Alle Accounts funktionieren gleich (keine Sonderregeln)
   `,
-  tags: ["account", "routing", "customer", "nexify"],
-  relatedEntries: ["rules-001", "routing-rules-001"],
-  version: "2.0.0",
+  tags: ['account', 'routing', 'customer', 'nexify'],
+  relatedEntries: ['rules-001', 'routing-rules-001'],
+  version: '2.0.0',
   lastUpdated: new Date().toISOString(),
-  priority: "critical",
+  priority: 'critical',
 }
 
 export const FORBIDDEN_TERMS: KnowledgeEntry = {
-  id: "forbidden-terms-001",
-  category: "forbidden-terms",
-  title: "Verbotene Begriffe - NIEMALS verwenden",
+  id: 'forbidden-terms-001',
+  category: 'forbidden-terms',
+  title: 'Verbotene Begriffe - NIEMALS verwenden',
   content: `
 # VERBOTENE BEGRIFFE (PFLICHT!)
 
@@ -208,17 +208,17 @@ Die folgenden Begriffe dürfen NIEMALS verwendet werden:
 - "Lernen Sie uns kennen"
 - "Flexibel ohne Mindestlaufzeit"
   `,
-  tags: ["forbidden", "terms", "marketing"],
-  relatedEntries: ["rules-001", "design-guidelines-001"],
-  version: "1.0.0",
+  tags: ['forbidden', 'terms', 'marketing'],
+  relatedEntries: ['rules-001', 'design-guidelines-001'],
+  version: '1.0.0',
   lastUpdated: new Date().toISOString(),
-  priority: "critical",
+  priority: 'critical',
 }
 
 export const PDF_GENERATION_RULES: KnowledgeEntry = {
-  id: "pdf-generation-001",
-  category: "pdf-generation",
-  title: "PDF-Generierung mit Briefpapier und Logo",
+  id: 'pdf-generation-001',
+  category: 'pdf-generation',
+  title: 'PDF-Generierung mit Briefpapier und Logo',
   content: `
 # PDF-Generierung Regeln
 
@@ -245,17 +245,17 @@ export const PDF_GENERATION_RULES: KnowledgeEntry = {
 - Angebote: Briefpapier + Logo
 - Partner-Weiterleitung: Nur ausgewählte Felder
   `,
-  tags: ["pdf", "briefpapier", "logo", "generation"],
-  relatedEntries: ["rules-001", "design-guidelines-001"],
-  version: "1.0.0",
+  tags: ['pdf', 'briefpapier', 'logo', 'generation'],
+  relatedEntries: ['rules-001', 'design-guidelines-001'],
+  version: '1.0.0',
   lastUpdated: new Date().toISOString(),
-  priority: "high",
+  priority: 'high',
 }
 
 export const PARTNER_FORWARDING_RULES: KnowledgeEntry = {
-  id: "partner-forwarding-001",
-  category: "api-documentation",
-  title: "Partner-Weiterleitung Regeln",
+  id: 'partner-forwarding-001',
+  category: 'api-documentation',
+  title: 'Partner-Weiterleitung Regeln',
   content: `
 # Partner-Weiterleitung Regeln
 
@@ -289,17 +289,17 @@ Alle Daten sind standardmäßig im Account sichtbar:
 - Vorschau der ausgewählten Daten
 - API-Route: /api/bookings/forward-to-partner
   `,
-  tags: ["partner", "forwarding", "data-selection"],
-  relatedEntries: ["pdf-generation-001", "rules-001"],
-  version: "1.0.0",
+  tags: ['partner', 'forwarding', 'data-selection'],
+  relatedEntries: ['pdf-generation-001', 'rules-001'],
+  version: '1.0.0',
   lastUpdated: new Date().toISOString(),
-  priority: "high",
+  priority: 'high',
 }
 
 export const EMAIL_TEMPLATE_RULES: KnowledgeEntry = {
-  id: "email-templates-001",
-  category: "email-templates",
-  title: "E-Mail-Vorlagen Regeln",
+  id: 'email-templates-001',
+  category: 'email-templates',
+  title: 'E-Mail-Vorlagen Regeln',
   content: `
 # E-Mail-Vorlagen Regeln
 
@@ -329,17 +329,17 @@ export const EMAIL_TEMPLATE_RULES: KnowledgeEntry = {
 - Branding-Anpassung
 - Responsive Design
   `,
-  tags: ["email", "templates", "branding"],
-  relatedEntries: ["pdf-generation-001", "design-guidelines-001"],
-  version: "1.0.0",
+  tags: ['email', 'templates', 'branding'],
+  relatedEntries: ['pdf-generation-001', 'design-guidelines-001'],
+  version: '1.0.0',
   lastUpdated: new Date().toISOString(),
-  priority: "high",
+  priority: 'high',
 }
 
 export const LOGO_INTEGRATION_RULES: KnowledgeEntry = {
-  id: "logo-integration-001",
-  category: "architecture",
-  title: "Logo-Integration Regeln",
+  id: 'logo-integration-001',
+  category: 'architecture',
+  title: 'Logo-Integration Regeln',
   content: `
 # Logo-Integration Regeln
 
@@ -365,17 +365,17 @@ export const LOGO_INTEGRATION_RULES: KnowledgeEntry = {
 - Keine hardcoded Logo-Pfade (außer Standard 3D-Logo)
 - Das 3D-Logo ist das primäre Logo und darf nicht geändert werden
   `,
-  tags: ["logo", "integration", "branding"],
-  relatedEntries: ["design-guidelines-001", "email-templates-001"],
-  version: "1.0.0",
+  tags: ['logo', 'integration', 'branding'],
+  relatedEntries: ['design-guidelines-001', 'email-templates-001'],
+  version: '1.0.0',
   lastUpdated: new Date().toISOString(),
-  priority: "high",
+  priority: 'high',
 }
 
 export const FUNCTIONALITY_RULES: KnowledgeEntry = {
-  id: "functionality-rules-001",
-  category: "best-practices",
-  title: "Funktionalität - Keine Entfernung",
+  id: 'functionality-rules-001',
+  category: 'best-practices',
+  title: 'Funktionalität - Keine Entfernung',
   content: `
 # Funktionalität - Keine Entfernung
 
@@ -398,17 +398,17 @@ export const FUNCTIONALITY_RULES: KnowledgeEntry = {
 - Keine 404-Fehler
 - Alle Funktionen getestet
   `,
-  tags: ["functionality", "forbidden", "quality"],
-  relatedEntries: ["rules-001", "error-handling-001"],
-  version: "1.0.0",
+  tags: ['functionality', 'forbidden', 'quality'],
+  relatedEntries: ['rules-001', 'error-handling-001'],
+  version: '1.0.0',
   lastUpdated: new Date().toISOString(),
-  priority: "critical",
+  priority: 'critical',
 }
 
 export const AI_MODEL_RULES: KnowledgeEntry = {
-  id: "ai-model-rules-001",
-  category: "best-practices",
-  title: "AI-Modell-Vorgaben - NUR Hugging Face",
+  id: 'ai-model-rules-001',
+  category: 'best-practices',
+  title: 'AI-Modell-Vorgaben - NUR Hugging Face',
   content: `
 # AI-Modell-Vorgaben - VERBINDLICH
 
@@ -439,166 +439,166 @@ export const AI_MODEL_RULES: KnowledgeEntry = {
 - lib/huggingface/ - Hugging Face Integration
 - config/mcp-huggingface.json - MCP-Konfiguration
   `,
-  tags: ["ai", "huggingface", "forbidden", "critical"],
-  relatedEntries: ["rules-001", "architecture"],
-  version: "1.0.0",
+  tags: ['ai', 'huggingface', 'forbidden', 'critical'],
+  relatedEntries: ['rules-001', 'architecture'],
+  version: '1.0.0',
   lastUpdated: new Date().toISOString(),
-  priority: "critical",
+  priority: 'critical',
 }
 
 export const INITIAL_KNOWLEDGE_BASE: KnowledgeBase = {
-  version: "1.0.0",
+  version: '1.0.0',
   lastUpdated: new Date().toISOString(),
   tableOfContents: {
     categories: {
-      "design-guidelines": {
-        title: "Design & Layout Vorgaben",
-        description: "Unveränderliche Design- und Layout-Regeln",
-        entries: ["design-guidelines-001"],
+      'design-guidelines': {
+        title: 'Design & Layout Vorgaben',
+        description: 'Unveränderliche Design- und Layout-Regeln',
+        entries: ['design-guidelines-001'],
       },
-      "coding-rules": {
-        title: "Coding-Regeln",
-        description: "Regeln für Code-Änderungen und Best Practices",
-        entries: ["rules-001", "functionality-rules-001"],
+      'coding-rules': {
+        title: 'Coding-Regeln',
+        description: 'Regeln für Code-Änderungen und Best Practices',
+        entries: ['rules-001', 'functionality-rules-001'],
       },
-      "forbidden-terms": {
-        title: "Verbotene Begriffe",
-        description: "Begriffe die niemals verwendet werden dürfen",
-        entries: ["forbidden-terms-001"],
+      'forbidden-terms': {
+        title: 'Verbotene Begriffe',
+        description: 'Begriffe die niemals verwendet werden dürfen',
+        entries: ['forbidden-terms-001'],
       },
-      "architecture": {
-        title: "Architektur",
-        description: "System-Architektur und Struktur",
-        entries: ["logo-integration-001"],
+      architecture: {
+        title: 'Architektur',
+        description: 'System-Architektur und Struktur',
+        entries: ['logo-integration-001'],
       },
-      "api-documentation": {
-        title: "API-Dokumentation",
-        description: "API-Endpunkte und deren Verwendung",
-        entries: ["partner-forwarding-001"],
+      'api-documentation': {
+        title: 'API-Dokumentation',
+        description: 'API-Endpunkte und deren Verwendung',
+        entries: ['partner-forwarding-001'],
       },
-      "error-handling": {
-        title: "Fehlerbehandlung",
-        description: "Wie Fehler behandelt und dokumentiert werden",
+      'error-handling': {
+        title: 'Fehlerbehandlung',
+        description: 'Wie Fehler behandelt und dokumentiert werden',
         entries: [],
       },
-      "best-practices": {
-        title: "Best Practices",
-        description: "Bewährte Praktiken und Empfehlungen",
-        entries: ["rules-001", "functionality-rules-001", "ai-model-rules-001"],
+      'best-practices': {
+        title: 'Best Practices',
+        description: 'Bewährte Praktiken und Empfehlungen',
+        entries: ['rules-001', 'functionality-rules-001', 'ai-model-rules-001'],
       },
-      "account-rules": {
-        title: "Account-Regeln",
-        description: "Regeln für verschiedene Account-Typen",
-        entries: ["account-rules-001"],
+      'account-rules': {
+        title: 'Account-Regeln',
+        description: 'Regeln für verschiedene Account-Typen',
+        entries: ['account-rules-001'],
       },
-      "routing-rules": {
-        title: "Routing-Regeln",
-        description: "Regeln für Routing und Navigation",
-        entries: ["account-rules-001"],
+      'routing-rules': {
+        title: 'Routing-Regeln',
+        description: 'Regeln für Routing und Navigation',
+        entries: ['account-rules-001'],
       },
-      "pdf-generation": {
-        title: "PDF-Generierung",
-        description: "Regeln für PDF-Generierung mit Briefpapier und Logo",
-        entries: ["pdf-generation-001"],
+      'pdf-generation': {
+        title: 'PDF-Generierung',
+        description: 'Regeln für PDF-Generierung mit Briefpapier und Logo',
+        entries: ['pdf-generation-001'],
       },
-      "email-templates": {
-        title: "E-Mail-Vorlagen",
-        description: "Regeln für E-Mail-Vorlagen",
-        entries: ["email-templates-001"],
+      'email-templates': {
+        title: 'E-Mail-Vorlagen',
+        description: 'Regeln für E-Mail-Vorlagen',
+        entries: ['email-templates-001'],
       },
-      "ci-cd": {
-        title: "CI/CD",
-        description: "CI/CD Pipeline und Automatisierung",
+      'ci-cd': {
+        title: 'CI/CD',
+        description: 'CI/CD Pipeline und Automatisierung',
         entries: [],
       },
-      "ui-consistency": {
-        title: "UI-Konsistenz",
-        description: "UI-Konsistenz-Regeln",
+      'ui-consistency': {
+        title: 'UI-Konsistenz',
+        description: 'UI-Konsistenz-Regeln',
         entries: [],
       },
-      "systemwide-thinking": {
-        title: "Systemweites Denken",
-        description: "Systemweite Überlegungen und Abhängigkeiten",
+      'systemwide-thinking': {
+        title: 'Systemweites Denken',
+        description: 'Systemweite Überlegungen und Abhängigkeiten',
         entries: [],
       },
-      "bot-instructions": {
-        title: "Bot-Anweisungen",
-        description: "Anweisungen für AI-Bots",
+      'bot-instructions': {
+        title: 'Bot-Anweisungen',
+        description: 'Anweisungen für AI-Bots',
         entries: [],
       },
-      "mydispatch-core": {
-        title: "MyDispatch Core",
-        description: "Kern-Funktionalitäten von MyDispatch",
+      'mydispatch-core': {
+        title: 'MyDispatch Core',
+        description: 'Kern-Funktionalitäten von MyDispatch',
         entries: [],
       },
-      "agent-responsibility": {
-        title: "Agent-Verantwortlichkeiten",
-        description: "Verantwortlichkeiten und Aufgaben der AI-Agenten",
+      'agent-responsibility': {
+        title: 'Agent-Verantwortlichkeiten',
+        description: 'Verantwortlichkeiten und Aufgaben der AI-Agenten',
         entries: [],
       },
-      "documentation": {
-        title: "Dokumentation",
-        description: "Dokumentations-Standards und -Regeln",
+      documentation: {
+        title: 'Dokumentation',
+        description: 'Dokumentations-Standards und -Regeln',
         entries: [],
       },
-      "legal": {
-        title: "Rechtliches",
-        description: "Rechtliche Anforderungen und Compliance",
+      legal: {
+        title: 'Rechtliches',
+        description: 'Rechtliche Anforderungen und Compliance',
         entries: [],
       },
-      "compliance": {
-        title: "Compliance",
-        description: "Compliance-Anforderungen",
+      compliance: {
+        title: 'Compliance',
+        description: 'Compliance-Anforderungen',
         entries: [],
       },
-      "text-quality": {
-        title: "Text-Qualität",
-        description: "Standards für Text-Qualität",
+      'text-quality': {
+        title: 'Text-Qualität',
+        description: 'Standards für Text-Qualität',
         entries: [],
       },
-      "seo-optimization": {
-        title: "SEO-Optimierung",
-        description: "SEO-Optimierungs-Regeln",
+      'seo-optimization': {
+        title: 'SEO-Optimierung',
+        description: 'SEO-Optimierungs-Regeln',
         entries: [],
       },
-      "account-routing": {
-        title: "Account-Routing",
-        description: "Routing-Regeln für verschiedene Account-Typen",
+      'account-routing': {
+        title: 'Account-Routing',
+        description: 'Routing-Regeln für verschiedene Account-Typen',
         entries: [],
       },
-      "pdf-email": {
-        title: "PDF & E-Mail",
-        description: "Regeln für PDF und E-Mail-Integration",
+      'pdf-email': {
+        title: 'PDF & E-Mail',
+        description: 'Regeln für PDF und E-Mail-Integration',
         entries: [],
       },
-      "partner-data": {
-        title: "Partner-Daten",
-        description: "Regeln für Partner-Daten und -Integration",
+      'partner-data': {
+        title: 'Partner-Daten',
+        description: 'Regeln für Partner-Daten und -Integration',
         entries: [],
       },
-      "cicd-rules": {
-        title: "CI/CD-Regeln",
-        description: "Detaillierte CI/CD-Regeln",
+      'cicd-rules': {
+        title: 'CI/CD-Regeln',
+        description: 'Detaillierte CI/CD-Regeln',
         entries: [],
       },
-      "ui-consistency-detailed": {
-        title: "UI-Konsistenz (Detailliert)",
-        description: "Detaillierte UI-Konsistenz-Regeln",
+      'ui-consistency-detailed': {
+        title: 'UI-Konsistenz (Detailliert)',
+        description: 'Detaillierte UI-Konsistenz-Regeln',
         entries: [],
       },
-      "visual-logical-validation": {
-        title: "Visuelle & Logische Validierung",
-        description: "Regeln für visuelle und logische Validierung",
+      'visual-logical-validation': {
+        title: 'Visuelle & Logische Validierung',
+        description: 'Regeln für visuelle und logische Validierung',
         entries: [],
       },
-      "quality-thinking-detailed": {
-        title: "Qualitäts-Denken (Detailliert)",
-        description: "Detaillierte Qualitäts-Überlegungen",
+      'quality-thinking-detailed': {
+        title: 'Qualitäts-Denken (Detailliert)',
+        description: 'Detaillierte Qualitäts-Überlegungen',
         entries: [],
       },
-      "functionality-rules": {
-        title: "Funktionalitäts-Regeln",
-        description: "Regeln für Funktionalität und Features",
+      'functionality-rules': {
+        title: 'Funktionalitäts-Regeln',
+        description: 'Regeln für Funktionalität und Features',
         entries: [],
       },
     },
@@ -620,20 +620,22 @@ export const INITIAL_KNOWLEDGE_BASE: KnowledgeBase = {
 /**
  * Lade alle relevanten Knowledge-Entries für eine Aufgabe
  */
-export function loadKnowledgeForTask(taskType: string, categories: KnowledgeCategory[] = []): KnowledgeEntry[] {
+export function loadKnowledgeForTask(
+  _taskType: string,
+  categories: KnowledgeCategory[] = []
+): KnowledgeEntry[] {
   const allEntries = INITIAL_KNOWLEDGE_BASE.entries
-  const criticalEntries = allEntries.filter((e) => e.priority === "critical")
-  const categoryEntries = categories.length > 0 
-    ? allEntries.filter((e) => categories.includes(e.category))
-    : []
-  
+  const criticalEntries = allEntries.filter((e) => e.priority === 'critical')
+  const categoryEntries =
+    categories.length > 0 ? allEntries.filter((e) => categories.includes(e.category)) : []
+
   // Kombiniere kritische Einträge mit kategorie-spezifischen
   const relevantEntries = [...new Set([...criticalEntries, ...categoryEntries])]
-  
+
   // Sortiere nach Priorität
   const priorityOrder = { critical: 0, high: 1, medium: 2, low: 3 }
   relevantEntries.sort((a, b) => priorityOrder[a.priority] - priorityOrder[b.priority])
-  
+
   return relevantEntries
 }
 
@@ -646,15 +648,15 @@ export function generatePromptWithKnowledge(
   categories: KnowledgeCategory[] = []
 ): string {
   const knowledge = loadKnowledgeForTask(taskType, categories)
-  
+
   let prompt = `# AUFGABE: ${task}\n\n`
   prompt += `## WICHTIG: BEFOLGE DIESE REGELN AUSNAHMSLOS\n\n`
-  
+
   // Füge alle Knowledge-Entries hinzu
   knowledge.forEach((entry) => {
     prompt += `## ${entry.title}\n${entry.content}\n\n`
   })
-  
+
   prompt += `## DEINE AUFGABE\n${task}\n\n`
   prompt += `## VORGEHEN\n`
   prompt += `1. Lade alle relevanten Dokumentationen und Vorgaben\n`
@@ -663,7 +665,6 @@ export function generatePromptWithKnowledge(
   prompt += `4. Prüfe alle Abhängigkeiten\n`
   prompt += `5. Implementiere Änderungen nur nach vollständigem Verständnis\n`
   prompt += `6. Dokumentiere alle Änderungen\n`
-  
+
   return prompt
 }
-

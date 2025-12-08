@@ -1,7 +1,8 @@
-"use client"
+'use client'
 
-import { V28MarketingSection } from "@/components/design-system/V28MarketingSection"
+import { V28MarketingSection } from '@/components/design-system/V28MarketingSection'
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 const TrendingUpIcon = ({ className }: { className?: string }) => (
   <svg
     className={className}
@@ -14,21 +15,6 @@ const TrendingUpIcon = ({ className }: { className?: string }) => (
   >
     <polyline points="22 7 13.5 15.5 8.5 10.5 2 17" />
     <polyline points="16 7 22 7 22 13" />
-  </svg>
-)
-
-const ShieldIcon = ({ className }: { className?: string }) => (
-  <svg
-    className={className}
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-  >
-    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-    <path d="m9 12 2 2 4-4" />
   </svg>
 )
 
@@ -81,27 +67,27 @@ export const HomeStatsSection = () => {
   const stats = [
     {
       icon: CloudIcon,
-      value: "24/7",
-      label: "Cloud-Verfuegbarkeit",
-      description: "Immer und ueberall zugreifen",
+      value: '24/7',
+      label: 'Cloud-Verfuegbarkeit',
+      description: 'Immer und ueberall zugreifen',
     },
     {
       icon: ShieldIcon,
-      value: "DSGVO",
-      label: "Datenschutz-konform",
-      description: "Hoechste Sicherheitsstandards",
+      value: 'DSGVO',
+      label: 'Datenschutz-konform',
+      description: 'Hoechste Sicherheitsstandards',
     },
     {
       icon: GlobeIcon,
-      value: "DE",
-      label: "Deutsche Server",
-      description: "Hosting in Deutschland",
+      value: 'DE',
+      label: 'Deutsche Server',
+      description: 'Hosting in Deutschland',
     },
     {
       icon: CheckCircleIcon,
-      value: "100%",
-      label: "Funktionsumfang",
-      description: "Alle Features inklusive",
+      value: '100%',
+      label: 'Funktionsumfang',
+      description: 'Alle Features inklusive',
     },
   ]
 
@@ -122,8 +108,12 @@ export const HomeStatsSection = () => {
               <div className="w-14 h-14 md:w-16 md:h-16 bg-primary/10 rounded-xl flex items-center justify-center mb-4">
                 <Icon className="w-7 h-7 md:w-8 md:h-8 text-primary" />
               </div>
-              <div className="text-3xl md:text-4xl font-bold text-foreground mb-2">{stat.value}</div>
-              <div className="text-sm md:text-base font-semibold text-foreground mb-1">{stat.label}</div>
+              <div className="text-3xl md:text-4xl font-bold text-foreground mb-2">
+                {stat.value}
+              </div>
+              <div className="text-sm md:text-base font-semibold text-foreground mb-1">
+                {stat.label}
+              </div>
               <div className="text-xs md:text-sm text-muted-foreground">{stat.description}</div>
             </div>
           )

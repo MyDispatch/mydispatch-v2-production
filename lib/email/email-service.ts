@@ -5,8 +5,8 @@
  * Verwendet das einheitliche MyDispatch-Template
  */
 
-import { Resend } from "resend"
-import { generateUnifiedEmailHTML, EmailContent } from "./unified-template"
+import { Resend } from 'resend'
+import { generateUnifiedEmailHTML, EmailContent } from './unified-template'
 
 // Resend client - nur initialisieren wenn API Key vorhanden
 const resend = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KEY) : null
@@ -25,31 +25,33 @@ export interface SendEmailOptions {
  * Für allgemeine E-Mails (Kontaktformular, etc.) verwenden wir eine Edge Function
  * oder direkt Resend API, falls verfügbar.
  */
-export async function sendEmail(options: SendEmailOptions): Promise<{ success: boolean; error?: string }> {
+export async function sendEmail(
+  options: SendEmailOptions
+): Promise<{ success: boolean; error?: string }> {
   try {
-    const { to, subject, content, from = "info@my-dispatch.de" } = options
+    const { to, subject, content, from = 'info@my-dispatch.de' } = options
 
     // Validiere E-Mail-Adresse
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
     if (!emailRegex.test(to)) {
-      return { success: false, error: "Ungültige E-Mail-Adresse" }
+      return { success: false, error: 'Ungültige E-Mail-Adresse' }
     }
 
     // Generiere HTML mit Template
     const html = generateUnifiedEmailHTML(content)
 
     // Development oder kein API Key: Logge E-Mail
-    if (process.env.NODE_ENV === "development" || !resend) {
-      console.log("--- DEVELOPMENT EMAIL PREVIEW ---")
+    if (process.env.NODE_ENV === 'development' || !resend) {
+      console.log('--- DEVELOPMENT EMAIL PREVIEW ---')
       console.log(`To: ${to}`)
       console.log(`Subject: ${subject}`)
-      console.log("HTML Content (logged to console)")
-      console.log("---------------------------------")
+      console.log('HTML Content (logged to console)')
+      console.log('---------------------------------')
       return { success: true }
     }
 
     // Versende E-Mail über Resend
-    const { data, error } = await resend!.emails.send({
+    const { error } = await resend!.emails.send({
       from: `MyDispatch <${from}>`,
       to: [to],
       subject: subject,
@@ -57,14 +59,14 @@ export async function sendEmail(options: SendEmailOptions): Promise<{ success: b
     })
 
     if (error) {
-      console.error("[EmailService] Resend error:", error)
-      return { success: false, error: error.message || "Fehler beim Versenden der E-Mail" }
+      console.error('[EmailService] Resend error:', error)
+      return { success: false, error: error.message || 'Fehler beim Versenden der E-Mail' }
     }
 
     return { success: true }
   } catch (error: any) {
-    console.error("[EmailService] Fehler beim Versenden der E-Mail:", error)
-    return { success: false, error: error.message || "Unbekannter Fehler" }
+    console.error('[EmailService] Fehler beim Versenden der E-Mail:', error)
+    return { success: false, error: error.message || 'Unbekannter Fehler' }
   }
 }
 
@@ -80,14 +82,14 @@ export async function sendContactFormEmail(data: {
   company?: string
 }): Promise<{ success: boolean; error?: string }> {
   const content: EmailContent = {
-    headline: "Neue Kontaktanfrage",
-    greeting: "Hallo,",
+    headline: 'Neue Kontaktanfrage',
+    greeting: 'Hallo,',
     body: `Sie haben eine neue Kontaktanfrage über das MyDispatch-Kontaktformular erhalten:
 
 Name: ${data.name}
 E-Mail: ${data.email}
 Telefon: ${data.phone}
-${data.company ? `Unternehmen: ${data.company}\n` : ""}
+${data.company ? `Unternehmen: ${data.company}\n` : ''}
 Betreff: ${data.subject}
 
 Nachricht:
@@ -95,7 +97,7 @@ ${data.message}`,
   }
 
   return sendEmail({
-    to: "info@my-dispatch.de",
+    to: 'info@my-dispatch.de',
     subject: `Kontaktanfrage: ${data.subject}`,
     content,
   })
@@ -111,8 +113,8 @@ export async function sendContactResponseEmail(data: {
   originalSubject?: string
 }): Promise<{ success: boolean; error?: string }> {
   const content: EmailContent = {
-    headline: "Antwort auf Ihre Anfrage",
-    greeting: "Hallo,",
+    headline: 'Antwort auf Ihre Anfrage',
+    greeting: 'Hallo,',
     body: `vielen Dank für Ihre Anfrage. Hier ist unsere Antwort:
 
 ${data.message}
@@ -122,7 +124,7 @@ Bei weiteren Fragen stehen wir Ihnen gerne zur Verfügung.`,
 
   return sendEmail({
     to: data.to,
-    subject: data.subject || `Re: ${data.originalSubject || "Ihre Anfrage"}`,
+    subject: data.subject || `Re: ${data.originalSubject || 'Ihre Anfrage'}`,
     content,
   })
 }
@@ -136,8 +138,8 @@ export async function sendPartnerForwardEmail(data: {
   bookingDetails: string
 }): Promise<{ success: boolean; error?: string }> {
   const content: EmailContent = {
-    headline: "Auftrag weitergeleitet",
-    greeting: "Sehr geehrte/r Partner,",
+    headline: 'Auftrag weitergeleitet',
+    greeting: 'Sehr geehrte/r Partner,',
     body: `wir leiten Ihnen folgenden Auftrag zur Bearbeitung weiter:
 
 ${data.bookingDetails}
@@ -161,19 +163,20 @@ export async function sendTeamInvitationEmail(data: {
   role: string
   inviteUrl: string
 }): Promise<{ success: boolean; error?: string }> {
-  const roleText = data.role === "admin" ? "Administrator" : data.role === "dispatcher" ? "Disponent" : "Benutzer"
+  const roleText =
+    data.role === 'admin' ? 'Administrator' : data.role === 'dispatcher' ? 'Disponent' : 'Benutzer'
 
   const content: EmailContent = {
-    headline: "Team-Einladung",
-    greeting: "Hallo,",
+    headline: 'Team-Einladung',
+    greeting: 'Hallo,',
     body: `Sie wurden eingeladen, dem Team von ${data.companyName} beizutreten.
 
 Ihre Rolle: ${roleText}
 
 Klicken Sie auf den folgenden Link, um die Einladung anzunehmen.`,
-    buttonText: "Einladung annehmen",
+    buttonText: 'Einladung annehmen',
     buttonUrl: data.inviteUrl,
-    footerNote: "Funktioniert der Button nicht? Kopiere diesen Link:",
+    footerNote: 'Funktioniert der Button nicht? Kopiere diesen Link:',
   }
 
   return sendEmail({
@@ -192,7 +195,7 @@ export async function sendContactFormConfirmation(data: {
   subject: string
 }): Promise<{ success: boolean; error?: string }> {
   const content: EmailContent = {
-    headline: "Vielen Dank für Ihre Nachricht!",
+    headline: 'Vielen Dank für Ihre Nachricht!',
     greeting: `Hallo ${data.name},`,
     body: `wir haben Ihre Anfrage zum Thema "${data.subject}" erhalten.
 
@@ -225,11 +228,11 @@ export async function sendBookingConfirmation(data: {
   driverName?: string
   companyName: string
 }): Promise<{ success: boolean; error?: string }> {
-  const priceText = data.price ? `\nPreis: ${data.price.toFixed(2)} €` : ""
-  const driverText = data.driverName ? `\nIhr Fahrer: ${data.driverName}` : ""
+  const priceText = data.price ? `\nPreis: ${data.price.toFixed(2)} €` : ''
+  const driverText = data.driverName ? `\nIhr Fahrer: ${data.driverName}` : ''
 
   const content: EmailContent = {
-    headline: "Buchungsbestätigung",
+    headline: 'Buchungsbestätigung',
     greeting: `Hallo ${data.customerName},`,
     body: `vielen Dank für Ihre Buchung bei ${data.companyName}!
 
@@ -266,7 +269,7 @@ export async function sendInvoiceEmail(data: {
   companyName: string
 }): Promise<{ success: boolean; error?: string }> {
   const content: EmailContent = {
-    headline: "Ihre Rechnung",
+    headline: 'Ihre Rechnung',
     greeting: `Guten Tag ${data.customerName},`,
     body: `anbei erhalten Sie Ihre Rechnung von ${data.companyName}.
 
@@ -280,9 +283,9 @@ Bei Fragen zur Rechnung stehen wir Ihnen gerne zur Verfügung.
 
 Mit freundlichen Grüßen
 ${data.companyName}`,
-    buttonText: data.pdfUrl ? "Rechnung herunterladen" : undefined,
+    buttonText: data.pdfUrl ? 'Rechnung herunterladen' : undefined,
     buttonUrl: data.pdfUrl,
-    footerNote: data.pdfUrl ? "Link zum PDF-Download:" : undefined,
+    footerNote: data.pdfUrl ? 'Link zum PDF-Download:' : undefined,
   }
 
   return sendEmail({
@@ -306,10 +309,10 @@ export async function sendQuoteEmail(data: {
   rejectUrl: string
   companyName: string
 }): Promise<{ success: boolean; error?: string }> {
-  const descriptionText = data.description ? `\n\nDetails:\n${data.description}` : ""
+  const descriptionText = data.description ? `\n\nDetails:\n${data.description}` : ''
 
   const content: EmailContent = {
-    headline: "Ihr Angebot",
+    headline: 'Ihr Angebot',
     greeting: `Guten Tag ${data.customerName},`,
     body: `wir freuen uns, Ihnen folgendes Angebot zu unterbreiten:
 
@@ -323,7 +326,7 @@ Bei Fragen stehen wir Ihnen gerne zur Verfügung.
 
 Mit freundlichen Grüßen
 ${data.companyName}`,
-    buttonText: "Angebot annehmen",
+    buttonText: 'Angebot annehmen',
     buttonUrl: data.acceptUrl,
     footerNote: `Nicht interessiert? Angebot ablehnen: ${data.rejectUrl}`,
   }
@@ -350,10 +353,14 @@ export async function sendShiftSummaryEmail(data: {
   provision?: number
   companyName: string
 }): Promise<{ success: boolean; error?: string }> {
-  const provisionText = data.provision ? `\nProvision (${data.provision}%): ${((data.totalRevenue * data.provision) / 100).toFixed(2)} €` : ""
+  const provisionText = data.provision
+    ? `\nProvision (${data.provision}%): ${((data.totalRevenue * data.provision) / 100).toFixed(
+        2
+      )} €`
+    : ''
 
   const content: EmailContent = {
-    headline: "Schichtabrechnung",
+    headline: 'Schichtabrechnung',
     greeting: `Hallo ${data.driverName},`,
     body: `hier ist Ihre Schichtabrechnung für den ${data.shiftDate}:
 

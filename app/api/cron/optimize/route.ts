@@ -1,4 +1,4 @@
-import { NextResponse } from 'next/server';
+import { NextResponse } from 'next/server'
 
 /**
  * Cron-Endpoint für erweiterte Optimierungen
@@ -6,28 +6,24 @@ import { NextResponse } from 'next/server';
  */
 export async function GET(request: Request) {
   // Vercel Cron Authentifizierung
-  const authHeader = request.headers.get('authorization');
-  const vercelCronHeader = request.headers.get('x-vercel-cron');
-  const expectedSecret = process.env.CRON_SECRET;
+  const authHeader = request.headers.get('authorization')
+  const vercelCronHeader = request.headers.get('x-vercel-cron')
+  const expectedSecret = process.env.CRON_SECRET
 
-  const isVercelCron = vercelCronHeader === '1';
-  const isAuthorized = isVercelCron ||
-    (expectedSecret && authHeader === `Bearer ${expectedSecret}`);
+  const isVercelCron = vercelCronHeader === '1'
+  const isAuthorized = isVercelCron || (expectedSecret && authHeader === `Bearer ${expectedSecret}`)
 
   if (!isAuthorized) {
-    return NextResponse.json(
-      { error: 'Unauthorized' },
-      { status: 401 }
-    );
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 
   try {
     // Importiere System-Bot und Quality-Bot dynamisch
-    const { SystemBot } = await import('@/lib/ai/bots/system-bot');
-    const { QualityBot } = await import('@/lib/ai/bots/quality-bot');
+    const { SystemBot } = await import('@/lib/ai/bots/system-bot')
+    const { QualityBot } = await import('@/lib/ai/bots/quality-bot')
 
-    const systemBot = new SystemBot();
-    const _qualityBot = new QualityBot(); // Für zukünftige Quality-Checks
+    const systemBot = new SystemBot()
+    // const _qualityBot = new QualityBot(); // Für zukünftige Quality-Checks
 
     // Führe erweiterte Optimierungen aus
     const task = {
@@ -35,9 +31,9 @@ export async function GET(request: Request) {
       type: 'optimization' as const,
       description: 'Erweiterte Codebase-Optimierungen',
       area: 'system-maintenance',
-    };
+    }
 
-    const optimizationResults = await systemBot.executeWithRecovery(task);
+    const optimizationResults = await systemBot.executeWithRecovery(task)
 
     return NextResponse.json({
       ok: true,
@@ -46,9 +42,9 @@ export async function GET(request: Request) {
       results: {
         optimization: optimizationResults,
       },
-    });
+    })
   } catch (error: any) {
-    console.error('Fehler bei erweiterten Optimierungen:', error);
+    console.error('Fehler bei erweiterten Optimierungen:', error)
     return NextResponse.json(
       {
         ok: false,
@@ -56,6 +52,6 @@ export async function GET(request: Request) {
         timestamp: new Date().toISOString(),
       },
       { status: 500 }
-    );
+    )
   }
 }

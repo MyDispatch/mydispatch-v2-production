@@ -1,11 +1,11 @@
-"use client"
+'use client'
 
-import Link from "next/link"
-import { V28MarketingSection } from "@/components/design-system/V28MarketingSection"
-import { V28MarketingCard } from "@/components/design-system/V28MarketingCard"
-import { V28IconBox } from "@/components/design-system/V28IconBox"
-import { cn } from "@/lib/utils"
-import { useIntersectionObserver } from "@/hooks/use-intersection-observer"
+import Link from 'next/link'
+import { V28MarketingSection } from '@/components/design-system/V28MarketingSection'
+import { V28MarketingCard } from '@/components/design-system/V28MarketingCard'
+import { V28IconBox } from '@/components/design-system/V28IconBox'
+import { cn } from '@/lib/utils'
+import { useIntersectionObserver } from '@/hooks/use-intersection-observer'
 
 const ClipboardListIcon = () => (
   <svg
@@ -96,6 +96,7 @@ const HandshakeIcon = () => (
   </svg>
 )
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 const TrendingUpIcon = () => (
   <svg
     className="w-6 h-6"
@@ -125,6 +126,7 @@ const ShieldIcon = () => (
   </svg>
 )
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 const SmartphoneIcon = () => (
   <svg
     className="w-6 h-6"
@@ -140,6 +142,7 @@ const SmartphoneIcon = () => (
   </svg>
 )
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 const ZapIcon = () => (
   <svg
     className="w-6 h-6"
@@ -218,69 +221,70 @@ const features = [
   // HAUPTFEATURES - Video-Chat, GPS, Kommunikation zuerst
   {
     icon: <VideoIcon />,
-    title: "Video-Chat für Kunden & Fahrer",
+    title: 'Video-Chat für Kunden & Fahrer',
     description:
-      "Kommunizieren Sie per Video direkt mit Ihren Fahrern und Kunden. Schnelle Klärung, persönlicher Kontakt – alles in einer App.",
-    link: "/docs",
+      'Kommunizieren Sie per Video direkt mit Ihren Fahrern und Kunden. Schnelle Klärung, persönlicher Kontakt – alles in einer App.',
+    link: '/docs',
     highlighted: true,
   },
   {
     icon: <MapPinIcon />,
-    title: "GPS Live-Tracking in Echtzeit",
+    title: 'GPS Live-Tracking in Echtzeit',
     description:
-      "Sehen Sie alle Fahrzeuge live auf der Karte. Fahrtenverlauf, Position und Status – jederzeit und überall abrufbar.",
-    link: "/docs",
+      'Sehen Sie alle Fahrzeuge live auf der Karte. Fahrtenverlauf, Position und Status – jederzeit und überall abrufbar.',
+    link: '/docs',
     highlighted: true,
   },
   {
     icon: <MessageCircleIcon />,
-    title: "Einheitliche Kommunikation",
+    title: 'Einheitliche Kommunikation',
     description:
-      "Chat, E-Mail, Anrufe – alle Kommunikationskanäle in einer Oberfläche vereint. Keine App-Wechsel, keine verlorenen Nachrichten.",
-    link: "/docs",
+      'Chat, E-Mail, Anrufe – alle Kommunikationskanäle in einer Oberfläche vereint. Keine App-Wechsel, keine verlorenen Nachrichten.',
+    link: '/docs',
     highlighted: true,
   },
   // Weitere Features
   {
     icon: <ClipboardListIcon />,
-    title: "Intelligente Auftrags-Disposition",
+    title: 'Intelligente Auftrags-Disposition',
     description:
-      "Erfassen, planen und dispatchen Sie Fahrten mit automatischem Routing und intelligenter Fahrerzuweisung in Echtzeit.",
-    link: "/docs",
+      'Erfassen, planen und dispatchen Sie Fahrten mit automatischem Routing und intelligenter Fahrerzuweisung in Echtzeit.',
+    link: '/docs',
   },
   {
     icon: <CarIcon />,
-    title: "Digitale Fuhrpark-Verwaltung",
+    title: 'Digitale Fuhrpark-Verwaltung',
     description:
-      "TÜV-Überwachung, Wartungsplaner, Konzession und P-Schein-Verwaltung für Ihre gesamte Taxi- und Mietwagenflotte.",
-    link: "/docs",
+      'TÜV-Überwachung, Wartungsplaner, Konzession und P-Schein-Verwaltung für Ihre gesamte Taxi- und Mietwagenflotte.',
+    link: '/docs',
   },
   {
     icon: <UsersIcon />,
-    title: "Fahrermanagement & Schichtplanung",
+    title: 'Fahrermanagement & Schichtplanung',
     description:
-      "Digitale Schichtzettel, Führerschein-Ablaufdaten und automatisierte Provisionsabrechnungen für alle Fahrer.",
-    link: "/docs",
+      'Digitale Schichtzettel, Führerschein-Ablaufdaten und automatisierte Provisionsabrechnungen für alle Fahrer.',
+    link: '/docs',
   },
   {
     icon: <FileTextIcon />,
-    title: "GoBD-konforme Rechnungen",
+    title: 'GoBD-konforme Rechnungen',
     description:
-      "Quittungen, Angebote und Rechnungen für alle Fahrten. Rechtssicher, TSE-vorbereitet und automatisiert.",
-    link: "/docs",
+      'Quittungen, Angebote und Rechnungen für alle Fahrten. Rechtssicher, TSE-vorbereitet und automatisiert.',
+    link: '/docs',
   },
   {
     icon: <HandshakeIcon />,
-    title: "Partner-Netzwerk & Vermittlung",
-    description: "Vergeben Sie Aufträge an Partner-Unternehmen und verwalten Sie Vermittlungsprovisionen transparent.",
-    link: "/docs",
+    title: 'Partner-Netzwerk & Vermittlung',
+    description:
+      'Vergeben Sie Aufträge an Partner-Unternehmen und verwalten Sie Vermittlungsprovisionen transparent.',
+    link: '/docs',
   },
   {
     icon: <ShieldIcon />,
-    title: "DSGVO & Datensicherheit",
+    title: 'DSGVO & Datensicherheit',
     description:
-      "Made in Germany. Server in deutschen Rechenzentren. Höchste Datenschutzstandards für Ihr Unternehmen.",
-    link: "/datenschutz",
+      'Made in Germany. Server in deutschen Rechenzentren. Höchste Datenschutzstandards für Ihr Unternehmen.',
+    link: '/datenschutz',
   },
 ]
 
@@ -299,13 +303,13 @@ export const HomeFeaturesSection = () => {
             <Link
               key={idx}
               href={feature.link}
-              className={cn("group", featuresVisible && "animate-fade-in")}
+              className={cn('group', featuresVisible && 'animate-fade-in')}
               style={{ animationDelay: `${idx * 100}ms` }}
             >
               <V28MarketingCard
                 className={cn(
-                  "relative overflow-hidden transition-all duration-300 hover:shadow-2xl hover:scale-[1.02] cursor-pointer h-full",
-                  feature.highlighted && "ring-2 ring-primary/20 bg-primary/5"
+                  'relative overflow-hidden transition-all duration-300 hover:shadow-2xl hover:scale-[1.02] cursor-pointer h-full',
+                  feature.highlighted && 'ring-2 ring-primary/20 bg-primary/5'
                 )}
               >
                 <div className="absolute inset-0 bg-linear-to-br from-muted via-muted/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-xl" />
@@ -313,11 +317,15 @@ export const HomeFeaturesSection = () => {
                 <div className="relative z-10">
                   <V28IconBox
                     icon={feature.icon}
-                    variant={feature.highlighted ? "primary" : "slate"}
+                    variant={feature.highlighted ? 'primary' : 'slate'}
                     className="group-hover:scale-110 transition-transform duration-300"
                   />
-                  <h3 className="font-sans text-lg font-semibold mb-2 mt-4 text-foreground">{feature.title}</h3>
-                  <p className="font-sans text-sm leading-relaxed text-muted-foreground mb-4">{feature.description}</p>
+                  <h3 className="font-sans text-lg font-semibold mb-2 mt-4 text-foreground">
+                    {feature.title}
+                  </h3>
+                  <p className="font-sans text-sm leading-relaxed text-muted-foreground mb-4">
+                    {feature.description}
+                  </p>
                   <div className="flex items-center gap-2 text-sm text-muted-foreground group-hover:text-foreground transition-colors">
                     <span>Mehr erfahren</span>
                     <ArrowRightIcon />

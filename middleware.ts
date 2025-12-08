@@ -35,27 +35,27 @@ const subscriptionRequiredRoutes = [
 ]
 
 // Public routes (no auth required) - für zukünftige Erweiterung
-const _publicRoutes = [
-  '/',
-  '/auth/login',
-  '/auth/sign-up',
-  '/auth/forgot-password',
-  '/auth/reset-password',
-  '/auth/verify',
-  '/preise',
-  '/fragen',
-  '/kontakt',
-  '/impressum',
-  '/datenschutz',
-  '/agb',
-  '/nutzungsbedingungen',
-  '/ki-vorschriften',
-  '/pricing',
-  '/faq',
-  '/contact',
-  '/terms',
-  '/subscription-required',
-]
+// const _publicRoutes = [
+//   '/',
+//   '/auth/login',
+//   '/auth/sign-up',
+//   '/auth/forgot-password',
+//   '/auth/reset-password',
+//   '/auth/verify',
+//   '/preise',
+//   '/fragen',
+//   '/kontakt',
+//   '/impressum',
+//   '/datenschutz',
+//   '/agb',
+//   '/nutzungsbedingungen',
+//   '/ki-vorschriften',
+//   '/pricing',
+//   '/faq',
+//   '/contact',
+//   '/terms',
+//   '/subscription-required',
+// ]
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl
@@ -98,12 +98,14 @@ export async function middleware(request: NextRequest) {
   )
 
   // Get user session
-  const { data: { user } } = await supabase.auth.getUser()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
 
   // Check route types
   const isProtectedRoute = protectedRoutes.some((route) => pathname.startsWith(route))
   const isSubscriptionRoute = subscriptionRequiredRoutes.some((route) => pathname.startsWith(route))
-  const _isTenantRoute = pathname.startsWith('/c/') // Für zukünftige Tenant-Logik
+  // const _isTenantRoute = pathname.startsWith('/c/') // Für zukünftige Tenant-Logik
 
   // Redirect to login if accessing protected route without user
   if (isProtectedRoute && !user) {
