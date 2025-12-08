@@ -2,6 +2,7 @@
  * MYDISPATCH GPS TRACKING SYSTEM
  *
  * Zentraler Export für das GPS-Tracking-System
+ * Re-exportiert aus dem Hauptprojekt
  *
  * Features:
  * - Echtzeit-GPS-Tracking für Fahrer
@@ -10,16 +11,16 @@
  * - Datenbank-Persistierung
  */
 
-// GPS Tracker Klasse
+// GPS Tracker Klasse - Re-export aus Hauptprojekt
 export {
   GpsTracker,
   type GpsPosition,
   type GpsTrackerOptions
-} from './gps-tracker';
+} from '../../../lib/tracking/gps-tracker';
 
-// React Hooks
+// React Hooks - Re-export aus Hauptprojekt
 export {
   useGpsTracking,
   useFleetTracking,
   type FleetPosition
-} from './hooks';
+} from '../../../lib/tracking/hooks';

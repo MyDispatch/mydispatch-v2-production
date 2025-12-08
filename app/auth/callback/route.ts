@@ -28,7 +28,7 @@ export async function GET(request: NextRequest) {
   }
 
   if (code) {
-    const supabase = createServerClient(
+    const _supabase = createServerClient(
       supabaseUrl,
       supabaseAnonKey,
       {
@@ -36,7 +36,7 @@ export async function GET(request: NextRequest) {
           getAll() {
             return request.cookies.getAll()
           },
-          setAll(cookiesToSet) {
+          setAll(_cookiesToSet) {
             // Diese Methode wird von createServerClient benötigt
           },
         },

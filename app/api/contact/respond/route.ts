@@ -1,11 +1,10 @@
 import { NextResponse } from "next/server"
-import { createClient } from "@/lib/supabase/server"
 import { sendContactResponseEmail } from "@/lib/email/email-service"
 
 export async function POST(request: Request) {
   try {
     const body = await request.json()
-    const { requestId, to, subject, message, originalSubject } = body
+    const { to, subject, message, originalSubject } = body
 
     if (!to || !subject || !message) {
       return NextResponse.json({ success: false, error: "Fehlende Parameter" }, { status: 400 })

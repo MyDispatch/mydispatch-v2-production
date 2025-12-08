@@ -34,8 +34,8 @@ const subscriptionRequiredRoutes = [
   '/einstellungen',
 ]
 
-// Public routes (no auth required)
-const publicRoutes = [
+// Public routes (no auth required) - für zukünftige Erweiterung
+const _publicRoutes = [
   '/',
   '/auth/login',
   '/auth/sign-up',
@@ -59,7 +59,7 @@ const publicRoutes = [
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl
-  
+
   // Skip middleware for static files and API routes
   if (
     pathname.startsWith('/_next') ||
@@ -103,7 +103,7 @@ export async function middleware(request: NextRequest) {
   // Check route types
   const isProtectedRoute = protectedRoutes.some((route) => pathname.startsWith(route))
   const isSubscriptionRoute = subscriptionRequiredRoutes.some((route) => pathname.startsWith(route))
-  const isTenantRoute = pathname.startsWith('/c/')
+  const _isTenantRoute = pathname.startsWith('/c/') // Für zukünftige Tenant-Logik
 
   // Redirect to login if accessing protected route without user
   if (isProtectedRoute && !user) {
@@ -122,14 +122,14 @@ export async function middleware(request: NextRequest) {
         .select('company_id')
         .eq('id', user.id)
         .single()
-      
+
       if (profile?.company_id) {
         const { data: company } = await supabase
           .from('companies')
           .select('subscription_status, subscription_plan')
           .eq('id', profile.company_id)
           .single()
-        
+
         // Check if subscription is active
         const activeStatuses = ['active', 'trial']
         if (!company || !activeStatuses.includes(company.subscription_status || '')) {

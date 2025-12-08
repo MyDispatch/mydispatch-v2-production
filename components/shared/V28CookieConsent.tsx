@@ -26,6 +26,7 @@ export function V28CookieConsent() {
       const timer = setTimeout(() => setShowConsent(true), 1000)
       return () => clearTimeout(timer)
     }
+    return undefined
   }, [])
 
   const saveConsent = (consentSettings: ConsentSettings) => {

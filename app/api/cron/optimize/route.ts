@@ -8,22 +8,22 @@ export async function GET(request: Request) {
   // Sicherheitsvalidierung
   const authHeader = request.headers.get('Authorization');
   const expectedSecret = process.env.CRON_SECRET;
-  
+
   if (!expectedSecret || authHeader !== `Bearer ${expectedSecret}`) {
     return NextResponse.json(
       { error: 'Unauthorized' },
       { status: 401 }
     );
   }
-  
+
   try {
     // Importiere System-Bot und Quality-Bot dynamisch
     const { SystemBot } = await import('@/lib/ai/bots/system-bot');
     const { QualityBot } = await import('@/lib/ai/bots/quality-bot');
-    
+
     const systemBot = new SystemBot();
-    const qualityBot = new QualityBot();
-    
+    const _qualityBot = new QualityBot(); // Für zukünftige Quality-Checks
+
     // Führe erweiterte Optimierungen aus
     const task = {
       id: `optimize-${Date.now()}`,
@@ -31,9 +31,9 @@ export async function GET(request: Request) {
       description: 'Erweiterte Codebase-Optimierungen',
       area: 'system-maintenance',
     };
-    
+
     const optimizationResults = await systemBot.executeWithRecovery(task);
-    
+
     return NextResponse.json({
       ok: true,
       timestamp: new Date().toISOString(),
@@ -54,4 +54,3 @@ export async function GET(request: Request) {
     );
   }
 }
-

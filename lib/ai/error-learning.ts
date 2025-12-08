@@ -139,7 +139,7 @@ class ErrorLearningSystem implements ErrorLearning {
   async findSimilarErrors(error: Partial<ErrorPattern>): Promise<ErrorPattern[]> {
     const similar: ErrorPattern[] = []
 
-    for (const [id, pattern] of this.errorPatterns.entries()) {
+    for (const [_id, pattern] of this.errorPatterns.entries()) {
       // Prüfe Typ und Severity
       if (error.type && pattern.type !== error.type) continue
       if (error.severity && pattern.severity !== error.severity) continue
@@ -395,4 +395,3 @@ export function getErrorLearningSystem(): ErrorLearningSystem {
 
 // Export für einfache Verwendung
 export const errorLearning = getErrorLearningSystem()
-

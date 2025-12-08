@@ -33,7 +33,7 @@ export async function GET() {
 
     // Teste Verbindung mit Anon Key
     const supabase = createClient(url!, anonKey!)
-    const { data, error } = await supabase.from("companies").select("count").limit(1)
+    const { data: _data, error } = await supabase.from("companies").select("count").limit(1)
 
     if (error) {
       return NextResponse.json(
@@ -51,7 +51,7 @@ export async function GET() {
 
     // Teste Service Role Key
     const supabaseAdmin = createClient(url!, serviceKey!)
-    const { data: adminData, error: adminError } = await supabaseAdmin
+    const { data: _adminData, error: adminError } = await supabaseAdmin
       .from("companies")
       .select("count")
       .limit(1)
@@ -78,4 +78,3 @@ export async function GET() {
     )
   }
 }
-

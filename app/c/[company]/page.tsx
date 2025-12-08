@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase/server"
 import { notFound } from "next/navigation"
 import { TenantLandingPage } from "./TenantLandingPage"
+import type { Metadata } from "next"
 
 export const dynamic = "force-dynamic"
 export const revalidate = 0 // Kein Caching - Landingpage-Status muss sofort aktualisiert werden
@@ -9,7 +10,7 @@ interface Props {
   params: Promise<{ company: string }>
 }
 
-export async function generateMetadata({ params }: Props) {
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { company: slug } = await params
 
   if (!slug || slug.startsWith("_") || slug.length < 3) {

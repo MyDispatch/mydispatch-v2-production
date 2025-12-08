@@ -24,7 +24,7 @@ interface HealthStatus {
 }
 
 export async function GET() {
-  const startTime = Date.now()
+  // Zeitmessung erfolgt individuell pro Check
 
   const health: HealthStatus = {
     status: "healthy",
