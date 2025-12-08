@@ -15,7 +15,7 @@ import { EmptyState } from "@/components/shared/EmptyState"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import type { ContentConfig } from "@/types/page-template"
 
-interface ContentAreaProps<T = any> extends ContentConfig<T> {}
+type ContentAreaProps<T = any> = ContentConfig<T>
 
 export function ContentArea<T = any>({
   type,

@@ -74,7 +74,7 @@ export async function PUT(request: NextRequest, { params }: RouteParams) {
     const body = await request.json()
     const { status, shift_end, notes, admin_notes, total_bookings, total_revenue, total_distance_km } = body
 
-    let updateData: any = { updated_at: new Date().toISOString() }
+    const updateData: any = { updated_at: new Date().toISOString() }
 
     if (status) updateData.status = status
     if (shift_end) updateData.shift_end = shift_end

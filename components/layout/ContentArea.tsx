@@ -16,7 +16,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import type { ContentConfig } from "@/types/page-template"
 import type { ComponentType, ReactNode } from "react"
 
-interface ContentAreaProps<T = any> extends ContentConfig<T> {}
+type ContentAreaProps<T = any> = ContentConfig<T>
 
 export function ContentArea<T = any>({
   type,

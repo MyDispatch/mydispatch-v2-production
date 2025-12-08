@@ -30,13 +30,13 @@ export type { PromptAnalysis, TestResult } from "./prompt-optimization-bot"
 export function createBot(type: "master" | "system" | "quality" | "prompt") {
   switch (type) {
     case "master":
-      return new (require("./master-bot").MasterBot)()
+      return new MasterBot()
     case "system":
-      return new (require("./system-bot").SystemBot)()
+      return new SystemBot()
     case "quality":
-      return new (require("./quality-bot").QualityBot)()
+      return new QualityBot()
     case "prompt":
-      return new (require("./prompt-optimization-bot").PromptOptimizationBot)()
+      return new PromptOptimizationBot()
     default:
       throw new Error(`Unknown bot type: ${type}`)
   }
