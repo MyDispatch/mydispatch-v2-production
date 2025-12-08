@@ -121,20 +121,32 @@ jobs:
           fi
 
       # ----------------------------------------
-      # CREATE FIX COMMIT
+      # CREATE PULL REQUEST
       # ----------------------------------------
-      - name: Commit Fixes
+      - name: Create Pull Request
         if: steps.changes.outputs.has_changes == 'true'
-        run: |
-          git config --local user.email "github-actions[bot]@users.noreply.github.com"
-          git config --local user.name "github-actions[bot]"
-          git add -A
-          git commit -m "🤖 Auto-fix: Lint, format & type corrections [skip ci]"
-
-      - name: Push Changes
-        if: steps.changes.outputs.has_changes == 'true'
-        run: |
-          git push origin main
+        uses: peter-evans/create-pull-request@v6
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          commit-message: "🤖 Auto-fix: Lint, format & type corrections"
+          branch: auto-fix/${{ github.run_id }}
+          delete-branch: true
+          title: "🤖 Automated Code Fixes"
+          body: |
+            ## Automatische Code-Korrekturen
+            
+            Dieser PR wurde automatisch erstellt und enthält:
+            - ✨ ESLint Fixes
+            - 🎨 Prettier Formatierung
+            - 🔧 TypeScript Korrekturen
+            
+            ### Bitte reviewen und mergen
+            
+            Workflow Run: [${{ github.run_id }}](https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }})
+            
+            ---
+            *Automatisch erstellt von GitHub Actions*
+          labels: automated,maintenance
 
       # ----------------------------------------
       # CREATE ISSUE IF BUILD FAILS
@@ -174,7 +186,7 @@ ${errorLines}
 
 ### Nächste Schritte:
 1. Prüfe die TypeScript-Fehler
-2. Führe \`pnpm build\` lokal aus
+2. Führe \\\`pnpm build\\\` lokal aus
 3. Behebe die Fehler und pushe
 
 ### Workflow-Run:
