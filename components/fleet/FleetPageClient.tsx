@@ -49,8 +49,8 @@ export function FleetPageClient({
   const [detailDriver, setDetailDriver] = useState<any>(null)
   const [detailVehicle, setDetailVehicle] = useState<any>(null)
 
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const supabase = createClient()
+  // Supabase wird aktuell nicht genutzt, reserviert für zukünftige Features
+  void createClient()
 
   // Stats
   const activeDrivers = drivers.filter(

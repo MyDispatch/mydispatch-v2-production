@@ -13,7 +13,7 @@ import {
   TrendingUp,
   DollarSign,
   Calendar,
-  CheckCircle2,
+  CheckCircle,
   RotateCcw,
 } from 'lucide-react'
 import { ContactRequestsManager } from './ContactRequestsManager'
@@ -373,7 +373,9 @@ function OperatorDashboard({
   contactRequests,
   customers,
   companies,
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   bookings,
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   invoices,
   stats,
   revenuePerCompany,

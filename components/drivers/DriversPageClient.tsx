@@ -1,21 +1,34 @@
-"use client"
+'use client'
 
-import { useState, useMemo, useEffect, useCallback } from "react"
-import { createClient } from "@/lib/supabase/client"
-import { PageHeader } from "@/components/design-system/PageHeader"
-import { StatsCard } from "@/components/design-system/StatsCard"
-import { FilterBar } from "@/components/design-system/FilterBar"
-import { Card, CardContent } from "@/components/ui/card"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
-import { NewDriverDialog } from "@/components/drivers/NewDriverDialog"
-import { NewVehicleDialog } from "@/components/drivers/NewVehicleDialog"
-import { DriverDetailsDialog } from "@/components/drivers/DriverDetailsDialog"
-import { VehicleDetailsDialog } from "@/components/drivers/VehicleDetailsDialog"
-import { Users, Car, CheckCircle, AlertTriangle, Eye } from "lucide-react"
+import { useState, useMemo, useEffect, useCallback } from 'react'
+import { createClient } from '@/lib/supabase/client'
+import { PageHeader } from '@/components/design-system/PageHeader'
+import { StatsCard } from '@/components/design-system/StatsCard'
+import { FilterBar } from '@/components/design-system/FilterBar'
+import { Card, CardContent } from '@/components/ui/card'
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import { Button } from '@/components/ui/button'
+import { Badge } from '@/components/ui/badge'
+import { NewDriverDialog } from '@/components/drivers/NewDriverDialog'
+import { NewVehicleDialog } from '@/components/drivers/NewVehicleDialog'
+import { DriverDetailsDialog } from '@/components/drivers/DriverDetailsDialog'
+import { VehicleDetailsDialog } from '@/components/drivers/VehicleDetailsDialog'
+import { Users, Car, CheckCircle, AlertTriangle, Eye } from 'lucide-react'
 
 interface DriversPageClientProps {
   initialDrivers?: any[]
@@ -23,24 +36,26 @@ interface DriversPageClientProps {
   companyId?: string | null
 }
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 const fetchDrivers = async (companyId: string) => {
   const supabase = createClient()
   const { data, error } = await supabase
-    .from("drivers")
-    .select("*")
-    .eq("company_id", companyId)
-    .order("created_at", { ascending: false })
+    .from('drivers')
+    .select('*')
+    .eq('company_id', companyId)
+    .order('created_at', { ascending: false })
   if (error) throw error
   return data || []
 }
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 const fetchVehicles = async (companyId: string) => {
   const supabase = createClient()
   const { data, error } = await supabase
-    .from("vehicles")
-    .select("*")
-    .eq("company_id", companyId)
-    .order("created_at", { ascending: false })
+    .from('vehicles')
+    .select('*')
+    .eq('company_id', companyId)
+    .order('created_at', { ascending: false })
   if (error) throw error
   return data || []
 }
@@ -52,10 +67,12 @@ export function DriversPageClient({
 }: DriversPageClientProps) {
   const [drivers, setDrivers] = useState(initialDrivers)
   const [vehicles, setVehicles] = useState(initialVehicles)
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [isLoading, setIsLoading] = useState(false)
-  const [searchTerm, setSearchTerm] = useState("")
-  const [activeTab, setActiveTab] = useState("fahrer")
-  const [statusFilter, setStatusFilter] = useState("all")
+  const [searchTerm, setSearchTerm] = useState('')
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const [activeTab, setActiveTab] = useState('fahrer')
+  const [statusFilter, setStatusFilter] = useState('all')
   const [selectedDriver, setSelectedDriver] = useState<any | null>(null)
   const [selectedVehicle, setSelectedVehicle] = useState<any | null>(null)
   const [isNewDriverOpen, setIsNewDriverOpen] = useState(false)
@@ -65,10 +82,10 @@ export function DriversPageClient({
     if (!companyId) return
     const supabase = createClient()
     const { data, error } = await supabase
-      .from("drivers")
-      .select("*")
-      .eq("company_id", companyId)
-      .order("created_at", { ascending: false })
+      .from('drivers')
+      .select('*')
+      .eq('company_id', companyId)
+      .order('created_at', { ascending: false })
     if (!error && data) {
       setDrivers(data)
     }
@@ -78,10 +95,10 @@ export function DriversPageClient({
     if (!companyId) return
     const supabase = createClient()
     const { data, error } = await supabase
-      .from("vehicles")
-      .select("*")
-      .eq("company_id", companyId)
-      .order("created_at", { ascending: false })
+      .from('vehicles')
+      .select('*')
+      .eq('company_id', companyId)
+      .order('created_at', { ascending: false })
     if (!error && data) {
       setVehicles(data)
     }
@@ -99,11 +116,11 @@ export function DriversPageClient({
     }, 30000)
 
     const handleFocus = () => refreshData()
-    window.addEventListener("focus", handleFocus)
+    window.addEventListener('focus', handleFocus)
 
     return () => {
       clearInterval(interval)
-      window.removeEventListener("focus", handleFocus)
+      window.removeEventListener('focus', handleFocus)
     }
   }, [refreshData])
 
@@ -115,10 +132,12 @@ export function DriversPageClient({
     refreshData()
   }
 
-  const activeDrivers = drivers.filter((d) => d.status === "active" || d.status === "available").length
-  const busyDrivers = drivers.filter((d) => d.status === "busy").length
-  const availableVehicles = vehicles.filter((v) => v.status === "available").length
-  const inUseVehicles = vehicles.filter((v) => v.status === "in_use").length
+  const activeDrivers = drivers.filter(
+    (d) => d.status === 'active' || d.status === 'available'
+  ).length
+  const busyDrivers = drivers.filter((d) => d.status === 'busy').length
+  const availableVehicles = vehicles.filter((v) => v.status === 'available').length
+  const inUseVehicles = vehicles.filter((v) => v.status === 'in_use').length
 
   const expiringLicenses = drivers.filter((d) => {
     if (!d.license_expiry) return false
@@ -131,11 +150,11 @@ export function DriversPageClient({
   const filteredDrivers = useMemo(() => {
     return drivers.filter((driver) => {
       const matchesSearch =
-        searchTerm === "" ||
+        searchTerm === '' ||
         driver.first_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
         driver.last_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
         driver.phone?.includes(searchTerm)
-      const matchesStatus = statusFilter === "all" || driver.status === statusFilter
+      const matchesStatus = statusFilter === 'all' || driver.status === statusFilter
       return matchesSearch && matchesStatus
     })
   }, [drivers, searchTerm, statusFilter])
@@ -143,47 +162,53 @@ export function DriversPageClient({
   const filteredVehicles = useMemo(() => {
     return vehicles.filter((vehicle) => {
       const matchesSearch =
-        searchTerm === "" ||
+        searchTerm === '' ||
         vehicle.license_plate?.toLowerCase().includes(searchTerm.toLowerCase()) ||
         vehicle.brand?.toLowerCase().includes(searchTerm.toLowerCase()) ||
         vehicle.model?.toLowerCase().includes(searchTerm.toLowerCase())
-      const matchesStatus = statusFilter === "all" || vehicle.status === statusFilter
+      const matchesStatus = statusFilter === 'all' || vehicle.status === statusFilter
       return matchesSearch && matchesStatus
     })
   }, [vehicles, searchTerm, statusFilter])
 
-  const hasActiveFilters = searchTerm !== "" || statusFilter !== "all"
+  const hasActiveFilters = searchTerm !== '' || statusFilter !== 'all'
 
   const getDriverStatusBadge = (status: string) => {
-    const config: Record<string, { label: string; variant: "default" | "secondary" | "outline" | "destructive" }> = {
+    const config: Record<
+      string,
+      { label: string; variant: 'default' | 'secondary' | 'outline' | 'destructive' }
+    > = {
       active: {
-        label: "Aktiv",
-        variant: "default",
+        label: 'Aktiv',
+        variant: 'default',
       },
       available: {
-        label: "Verfuegbar",
-        variant: "default",
+        label: 'Verfuegbar',
+        variant: 'default',
       },
       busy: {
-        label: "Beschaeftigt",
-        variant: "secondary",
+        label: 'Beschaeftigt',
+        variant: 'secondary',
       },
-      offline: { label: "Offline", variant: "outline" },
+      offline: { label: 'Offline', variant: 'outline' },
     }
     const c = config[status] || config.offline
     return <Badge variant={c.variant}>{c.label}</Badge>
   }
 
   const getVehicleStatusBadge = (status: string) => {
-    const config: Record<string, { label: string; variant: "default" | "secondary" | "outline" | "destructive" }> = {
+    const config: Record<
+      string,
+      { label: string; variant: 'default' | 'secondary' | 'outline' | 'destructive' }
+    > = {
       available: {
-        label: "Verfuegbar",
-        variant: "default",
+        label: 'Verfuegbar',
+        variant: 'default',
       },
-      in_use: { label: "Im Einsatz", variant: "default" },
+      in_use: { label: 'Im Einsatz', variant: 'default' },
       maintenance: {
-        label: "Wartung",
-        variant: "secondary",
+        label: 'Wartung',
+        variant: 'secondary',
       },
     }
     const c = config[status] || config.available
@@ -192,7 +217,10 @@ export function DriversPageClient({
 
   return (
     <div className="space-y-5">
-      <PageHeader title="Fahrer & Fahrzeuge" description="Verwalten Sie Ihre Fahrer und Fahrzeugflotte">
+      <PageHeader
+        title="Fahrer & Fahrzeuge"
+        description="Verwalten Sie Ihre Fahrer und Fahrzeugflotte"
+      >
         <NewDriverDialog companyId={companyId} onSuccess={handleDriverSuccess} />
       </PageHeader>
 
@@ -240,8 +268,8 @@ export function DriversPageClient({
         searchPlaceholder="Suchen nach Name, Telefon, Kennzeichen..."
         showReset={hasActiveFilters}
         onReset={() => {
-          setSearchTerm("")
-          setStatusFilter("all")
+          setSearchTerm('')
+          setStatusFilter('all')
         }}
       >
         <Select value={statusFilter} onValueChange={setStatusFilter}>
@@ -262,17 +290,25 @@ export function DriversPageClient({
 
       <Tabs defaultValue="drivers" className="space-y-5">
         <TabsList className="bg-muted rounded-xl p-1">
-          <TabsTrigger value="drivers" className="rounded-xl data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+          <TabsTrigger
+            value="drivers"
+            className="rounded-xl data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"
+          >
             Fahrer ({filteredDrivers.length})
           </TabsTrigger>
-          <TabsTrigger value="vehicles" className="rounded-xl data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+          <TabsTrigger
+            value="vehicles"
+            className="rounded-xl data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"
+          >
             Fahrzeuge ({filteredVehicles.length})
           </TabsTrigger>
         </TabsList>
 
         <TabsContent value="drivers" className="space-y-5">
           <div className="flex items-center justify-between">
-            <span className="text-sm text-muted-foreground">{filteredDrivers.length} Fahrer gefunden</span>
+            <span className="text-sm text-muted-foreground">
+              {filteredDrivers.length} Fahrer gefunden
+            </span>
             <Button variant="default" onClick={() => setIsNewVehicleOpen(true)}>
               Neues Fahrzeug hinzufuegen
             </Button>
@@ -307,8 +343,12 @@ export function DriversPageClient({
                         <TableCell className="font-medium">
                           {driver.salutation} {driver.first_name} {driver.last_name}
                         </TableCell>
-                        <TableCell className="hidden md:table-cell">{driver.phone || driver.mobile || "-"}</TableCell>
-                        <TableCell className="hidden lg:table-cell">{driver.email || "-"}</TableCell>
+                        <TableCell className="hidden md:table-cell">
+                          {driver.phone || driver.mobile || '-'}
+                        </TableCell>
+                        <TableCell className="hidden lg:table-cell">
+                          {driver.email || '-'}
+                        </TableCell>
                         <TableCell>{getDriverStatusBadge(driver.status)}</TableCell>
                         <TableCell className="text-right">
                           <Button
@@ -334,7 +374,9 @@ export function DriversPageClient({
 
         <TabsContent value="vehicles" className="space-y-5">
           <div className="flex items-center justify-between">
-            <span className="text-sm text-muted-foreground">{filteredVehicles.length} Fahrzeuge gefunden</span>
+            <span className="text-sm text-muted-foreground">
+              {filteredVehicles.length} Fahrzeuge gefunden
+            </span>
             <Button variant="default" onClick={() => setIsNewVehicleOpen(true)}>
               Neues Fahrzeug hinzufuegen
             </Button>
@@ -346,7 +388,9 @@ export function DriversPageClient({
                 <TableHeader>
                   <TableRow className="border-b border-zinc-100 dark:border-zinc-800">
                     <TableHead className="font-medium">Kennzeichen</TableHead>
-                    <TableHead className="font-medium hidden md:table-cell">Marke / Modell</TableHead>
+                    <TableHead className="font-medium hidden md:table-cell">
+                      Marke / Modell
+                    </TableHead>
                     <TableHead className="font-medium hidden lg:table-cell">Kategorie</TableHead>
                     <TableHead className="font-medium">Status</TableHead>
                     <TableHead className="font-medium text-right">Aktionen</TableHead>
@@ -370,7 +414,9 @@ export function DriversPageClient({
                         <TableCell className="hidden md:table-cell">
                           {vehicle.brand} {vehicle.model}
                         </TableCell>
-                        <TableCell className="hidden lg:table-cell">{vehicle.category || "-"}</TableCell>
+                        <TableCell className="hidden lg:table-cell">
+                          {vehicle.category || '-'}
+                        </TableCell>
                         <TableCell>{getVehicleStatusBadge(vehicle.status)}</TableCell>
                         <TableCell className="text-right">
                           <Button

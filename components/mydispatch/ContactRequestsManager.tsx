@@ -29,7 +29,7 @@ import {
   MessageSquare,
   Mail,
   Phone,
-  CheckCircle2,
+  CheckCircle,
   Clock,
   Send,
   Eye,

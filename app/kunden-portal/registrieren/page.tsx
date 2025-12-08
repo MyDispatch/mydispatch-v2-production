@@ -103,6 +103,7 @@ function CheckIcon({ className }: { className?: string }) {
 
 export default function CustomerRegistrationPage() {
   const searchParams = useSearchParams()
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const company = searchParams.get('company')
 
   const [step, setStep] = useState(1)

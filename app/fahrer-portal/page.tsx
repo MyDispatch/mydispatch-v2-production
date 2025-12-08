@@ -1,15 +1,15 @@
-"use client"
+'use client'
 
-import { useEffect, useState } from "react"
-import { createClient } from "@/lib/supabase/client"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
-import { Separator } from "@/components/ui/separator"
-import { ScrollArea } from "@/components/ui/scroll-area"
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
-import { Textarea } from "@/components/ui/textarea"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { useEffect, useState } from 'react'
+import { createClient } from '@/lib/supabase/client'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
+import { Badge } from '@/components/ui/badge'
+import { Separator } from '@/components/ui/separator'
+import { ScrollArea } from '@/components/ui/scroll-area'
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
+import { Textarea } from '@/components/ui/textarea'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -19,13 +19,13 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "@/components/ui/alert-dialog"
-import { toast } from "sonner"
-import { format, differenceInMinutes } from "date-fns"
-import { de } from "date-fns/locale"
-import { DriverHelpBot } from "@/components/ai/DriverHelpBot"
-import { safeNumber } from "@/lib/utils/safe-number"
-import Link from "next/link"
+} from '@/components/ui/alert-dialog'
+import { toast } from 'sonner'
+import { format, differenceInMinutes } from 'date-fns'
+import { de } from 'date-fns/locale'
+import { DriverHelpBot } from '@/components/ai/DriverHelpBot'
+import { safeNumber } from '@/lib/utils/safe-number'
+import Link from 'next/link'
 import {
   Play,
   Square,
@@ -45,13 +45,13 @@ import {
   XCircle,
   LogOut,
   Send,
-} from "lucide-react"
+} from 'lucide-react'
 
 interface DriverShift {
   id: string
   shift_start: string
   shift_end: string | null
-  status: "scheduled" | "active" | "break" | "completed" | "cancelled"
+  status: 'scheduled' | 'active' | 'break' | 'completed' | 'cancelled'
   breaks: Array<{ start: string; end?: string; duration_minutes?: number }>
   total_bookings: number
   total_revenue: number
@@ -120,10 +120,10 @@ export default function FahrerPortalPage() {
   const [completedBookings, setCompletedBookings] = useState<CompletedBooking[]>([])
   const [activeBooking, setActiveBooking] = useState<Booking | null>(null)
   const [messages, setMessages] = useState<Message[]>([])
-  const [newMessage, setNewMessage] = useState("")
-  const [shiftTime, setShiftTime] = useState("00:00:00")
-  const [breakTime, setBreakTime] = useState("00:00:00")
-  const [activeTab, setActiveTab] = useState("fahrten")
+  const [newMessage, setNewMessage] = useState('')
+  const [shiftTime, setShiftTime] = useState('00:00:00')
+  const [breakTime, setBreakTime] = useState('00:00:00')
+  const [activeTab, setActiveTab] = useState('fahrten')
   const [showStartShiftDialog, setShowStartShiftDialog] = useState(false)
   const [showStartBreakDialog, setShowStartBreakDialog] = useState(false)
   const [showEndBreakDialog, setShowEndBreakDialog] = useState(false)
@@ -137,7 +137,7 @@ export default function FahrerPortalPage() {
   }, [])
 
   useEffect(() => {
-    if (!currentShift || currentShift.status === "completed") return
+    if (!currentShift || currentShift.status === 'completed') return
 
     const interval = setInterval(() => {
       const start = new Date(currentShift.shift_start)
@@ -168,7 +168,9 @@ export default function FahrerPortalPage() {
     const hours = Math.floor(totalSeconds / 3600)
     const minutes = Math.floor((totalSeconds % 3600) / 60)
     const seconds = totalSeconds % 60
-    return `${hours.toString().padStart(2, "0")}:${minutes.toString().padStart(2, "0")}:${seconds.toString().padStart(2, "0")}`
+    return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds
+      .toString()
+      .padStart(2, '0')}`
   }
 
   const loadDriverData = async () => {
@@ -177,20 +179,20 @@ export default function FahrerPortalPage() {
         data: { user },
       } = await supabase.auth.getUser()
       if (!user) {
-        window.location.href = "/login"
+        window.location.href = '/login'
         return
       }
 
       // Lade Fahrer-Profil
       const { data: driverData } = await supabase
-        .from("drivers")
+        .from('drivers')
         .select(
           `
           *,
           company:companies(id, name, logo_url)
-        `,
+        `
         )
-        .eq("user_id", user.id)
+        .eq('user_id', user.id)
         .single()
 
       if (!driverData) {
@@ -202,11 +204,11 @@ export default function FahrerPortalPage() {
 
       // Lade aktive Schicht
       const { data: shiftData } = await supabase
-        .from("driver_shifts")
-        .select("*")
-        .eq("driver_id", driverData.id)
-        .in("status", ["active", "break", "scheduled"])
-        .order("shift_start", { ascending: false })
+        .from('driver_shifts')
+        .select('*')
+        .eq('driver_id', driverData.id)
+        .in('status', ['active', 'break', 'scheduled'])
+        .order('shift_start', { ascending: false })
         .limit(1)
         .maybeSingle()
 
@@ -216,39 +218,39 @@ export default function FahrerPortalPage() {
 
       // Lade anstehende Buchungen
       const { data: bookingsData } = await supabase
-        .from("bookings")
+        .from('bookings')
         .select(
           `
           *,
           customer:customers(first_name, last_name, phone)
-        `,
+        `
         )
-        .eq("driver_id", driverData.id)
-        .in("status", ["assigned", "pending", "in_progress"])
-        .order("pickup_time", { ascending: true })
+        .eq('driver_id', driverData.id)
+        .in('status', ['assigned', 'pending', 'in_progress'])
+        .order('pickup_time', { ascending: true })
 
       if (bookingsData) {
         setPendingBookings(bookingsData)
         interface Booking {
           status?: string
         }
-        const active = bookingsData.find((b: Booking) => b.status === "in_progress")
+        const active = bookingsData.find((b: Booking) => b.status === 'in_progress')
         if (active) setActiveBooking(active)
       }
 
       // Lade Nachrichten
       const { data: messagesData } = await supabase
-        .from("communication_log")
-        .select("*")
+        .from('communication_log')
+        .select('*')
         .or(`sender_id.eq.${driverData.id},recipient_id.eq.${driverData.id}`)
-        .order("created_at", { ascending: false })
+        .order('created_at', { ascending: false })
         .limit(50)
 
       if (messagesData) {
         setMessages(messagesData)
       }
     } catch (error) {
-      console.error("Error loading driver data:", error)
+      console.error('Error loading driver data:', error)
     } finally {
       setLoading(false)
     }
@@ -259,12 +261,12 @@ export default function FahrerPortalPage() {
 
     try {
       const { data, error } = await supabase
-        .from("driver_shifts")
+        .from('driver_shifts')
         .insert({
           driver_id: driver.id,
           company_id: driver.company_id,
           shift_start: new Date().toISOString(),
-          status: "active",
+          status: 'active',
           breaks: [],
           total_bookings: 0,
           total_revenue: 0,
@@ -276,15 +278,15 @@ export default function FahrerPortalPage() {
 
       if (data) {
         setCurrentShift(data)
-        toast.success("Schicht erfolgreich gestartet", {
-          description: "Sie können jetzt Fahrten annehmen.",
+        toast.success('Schicht erfolgreich gestartet', {
+          description: 'Sie können jetzt Fahrten annehmen.',
           duration: 4000,
         })
       }
     } catch (error: any) {
-      console.error("Error starting shift:", error)
-      toast.error("Fehler beim Starten der Schicht", {
-        description: "Bitte versuchen Sie es erneut.",
+      console.error('Error starting shift:', error)
+      toast.error('Fehler beim Starten der Schicht', {
+        description: 'Bitte versuchen Sie es erneut.',
         duration: 5000,
       })
     } finally {
@@ -299,12 +301,12 @@ export default function FahrerPortalPage() {
       const newBreaks = [...currentShift.breaks, { start: new Date().toISOString() }]
 
       const { data, error } = await supabase
-        .from("driver_shifts")
+        .from('driver_shifts')
         .update({
-          status: "break",
+          status: 'break',
           breaks: newBreaks,
         })
-        .eq("id", currentShift.id)
+        .eq('id', currentShift.id)
         .select()
         .single()
 
@@ -312,15 +314,15 @@ export default function FahrerPortalPage() {
 
       if (data) {
         setCurrentShift(data)
-        toast.success("Pause gestartet", {
-          description: "Vergessen Sie nicht, die Pause zu beenden.",
+        toast.success('Pause gestartet', {
+          description: 'Vergessen Sie nicht, die Pause zu beenden.',
           duration: 4000,
         })
       }
     } catch (error: any) {
-      console.error("Error starting break:", error)
-      toast.error("Fehler beim Starten der Pause", {
-        description: "Bitte versuchen Sie es erneut.",
+      console.error('Error starting break:', error)
+      toast.error('Fehler beim Starten der Pause', {
+        description: 'Bitte versuchen Sie es erneut.',
         duration: 5000,
       })
     } finally {
@@ -346,12 +348,12 @@ export default function FahrerPortalPage() {
       })
 
       const { data, error } = await supabase
-        .from("driver_shifts")
+        .from('driver_shifts')
         .update({
-          status: "active",
+          status: 'active',
           breaks: newBreaks,
         })
-        .eq("id", currentShift.id)
+        .eq('id', currentShift.id)
         .select()
         .single()
 
@@ -359,15 +361,15 @@ export default function FahrerPortalPage() {
 
       if (data) {
         setCurrentShift(data)
-        toast.success("Pause beendet", {
-          description: "Willkommen zurück! Sie können wieder Fahrten annehmen.",
+        toast.success('Pause beendet', {
+          description: 'Willkommen zurück! Sie können wieder Fahrten annehmen.',
           duration: 4000,
         })
       }
     } catch (error: any) {
-      console.error("Error ending break:", error)
-      toast.error("Fehler beim Beenden der Pause", {
-        description: "Bitte versuchen Sie es erneut.",
+      console.error('Error ending break:', error)
+      toast.error('Fehler beim Beenden der Pause', {
+        description: 'Bitte versuchen Sie es erneut.',
         duration: 5000,
       })
     } finally {
@@ -380,7 +382,7 @@ export default function FahrerPortalPage() {
 
     try {
       let finalBreaks = currentShift.breaks
-      if (currentShift.status === "break") {
+      if (currentShift.status === 'break') {
         finalBreaks = currentShift.breaks.map((b, i) => {
           if (i === currentShift.breaks.length - 1 && !b.end) {
             const start = new Date(b.start)
@@ -396,14 +398,14 @@ export default function FahrerPortalPage() {
       }
 
       const { data, error } = await supabase
-        .from("driver_shifts")
+        .from('driver_shifts')
         .update({
-          status: "completed",
+          status: 'completed',
           shift_end: new Date().toISOString(),
           breaks: finalBreaks,
-          total_bookings: pendingBookings.filter((b) => b.status === "completed").length,
+          total_bookings: pendingBookings.filter((b) => b.status === 'completed').length,
         })
-        .eq("id", currentShift.id)
+        .eq('id', currentShift.id)
         .select()
         .single()
 
@@ -411,15 +413,15 @@ export default function FahrerPortalPage() {
 
       if (data) {
         setCurrentShift(null)
-        toast.success("Schicht erfolgreich beendet", {
-          description: "Ihre Arbeitszeit wurde protokolliert. Gute Erholung!",
+        toast.success('Schicht erfolgreich beendet', {
+          description: 'Ihre Arbeitszeit wurde protokolliert. Gute Erholung!',
           duration: 4000,
         })
       }
     } catch (error: any) {
-      console.error("Error ending shift:", error)
-      toast.error("Fehler beim Beenden der Schicht", {
-        description: "Bitte versuchen Sie es erneut.",
+      console.error('Error ending shift:', error)
+      toast.error('Fehler beim Beenden der Schicht', {
+        description: 'Bitte versuchen Sie es erneut.',
         duration: 5000,
       })
     } finally {
@@ -432,14 +434,17 @@ export default function FahrerPortalPage() {
     const bookingToAccept = pendingBookings.find((b) => b.id === bookingId)
     if (bookingToAccept) {
       setPendingBookings((prev) => prev.filter((b) => b.id !== bookingId))
-      setActiveBooking({ ...bookingToAccept, status: "in_progress" })
-      toast.success("Fahrt angenommen", {
-        description: "Navigation wird geladen...",
+      setActiveBooking({ ...bookingToAccept, status: 'in_progress' })
+      toast.success('Fahrt angenommen', {
+        description: 'Navigation wird geladen...',
         duration: 3000,
       })
     }
 
-    const { error } = await supabase.from("bookings").update({ status: "in_progress" }).eq("id", bookingId)
+    const { error } = await supabase
+      .from('bookings')
+      .update({ status: 'in_progress' })
+      .eq('id', bookingId)
 
     if (error) {
       // Rollback bei Fehler
@@ -447,8 +452,8 @@ export default function FahrerPortalPage() {
         setPendingBookings((prev) => [...prev, bookingToAccept])
         setActiveBooking(null)
       }
-      toast.error("Fehler beim Annehmen der Fahrt", {
-        description: "Bitte versuchen Sie es erneut.",
+      toast.error('Fehler beim Annehmen der Fahrt', {
+        description: 'Bitte versuchen Sie es erneut.',
         duration: 5000,
       })
     }
@@ -458,23 +463,23 @@ export default function FahrerPortalPage() {
     // Optimistic UI: Sofortige Entfernung aus der Liste
     const bookingToDecline = pendingBookings.find((b) => b.id === bookingId)
     setPendingBookings((prev) => prev.filter((b) => b.id !== bookingId))
-    toast.success("Fahrt abgelehnt", {
-      description: "Die Fahrt wird einem anderen Fahrer zugewiesen.",
+    toast.success('Fahrt abgelehnt', {
+      description: 'Die Fahrt wird einem anderen Fahrer zugewiesen.',
       duration: 3000,
     })
 
     const { error } = await supabase
-      .from("bookings")
-      .update({ status: "cancelled", driver_id: null })
-      .eq("id", bookingId)
+      .from('bookings')
+      .update({ status: 'cancelled', driver_id: null })
+      .eq('id', bookingId)
 
     if (error) {
       // Rollback bei Fehler
       if (bookingToDecline) {
         setPendingBookings((prev) => [...prev, bookingToDecline])
       }
-      toast.error("Fehler beim Ablehnen der Fahrt", {
-        description: "Bitte versuchen Sie es erneut.",
+      toast.error('Fehler beim Ablehnen der Fahrt', {
+        description: 'Bitte versuchen Sie es erneut.',
         duration: 5000,
       })
     }
@@ -484,24 +489,24 @@ export default function FahrerPortalPage() {
     // Optimistic UI: Sofortige Status-Änderung
     const previousActiveBooking = activeBooking
     setActiveBooking(null)
-    toast.success("Fahrt abgeschlossen", {
-      description: "Vielen Dank! Die Fahrt wurde erfolgreich beendet.",
+    toast.success('Fahrt abgeschlossen', {
+      description: 'Vielen Dank! Die Fahrt wurde erfolgreich beendet.',
       duration: 4000,
     })
 
     const { error } = await supabase
-      .from("bookings")
+      .from('bookings')
       .update({
-        status: "completed",
+        status: 'completed',
         completed_at: new Date().toISOString(),
       })
-      .eq("id", bookingId)
+      .eq('id', bookingId)
 
     if (error) {
       // Rollback bei Fehler
       setActiveBooking(previousActiveBooking)
-      toast.error("Fehler beim Abschließen der Fahrt", {
-        description: "Bitte versuchen Sie es erneut.",
+      toast.error('Fehler beim Abschließen der Fahrt', {
+        description: 'Bitte versuchen Sie es erneut.',
         duration: 5000,
       })
     } else {
@@ -513,17 +518,17 @@ export default function FahrerPortalPage() {
   const sendMessage = async () => {
     if (!newMessage.trim() || !driver) return
 
-    const { error } = await supabase.from("communication_log").insert({
+    const { error } = await supabase.from('communication_log').insert({
       company_id: driver.company_id,
-      sender_type: "driver",
+      sender_type: 'driver',
       sender_id: driver.id,
-      recipient_type: "dispatcher",
-      message_type: "text",
+      recipient_type: 'dispatcher',
+      message_type: 'text',
       content: newMessage,
     })
 
     if (!error) {
-      setNewMessage("")
+      setNewMessage('')
       loadDriverData()
     }
   }
@@ -535,8 +540,9 @@ export default function FahrerPortalPage() {
     setLoadingHistory(true)
     try {
       const { data, error } = await supabase
-        .from("bookings")
-        .select(`
+        .from('bookings')
+        .select(
+          `
           id,
           pickup_address,
           dropoff_address,
@@ -546,17 +552,18 @@ export default function FahrerPortalPage() {
           passengers,
           price,
           customer:customers(first_name, last_name)
-        `)
-        .eq("driver_id", driver.id)
-        .eq("status", "completed")
-        .order("completed_at", { ascending: false })
+        `
+        )
+        .eq('driver_id', driver.id)
+        .eq('status', 'completed')
+        .order('completed_at', { ascending: false })
         .limit(50)
 
       if (!error && data) {
         setCompletedBookings(data as CompletedBooking[])
       }
     } catch (error) {
-      console.error("Error loading completed bookings:", error)
+      console.error('Error loading completed bookings:', error)
     } finally {
       setLoadingHistory(false)
     }
@@ -564,27 +571,35 @@ export default function FahrerPortalPage() {
 
   // Lade Fahrtenverlauf wenn Tab gewechselt wird
   useEffect(() => {
-    if (activeTab === "verlauf" && driver && completedBookings.length === 0) {
+    if (activeTab === 'verlauf' && driver && completedBookings.length === 0) {
       loadCompletedBookings()
     }
   }, [activeTab, driver])
 
   const handleLogout = async () => {
     await supabase.auth.signOut()
-    window.location.href = "/auth/login"
+    window.location.href = '/auth/login'
   }
 
   const getStatusBadge = (status: string) => {
     switch (status) {
-      case "completed":
-        return <Badge variant="default" className="bg-success hover:bg-success">Abgeschlossen</Badge>
-      case "in_progress":
-        return <Badge variant="default" className="bg-primary hover:bg-primary/90">In Fahrt</Badge>
-      case "assigned":
+      case 'completed':
+        return (
+          <Badge variant="default" className="bg-success hover:bg-success">
+            Abgeschlossen
+          </Badge>
+        )
+      case 'in_progress':
+        return (
+          <Badge variant="default" className="bg-primary hover:bg-primary/90">
+            In Fahrt
+          </Badge>
+        )
+      case 'assigned':
         return <Badge variant="secondary">Zugewiesen</Badge>
-      case "pending":
+      case 'pending':
         return <Badge variant="secondary">Ausstehend</Badge>
-      case "cancelled":
+      case 'cancelled':
         return <Badge variant="destructive">Storniert</Badge>
       default:
         return <Badge variant="outline">{status}</Badge>
@@ -615,9 +630,11 @@ export default function FahrerPortalPage() {
   }
 
   // Statistiken berechnen
-  const completedToday = pendingBookings.filter((b) => b.status === "completed").length
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const completedToday = pendingBookings.filter((b) => b.status === 'completed').length
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const totalRevenue = pendingBookings
-    .filter((b) => b.status === "completed")
+    .filter((b) => b.status === 'completed')
     .reduce((sum, b) => sum + (b.price || 0), 0)
 
   return (
@@ -629,47 +646,47 @@ export default function FahrerPortalPage() {
             <div className="flex items-center gap-3">
               {driver.company?.logo_url ? (
                 <img
-                  src={driver.company.logo_url || "/placeholder.svg"}
+                  src={driver.company.logo_url || '/placeholder.svg'}
                   alt={driver.company.name}
                   className="h-10 w-auto object-contain"
                 />
               ) : (
-                <div
-                  className="h-10 w-10 rounded-xl flex items-center justify-center text-primary-foreground font-bold bg-primary"
-                >
-                  {driver.company?.name?.charAt(0) || "F"}
+                <div className="h-10 w-10 rounded-xl flex items-center justify-center text-primary-foreground font-bold bg-primary">
+                  {driver.company?.name?.charAt(0) || 'F'}
                 </div>
               )}
               <div>
                 <p className="font-semibold text-foreground">
                   {driver.first_name} {driver.last_name}
                 </p>
-                <p className="text-xs text-muted-foreground">Fahrer-Portal • {driver.company?.name}</p>
+                <p className="text-xs text-muted-foreground">
+                  Fahrer-Portal • {driver.company?.name}
+                </p>
               </div>
             </div>
 
             <div className="flex items-center gap-3">
               <Badge
                 variant={
-                  currentShift?.status === "active"
-                    ? "default"
-                    : currentShift?.status === "break"
-                      ? "secondary"
-                      : "outline"
+                  currentShift?.status === 'active'
+                    ? 'default'
+                    : currentShift?.status === 'break'
+                    ? 'secondary'
+                    : 'outline'
                 }
                 className={
-                  currentShift?.status === "active"
-                    ? "bg-success"
-                    : currentShift?.status === "break"
-                      ? "bg-warning"
-                      : ""
+                  currentShift?.status === 'active'
+                    ? 'bg-success'
+                    : currentShift?.status === 'break'
+                    ? 'bg-warning'
+                    : ''
                 }
               >
-                {currentShift?.status === "active"
-                  ? "Im Dienst"
-                  : currentShift?.status === "break"
-                    ? "Pause"
-                    : "Offline"}
+                {currentShift?.status === 'active'
+                  ? 'Im Dienst'
+                  : currentShift?.status === 'break'
+                  ? 'Pause'
+                  : 'Offline'}
               </Badge>
               <Sheet>
                 <SheetTrigger asChild>
@@ -727,7 +744,7 @@ export default function FahrerPortalPage() {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            {!currentShift || currentShift.status === "completed" ? (
+            {!currentShift || currentShift.status === 'completed' ? (
               <>
                 <Button
                   onClick={() => setShowStartShiftDialog(true)}
@@ -741,12 +758,16 @@ export default function FahrerPortalPage() {
                     <AlertDialogHeader>
                       <AlertDialogTitle>Schicht starten?</AlertDialogTitle>
                       <AlertDialogDescription>
-                        Möchten Sie wirklich Ihre Schicht jetzt starten? Die Schichtzeit wird ab sofort gezählt.
+                        Möchten Sie wirklich Ihre Schicht jetzt starten? Die Schichtzeit wird ab
+                        sofort gezählt.
                       </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>
                       <AlertDialogCancel>Abbrechen</AlertDialogCancel>
-                      <AlertDialogAction onClick={startShift} className="bg-primary hover:bg-primary/90">
+                      <AlertDialogAction
+                        onClick={startShift}
+                        className="bg-primary hover:bg-primary/90"
+                      >
                         Schicht starten
                       </AlertDialogAction>
                     </AlertDialogFooter>
@@ -758,41 +779,61 @@ export default function FahrerPortalPage() {
                 {/* Timer Display */}
                 <div className="grid grid-cols-2 gap-5">
                   <div className="bg-muted rounded-xl p-4 text-center">
-                    <p className="text-xs text-muted-foreground uppercase tracking-wide">Schichtzeit</p>
+                    <p className="text-xs text-muted-foreground uppercase tracking-wide">
+                      Schichtzeit
+                    </p>
                     <p className="text-3xl font-mono font-bold text-foreground">{shiftTime}</p>
                   </div>
                   <div className="bg-muted rounded-xl p-4 text-center">
-                    <p className="text-xs text-muted-foreground uppercase tracking-wide">Pausenzeit</p>
-                    <p className="text-3xl font-mono font-bold text-muted-foreground">{breakTime}</p>
+                    <p className="text-xs text-muted-foreground uppercase tracking-wide">
+                      Pausenzeit
+                    </p>
+                    <p className="text-3xl font-mono font-bold text-muted-foreground">
+                      {breakTime}
+                    </p>
                   </div>
                 </div>
 
                 {/* Schicht-Buttons */}
                 <div className="grid grid-cols-2 gap-3">
-                  {currentShift.status === "active" ? (
+                  {currentShift.status === 'active' ? (
                     <>
-                      <Button onClick={() => setShowStartBreakDialog(true)} variant="secondary" className="h-12">
+                      <Button
+                        onClick={() => setShowStartBreakDialog(true)}
+                        variant="secondary"
+                        className="h-12"
+                      >
                         <Coffee className="mr-2 h-4 w-4" />
                         Pause starten
                       </Button>
-                      <AlertDialog open={showStartBreakDialog} onOpenChange={setShowStartBreakDialog}>
+                      <AlertDialog
+                        open={showStartBreakDialog}
+                        onOpenChange={setShowStartBreakDialog}
+                      >
                         <AlertDialogContent>
                           <AlertDialogHeader>
                             <AlertDialogTitle>Pause starten?</AlertDialogTitle>
                             <AlertDialogDescription>
-                              Möchten Sie wirklich eine Pause starten? Die Pausenzeit wird ab sofort gezählt.
+                              Möchten Sie wirklich eine Pause starten? Die Pausenzeit wird ab sofort
+                              gezählt.
                             </AlertDialogDescription>
                           </AlertDialogHeader>
                           <AlertDialogFooter>
                             <AlertDialogCancel>Abbrechen</AlertDialogCancel>
-                            <AlertDialogAction onClick={startBreak}>Pause starten</AlertDialogAction>
+                            <AlertDialogAction onClick={startBreak}>
+                              Pause starten
+                            </AlertDialogAction>
                           </AlertDialogFooter>
                         </AlertDialogContent>
                       </AlertDialog>
                     </>
                   ) : (
                     <>
-                      <Button onClick={() => setShowEndBreakDialog(true)} variant="secondary" className="h-12">
+                      <Button
+                        onClick={() => setShowEndBreakDialog(true)}
+                        variant="secondary"
+                        className="h-12"
+                      >
                         <Play className="mr-2 h-4 w-4" />
                         Pause beenden
                       </Button>
@@ -813,7 +854,11 @@ export default function FahrerPortalPage() {
                     </>
                   )}
                   <>
-                    <Button onClick={() => setShowEndShiftDialog(true)} variant="destructive" className="h-12">
+                    <Button
+                      onClick={() => setShowEndShiftDialog(true)}
+                      variant="destructive"
+                      className="h-12"
+                    >
                       <Square className="mr-2 h-4 w-4" />
                       Schicht beenden
                     </Button>
@@ -822,13 +867,16 @@ export default function FahrerPortalPage() {
                         <AlertDialogHeader>
                           <AlertDialogTitle>Schicht beenden?</AlertDialogTitle>
                           <AlertDialogDescription>
-                            Möchten Sie wirklich Ihre Schicht jetzt beenden? Diese Aktion kann nicht rückgängig gemacht
-                            werden. Die Schicht wird als abgeschlossen markiert.
+                            Möchten Sie wirklich Ihre Schicht jetzt beenden? Diese Aktion kann nicht
+                            rückgängig gemacht werden. Die Schicht wird als abgeschlossen markiert.
                           </AlertDialogDescription>
                         </AlertDialogHeader>
                         <AlertDialogFooter>
                           <AlertDialogCancel>Abbrechen</AlertDialogCancel>
-                          <AlertDialogAction onClick={endShift} className="bg-destructive hover:bg-destructive/90">
+                          <AlertDialogAction
+                            onClick={endShift}
+                            className="bg-destructive hover:bg-destructive/90"
+                          >
                             Schicht beenden
                           </AlertDialogAction>
                         </AlertDialogFooter>
@@ -846,9 +894,7 @@ export default function FahrerPortalPage() {
           <Card>
             <CardContent className="pt-6">
               <div className="flex items-center gap-5">
-                <div
-                  className="h-12 w-12 rounded-full flex items-center justify-center text-primary-foreground bg-primary"
-                >
+                <div className="h-12 w-12 rounded-full flex items-center justify-center text-primary-foreground bg-primary">
                   <Car className="h-6 w-6" />
                 </div>
                 <div>
@@ -862,9 +908,7 @@ export default function FahrerPortalPage() {
           <Card>
             <CardContent className="pt-6">
               <div className="flex items-center gap-5">
-                <div
-                  className="h-12 w-12 rounded-full flex items-center justify-center text-primary-foreground bg-primary"
-                >
+                <div className="h-12 w-12 rounded-full flex items-center justify-center text-primary-foreground bg-primary">
                   <CheckCircle2 className="h-6 w-6" />
                 </div>
                 <div>
@@ -878,13 +922,13 @@ export default function FahrerPortalPage() {
           <Card>
             <CardContent className="pt-6">
               <div className="flex items-center gap-5">
-                <div
-                  className="h-12 w-12 rounded-full flex items-center justify-center text-primary-foreground bg-primary"
-                >
+                <div className="h-12 w-12 rounded-full flex items-center justify-center text-primary-foreground bg-primary">
                   <Euro className="h-6 w-6" />
                 </div>
                 <div>
-                  <p className="text-2xl font-bold">{safeNumber(currentShift?.total_revenue).toFixed(2)} EUR</p>
+                  <p className="text-2xl font-bold">
+                    {safeNumber(currentShift?.total_revenue).toFixed(2)} EUR
+                  </p>
                   <p className="text-sm text-muted-foreground">Heutiger Umsatz</p>
                 </div>
               </div>
@@ -941,7 +985,10 @@ export default function FahrerPortalPage() {
                     </a>
                   )}
                 </div>
-                <Button onClick={() => completeBooking(activeBooking.id)} className="bg-success hover:bg-success">
+                <Button
+                  onClick={() => completeBooking(activeBooking.id)}
+                  className="bg-success hover:bg-success"
+                >
                   <CheckCircle2 className="h-4 w-4 mr-2" />
                   Fahrt abschliessen
                 </Button>
@@ -966,7 +1013,7 @@ export default function FahrerPortalPage() {
                 <CardDescription>Ihre zugewiesenen Auftraege</CardDescription>
               </CardHeader>
               <CardContent>
-                {pendingBookings.filter((b) => b.status !== "in_progress").length === 0 ? (
+                {pendingBookings.filter((b) => b.status !== 'in_progress').length === 0 ? (
                   <div className="text-center py-8 text-muted-foreground">
                     <Car className="h-12 w-12 mx-auto mb-4 opacity-30" />
                     <p>Keine anstehenden Fahrten</p>
@@ -974,17 +1021,24 @@ export default function FahrerPortalPage() {
                 ) : (
                   <div className="space-y-4">
                     {pendingBookings
-                      .filter((b) => b.status !== "in_progress")
+                      .filter((b) => b.status !== 'in_progress')
                       .map((booking) => (
-                        <div key={booking.id} className="border rounded-xl p-4 hover:bg-muted transition-colors">
+                        <div
+                          key={booking.id}
+                          className="border rounded-xl p-4 hover:bg-muted transition-colors"
+                        >
                           <div className="flex items-start justify-between mb-3">
                             <div className="flex items-center gap-2">
                               <Calendar className="h-4 w-4 text-muted-foreground" />
                               <span className="font-medium">
-                                {format(new Date(booking.pickup_time), "dd. MMMM yyyy", { locale: de })}
+                                {format(new Date(booking.pickup_time), 'dd. MMMM yyyy', {
+                                  locale: de,
+                                })}
                               </span>
                               <Clock className="h-4 w-4 text-muted-foreground ml-2" />
-                              <span>{format(new Date(booking.pickup_time), "HH:mm", { locale: de })} Uhr</span>
+                              <span>
+                                {format(new Date(booking.pickup_time), 'HH:mm', { locale: de })} Uhr
+                              </span>
                             </div>
                             {getStatusBadge(booking.status)}
                           </div>
@@ -1060,18 +1114,20 @@ export default function FahrerPortalPage() {
                       {messages.map((message) => (
                         <div
                           key={message.id}
-                          className={`flex ${message.sender_type === "driver" ? "justify-end" : "justify-start"}`}
+                          className={`flex ${
+                            message.sender_type === 'driver' ? 'justify-end' : 'justify-start'
+                          }`}
                         >
                           <div
                             className={`max-w-[80%] rounded-xl p-3 ${
-                              message.sender_type === "driver"
-                                ? "bg-primary text-primary-foreground"
-                                : "bg-muted text-foreground"
+                              message.sender_type === 'driver'
+                                ? 'bg-primary text-primary-foreground'
+                                : 'bg-muted text-foreground'
                             }`}
                           >
                             <p className="text-sm">{message.content}</p>
                             <p className="text-xs opacity-70 mt-1">
-                              {format(new Date(message.created_at), "HH:mm", { locale: de })}
+                              {format(new Date(message.created_at), 'HH:mm', { locale: de })}
                             </p>
                           </div>
                         </div>
@@ -1084,15 +1140,18 @@ export default function FahrerPortalPage() {
                     placeholder="Nachricht an die Zentrale..."
                     value={newMessage}
                     onChange={(e) => setNewMessage(e.target.value)}
-                    className="min-h-[44px] resize-none"
+                    className="min-h-11 resize-none"
                     onKeyDown={(e) => {
-                      if (e.key === "Enter" && !e.shiftKey) {
+                      if (e.key === 'Enter' && !e.shiftKey) {
                         e.preventDefault()
                         sendMessage()
                       }
                     }}
                   />
-                  <Button onClick={sendMessage} className="text-primary-foreground bg-primary hover:bg-primary/90">
+                  <Button
+                    onClick={sendMessage}
+                    className="text-primary-foreground bg-primary hover:bg-primary/90"
+                  >
                     <Send className="h-4 w-4" />
                   </Button>
                 </div>
@@ -1108,9 +1167,9 @@ export default function FahrerPortalPage() {
                   <CardTitle>Fahrtenverlauf</CardTitle>
                   <CardDescription>Ihre abgeschlossenen Fahrten</CardDescription>
                 </div>
-                <Button 
-                  variant="outline" 
-                  size="sm" 
+                <Button
+                  variant="outline"
+                  size="sm"
                   onClick={loadCompletedBookings}
                   disabled={loadingHistory}
                   className="bg-transparent"
@@ -1118,7 +1177,7 @@ export default function FahrerPortalPage() {
                   {loadingHistory ? (
                     <div className="h-4 w-4 animate-spin rounded-full border-2 border-primary border-t-transparent" />
                   ) : (
-                    "Aktualisieren"
+                    'Aktualisieren'
                   )}
                 </Button>
               </CardHeader>
@@ -1141,10 +1200,14 @@ export default function FahrerPortalPage() {
                           <div className="flex items-center gap-2">
                             <Calendar className="h-4 w-4 text-muted-foreground" />
                             <span className="font-medium">
-                              {format(new Date(booking.pickup_time), "dd. MMMM yyyy", { locale: de })}
+                              {format(new Date(booking.pickup_time), 'dd. MMMM yyyy', {
+                                locale: de,
+                              })}
                             </span>
                             <Clock className="h-4 w-4 text-muted-foreground ml-2" />
-                            <span>{format(new Date(booking.pickup_time), "HH:mm", { locale: de })} Uhr</span>
+                            <span>
+                              {format(new Date(booking.pickup_time), 'HH:mm', { locale: de })} Uhr
+                            </span>
                           </div>
                           <Badge className="bg-success hover:bg-success">Abgeschlossen</Badge>
                         </div>
@@ -1181,7 +1244,11 @@ export default function FahrerPortalPage() {
 
                         {booking.completed_at && (
                           <p className="text-xs text-muted-foreground mt-2">
-                            Abgeschlossen: {format(new Date(booking.completed_at), "dd.MM.yyyy HH:mm", { locale: de })} Uhr
+                            Abgeschlossen:{' '}
+                            {format(new Date(booking.completed_at), 'dd.MM.yyyy HH:mm', {
+                              locale: de,
+                            })}{' '}
+                            Uhr
                           </p>
                         )}
                       </div>
@@ -1190,7 +1257,8 @@ export default function FahrerPortalPage() {
                     {completedBookings.length > 0 && (
                       <div className="text-center pt-4 border-t">
                         <p className="text-sm text-muted-foreground">
-                          {completedBookings.length} abgeschlossene {completedBookings.length === 1 ? "Fahrt" : "Fahrten"} angezeigt
+                          {completedBookings.length} abgeschlossene{' '}
+                          {completedBookings.length === 1 ? 'Fahrt' : 'Fahrten'} angezeigt
                         </p>
                       </div>
                     )}
@@ -1207,10 +1275,12 @@ export default function FahrerPortalPage() {
             <div className="flex flex-col md:flex-row items-center justify-between gap-5">
               <div>
                 <h3 className="font-semibold">Hilfe benoetigt?</h3>
-                <p className="text-sm text-muted-foreground">Kontaktieren Sie die Zentrale bei Fragen</p>
+                <p className="text-sm text-muted-foreground">
+                  Kontaktieren Sie die Zentrale bei Fragen
+                </p>
               </div>
               <div className="flex items-center gap-5">
-                <Button variant="outline" onClick={() => setActiveTab("zentrale")}>
+                <Button variant="outline" onClick={() => setActiveTab('zentrale')}>
                   <MessageSquare className="h-4 w-4 mr-2" />
                   Nachricht senden
                 </Button>

@@ -1,12 +1,13 @@
-"use client"
+'use client'
 
-import { useState, useEffect } from "react"
-import { createClient } from "@/lib/supabase/client"
-import { ChatWidget } from "./ChatWidget"
-import { Card, CardContent } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
-import { AlertCircle, Clock } from "lucide-react"
-import { differenceInMinutes } from "date-fns"
+import { useState, useEffect } from 'react'
+import { createClient } from '@/lib/supabase/client'
+import { ChatWidget } from './ChatWidget'
+import { Card, CardContent } from '@/components/ui/card'
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+import { Badge } from '@/components/ui/badge'
+import { AlertCircle, Clock } from 'lucide-react'
+import { differenceInMinutes } from 'date-fns'
 
 interface CustomerDriverChatProps {
   companyId: string
@@ -27,6 +28,7 @@ export function CustomerDriverChat({
   bookingPickupTime,
   bookingStatus,
   customerName,
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   driverName,
 }: CustomerDriverChatProps) {
   const [conversationId, setConversationId] = useState<string | null>(null)
@@ -44,21 +46,21 @@ export function CustomerDriverChat({
     try {
       // Lade driver user_id
       const { data: driver } = await supabase
-        .from("drivers")
-        .select("user_id")
-        .eq("id", driverId)
+        .from('drivers')
+        .select('user_id')
+        .eq('id', driverId)
         .single()
 
       if (!driver?.user_id) {
-        throw new Error("Driver user_id not found")
+        throw new Error('Driver user_id not found')
       }
 
       // Verwende RPC-Funktion get_or_create_conversation
-      const { data: convId, error } = await supabase.rpc("get_or_create_conversation", {
+      const { data: convId, error } = await supabase.rpc('get_or_create_conversation', {
         p_company_id: companyId,
-        p_participant_1_type: "customer",
+        p_participant_1_type: 'customer',
         p_participant_1_id: customerId,
-        p_participant_2_type: "driver",
+        p_participant_2_type: 'driver',
         p_participant_2_id: driver.user_id,
         p_booking_id: bookingId,
       })
@@ -66,7 +68,7 @@ export function CustomerDriverChat({
       if (error) throw error
       if (convId) setConversationId(convId)
     } catch (error) {
-      console.error("Error loading conversation:", error)
+      console.error('Error loading conversation:', error)
     } finally {
       setLoading(false)
     }
@@ -90,14 +92,14 @@ export function CustomerDriverChat({
     }
 
     // Während Fahrt
-    if (bookingStatus === "in_progress") {
+    if (bookingStatus === 'in_progress') {
       setCanChat(true)
       setTimeWindow({ before: 0, after: 0 })
       return
     }
 
     // Nach Fahrt (30 Minuten nach Fahrt)
-    if (bookingStatus === "completed") {
+    if (bookingStatus === 'completed') {
       const minutesAfter = differenceInMinutes(now, pickupTime)
       if (minutesAfter <= 30) {
         setCanChat(true)
@@ -142,13 +144,14 @@ export function CustomerDriverChat({
                 Die Kommunikation ist nur 30 Minuten vor und nach der Fahrt möglich.
                 {timeWindow === null && bookingPickupTime && (
                   <span>
-                    {" "}
-                    Abholzeit: {new Date(bookingPickupTime).toLocaleString("de-DE", {
-                      day: "2-digit",
-                      month: "2-digit",
-                      year: "numeric",
-                      hour: "2-digit",
-                      minute: "2-digit",
+                    {' '}
+                    Abholzeit:{' '}
+                    {new Date(bookingPickupTime).toLocaleString('de-DE', {
+                      day: '2-digit',
+                      month: '2-digit',
+                      year: 'numeric',
+                      hour: '2-digit',
+                      minute: '2-digit',
                     })}
                   </span>
                 )}
@@ -168,8 +171,8 @@ export function CustomerDriverChat({
                 {timeWindow.before > 0
                   ? `Noch ${timeWindow.before} Minuten bis zur Abholung`
                   : timeWindow.after > 0
-                    ? `Fahrt abgeschlossen - Chat noch ${30 - timeWindow.after} Minuten verfügbar`
-                    : "Fahrt läuft - Chat verfügbar"}
+                  ? `Fahrt abgeschlossen - Chat noch ${30 - timeWindow.after} Minuten verfügbar`
+                  : 'Fahrt läuft - Chat verfügbar'}
               </p>
             </div>
           </CardContent>
@@ -193,4 +196,3 @@ export function CustomerDriverChat({
     </div>
   )
 }
-

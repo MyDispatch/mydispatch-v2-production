@@ -1,4 +1,4 @@
-"use client"
+'use client'
 
 /* ==================================================================================
    AppSidebar V26.2 - v0-kompatibel mit Inline-SVG Icons
@@ -13,11 +13,11 @@
    ✅ V26.2: lucide-react durch Inline-SVGs ersetzt für v0-Kompatibilität
    ================================================================================== */
 
-import { useState, useEffect } from "react"
-import Link from "next/link"
-import Image from "next/image"
-import { usePathname, useRouter } from "next/navigation"
-import { createClient } from "@/lib/supabase/client"
+import { useState, useEffect } from 'react'
+import Link from 'next/link'
+import Image from 'next/image'
+import { usePathname, useRouter } from 'next/navigation'
+import { createClient } from '@/lib/supabase/client'
 
 // Inline SVG icon components
 const Home = ({ className }: { className?: string }) => (
@@ -110,6 +110,7 @@ const Settings = ({ className }: { className?: string }) => (
   </svg>
 )
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 const Shield = ({ className }: { className?: string }) => (
   <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
     <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />
@@ -126,6 +127,7 @@ const Truck = ({ className }: { className?: string }) => (
   </svg>
 )
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 const Crown = ({ className }: { className?: string }) => (
   <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
     <path d="M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z" />
@@ -133,6 +135,7 @@ const Crown = ({ className }: { className?: string }) => (
   </svg>
 )
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 const Lock = ({ className }: { className?: string }) => (
   <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
     <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
@@ -140,6 +143,7 @@ const Lock = ({ className }: { className?: string }) => (
   </svg>
 )
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 const Sparkles = ({ className }: { className?: string }) => (
   <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
     <path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z" />
@@ -150,6 +154,7 @@ const Sparkles = ({ className }: { className?: string }) => (
   </svg>
 )
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 const Zap = ({ className }: { className?: string }) => (
   <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
     <path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z" />
@@ -162,7 +167,7 @@ interface MenuItem {
   title: string
   url: string
   icon: any
-  requiredTariff?: "Business"
+  requiredTariff?: 'Business'
 }
 
 interface MenuSection {
@@ -173,36 +178,36 @@ interface MenuSection {
 const useMenuStructure = (): MenuSection[] => {
   return [
     {
-      label: "HAUPTBEREICH",
+      label: 'HAUPTBEREICH',
       items: [
-        { title: "Dashboard", url: "/dashboard", icon: Home },
-        { title: "Aufträge", url: "/auftraege", icon: ClipboardList },
-        { title: "Angebote", url: "/angebote", icon: FileText },
+        { title: 'Dashboard', url: '/dashboard', icon: Home },
+        { title: 'Aufträge', url: '/auftraege', icon: ClipboardList },
+        { title: 'Angebote', url: '/angebote', icon: FileText },
       ],
     },
     {
-      label: "VERWALTUNG",
+      label: 'VERWALTUNG',
       items: [
-        { title: "Kunden", url: "/kunden", icon: Users },
-        { title: "Fahrer & Fahrzeuge", url: "/fahrer", icon: Truck },
-        { title: "Schichtzettel", url: "/schichtzettel", icon: Calendar },
-        { title: "Rechnungen", url: "/rechnungen", icon: FileText },
-        { title: "Kostenstellen", url: "/kostenstellen", icon: Euro },
-        { title: "Dokumente", url: "/dokumente", icon: FolderOpen },
+        { title: 'Kunden', url: '/kunden', icon: Users },
+        { title: 'Fahrer & Fahrzeuge', url: '/fahrer', icon: Truck },
+        { title: 'Schichtzettel', url: '/schichtzettel', icon: Calendar },
+        { title: 'Rechnungen', url: '/rechnungen', icon: FileText },
+        { title: 'Kostenstellen', url: '/kostenstellen', icon: Euro },
+        { title: 'Dokumente', url: '/dokumente', icon: FolderOpen },
       ],
     },
     {
-      label: "GESCHÄFT",
+      label: 'GESCHÄFT',
       items: [
-        { title: "Partner", url: "/partner", icon: Handshake, requiredTariff: "Business" },
-        { title: "Statistiken", url: "/statistiken", icon: TrendingUp, requiredTariff: "Business" },
+        { title: 'Partner', url: '/partner', icon: Handshake, requiredTariff: 'Business' },
+        { title: 'Statistiken', url: '/statistiken', icon: TrendingUp, requiredTariff: 'Business' },
       ],
     },
     {
-      label: "SYSTEM",
+      label: 'SYSTEM',
       items: [
-        { title: "Kommunikation", url: "/kommunikation", icon: MessageSquare },
-        { title: "Einstellungen", url: "/einstellungen", icon: Settings },
+        { title: 'Kommunikation', url: '/kommunikation', icon: MessageSquare },
+        { title: 'Einstellungen', url: '/einstellungen', icon: Settings },
       ],
     },
   ]
@@ -320,7 +325,13 @@ const LogoutIcon = () => (
 )
 
 const ChevronDownIcon = ({ className }: { className?: string }) => (
-  <svg className={className || "w-4 h-4"} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+  <svg
+    className={className || 'w-4 h-4'}
+    fill="none"
+    viewBox="0 0 24 24"
+    stroke="currentColor"
+    strokeWidth={2}
+  >
     <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
   </svg>
 )
@@ -341,18 +352,17 @@ const MyDispatchIcon = () => (
 )
 
 const navigationItems = [
-  { href: "/dashboard", label: "Dashboard", icon: DashboardIcon },
-  { href: "/auftraege", label: "Aufträge", icon: OrdersIcon },
-  { href: "/fahrer", label: "Fahrer", icon: DriversIcon },
-  { href: "/fleet", label: "Flotte", icon: FleetIcon },
-  { href: "/kunden", label: "Kunden", icon: CustomersIcon },
-  { href: "/rechnungen", label: "Rechnungen", icon: InvoicesIcon },
-  { href: "/finanzen", label: "Finanzen", icon: FinanceIcon },
-  { href: "/statistiken", label: "Statistiken", icon: StatisticsIcon },
-  { href: "/partner", label: "Partner", icon: PartnerIcon },
-  { href: "/einstellungen", label: "Einstellungen", icon: SettingsIcon },
+  { href: '/dashboard', label: 'Dashboard', icon: DashboardIcon },
+  { href: '/auftraege', label: 'Aufträge', icon: OrdersIcon },
+  { href: '/fahrer', label: 'Fahrer', icon: DriversIcon },
+  { href: '/fleet', label: 'Flotte', icon: FleetIcon },
+  { href: '/kunden', label: 'Kunden', icon: CustomersIcon },
+  { href: '/rechnungen', label: 'Rechnungen', icon: InvoicesIcon },
+  { href: '/finanzen', label: 'Finanzen', icon: FinanceIcon },
+  { href: '/statistiken', label: 'Statistiken', icon: StatisticsIcon },
+  { href: '/partner', label: 'Partner', icon: PartnerIcon },
+  { href: '/einstellungen', label: 'Einstellungen', icon: SettingsIcon },
 ]
-
 
 interface AppSidebarProps {
   isCollapsed?: boolean
@@ -377,11 +387,15 @@ export function AppSidebar({ isCollapsed = false, onToggle }: AppSidebarProps) {
         setUser(user)
 
         if (user) {
-          const { data: profileData } = await supabase.from("profiles").select("*").eq("id", user.id).single()
+          const { data: profileData } = await supabase
+            .from('profiles')
+            .select('*')
+            .eq('id', user.id)
+            .single()
           setProfile(profileData)
         }
       } catch (error) {
-        console.error("Error loading user:", error)
+        console.error('Error loading user:', error)
       } finally {
         setLoading(false)
       }
@@ -394,20 +408,21 @@ export function AppSidebar({ isCollapsed = false, onToggle }: AppSidebarProps) {
     try {
       const supabase = createClient()
       await supabase.auth.signOut()
-      router.push("/auth/login")
+      router.push('/auth/login')
     } catch (error) {
-      console.error("Error signing out:", error)
+      console.error('Error signing out:', error)
     }
   }
 
-  const displayName = profile?.full_name || profile?.company_name || user?.email?.split("@")[0] || "Benutzer"
+  const displayName =
+    profile?.full_name || profile?.company_name || user?.email?.split('@')[0] || 'Benutzer'
 
   return (
     <aside
       className={`
         flex flex-col h-full bg-sidebar border-r border-sidebar-border
         transition-all duration-300 ease-in-out
-        ${isCollapsed ? "w-[72px]" : "w-[260px]"}
+        ${isCollapsed ? 'w-[72px]' : 'w-[260px]'}
       `}
     >
       <div className="flex items-center h-16 px-4 border-b border-sidebar-border">
@@ -421,7 +436,11 @@ export function AppSidebar({ isCollapsed = false, onToggle }: AppSidebarProps) {
               priority
             />
           </div>
-          {!isCollapsed && <span className="font-semibold text-lg text-sidebar-foreground truncate">MyDispatch</span>}
+          {!isCollapsed && (
+            <span className="font-semibold text-lg text-sidebar-foreground truncate">
+              MyDispatch
+            </span>
+          )}
         </Link>
       </div>
 
@@ -430,12 +449,12 @@ export function AppSidebar({ isCollapsed = false, onToggle }: AppSidebarProps) {
           {navigationItems.map((item) => {
             const isActive = pathname === item.href || pathname.startsWith(`${item.href}/`)
             const Icon = item.icon
-            
+
             // Add data-tour attributes for onboarding
             const getTourId = (href: string) => {
-              if (href === "/fahrer") return "sidebar-drivers"
-              if (href === "/fleet") return "sidebar-fleet"
-              if (href === "/auftraege") return "sidebar-bookings"
+              if (href === '/fahrer') return 'sidebar-drivers'
+              if (href === '/fleet') return 'sidebar-fleet'
+              if (href === '/auftraege') return 'sidebar-bookings'
               return undefined
             }
             const tourId = getTourId(item.href)
@@ -444,16 +463,16 @@ export function AppSidebar({ isCollapsed = false, onToggle }: AppSidebarProps) {
               <li key={item.href}>
                 <Link
                   href={item.href}
-                  {...(tourId ? { "data-tour": tourId } : {})}
+                  {...(tourId ? { 'data-tour': tourId } : {})}
                   className={`
                     flex items-center gap-3 px-3 py-2.5 rounded-xl
                     transition-colors duration-150
                     ${
                       isActive
-                        ? "bg-sidebar-accent text-sidebar-accent-foreground font-medium"
-                        : "text-sidebar-foreground hover:bg-sidebar-accent/50"
+                        ? 'bg-sidebar-accent text-sidebar-accent-foreground font-medium'
+                        : 'text-sidebar-foreground hover:bg-sidebar-accent/50'
                     }
-                    ${isCollapsed ? "justify-center" : ""}
+                    ${isCollapsed ? 'justify-center' : ''}
                   `}
                   title={isCollapsed ? item.label : undefined}
                 >
@@ -484,7 +503,7 @@ export function AppSidebar({ isCollapsed = false, onToggle }: AppSidebarProps) {
               className={`
                 flex items-center gap-3 w-full px-3 py-2.5 rounded-xl
                 hover:bg-sidebar-accent/50 transition-colors
-                ${isCollapsed ? "justify-center" : ""}
+                ${isCollapsed ? 'justify-center' : ''}
               `}
             >
               {/* Avatar */}
@@ -497,13 +516,17 @@ export function AppSidebar({ isCollapsed = false, onToggle }: AppSidebarProps) {
               {!isCollapsed && (
                 <>
                   <div className="flex-1 min-w-0 text-left">
-                    <p className="text-sm font-medium text-sidebar-foreground truncate">{displayName}</p>
+                    <p className="text-sm font-medium text-sidebar-foreground truncate">
+                      {displayName}
+                    </p>
                     <p className="text-xs text-muted-foreground truncate">
-                      {profile?.role || "Benutzer"}
+                      {profile?.role || 'Benutzer'}
                     </p>
                   </div>
                   <ChevronDownIcon
-                    className={`w-4 h-4 text-muted-foreground transition-transform ${showUserMenu ? "rotate-180" : ""}`}
+                    className={`w-4 h-4 text-muted-foreground transition-transform ${
+                      showUserMenu ? 'rotate-180' : ''
+                    }`}
                   />
                 </>
               )}
@@ -514,7 +537,7 @@ export function AppSidebar({ isCollapsed = false, onToggle }: AppSidebarProps) {
               <div
                 className={`
                   absolute bottom-full mb-2 bg-popover border border-border rounded-xl shadow-lg
-                  ${isCollapsed ? "left-full ml-2 w-48" : "left-0 right-0"}
+                  ${isCollapsed ? 'left-full ml-2 w-48' : 'left-0 right-0'}
                 `}
               >
                 <div className="p-1">

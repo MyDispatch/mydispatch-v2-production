@@ -1,16 +1,23 @@
-"use client"
+'use client'
 
-import { useState } from "react"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
+import { useState } from 'react'
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
+} from '@/components/ui/dropdown-menu'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -20,13 +27,13 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "@/components/ui/alert-dialog"
-import { EditCustomerDialog } from "./EditCustomerDialog"
-import { createClient } from "@/lib/supabase/client"
-import { useRouter } from "next/navigation"
-import { toast } from "sonner"
-import { format } from "date-fns"
-import { de } from "date-fns/locale"
+} from '@/components/ui/alert-dialog'
+import { EditCustomerDialog } from './EditCustomerDialog'
+import { createClient } from '@/lib/supabase/client'
+import { useRouter } from 'next/navigation'
+import { toast } from 'sonner'
+import { format } from 'date-fns'
+import { de } from 'date-fns/locale'
 
 interface Customer {
   id: string
@@ -46,9 +53,9 @@ interface CustomersTableProps {
 }
 
 const statusConfig = {
-  active: { label: "Aktiv", variant: "default" as const },
-  inactive: { label: "Inaktiv", variant: "secondary" as const },
-  blocked: { label: "Gesperrt", variant: "destructive" as const },
+  active: { label: 'Aktiv', variant: 'default' as const },
+  inactive: { label: 'Inaktiv', variant: 'secondary' as const },
+  blocked: { label: 'Gesperrt', variant: 'destructive' as const },
 }
 
 // Inline SVGs
@@ -162,20 +169,20 @@ export function CustomersTable({ customers }: CustomersTableProps) {
     if (!deleteCustomerId) return
 
     try {
-      const { error } = await supabase.from("customers").delete().eq("id", deleteCustomerId)
+      const { error } = await supabase.from('customers').delete().eq('id', deleteCustomerId)
 
       if (error) throw error
 
-      toast.success("Kunde erfolgreich gelöscht", {
-        description: "Der Kunde wurde aus dem System entfernt.",
+      toast.success('Kunde erfolgreich gelöscht', {
+        description: 'Der Kunde wurde aus dem System entfernt.',
         duration: 4000,
       })
       setDeleteCustomerId(null)
       router.refresh()
     } catch (error) {
-      console.error("[v0] Error deleting customer:", error)
-      toast.error("Fehler beim Löschen des Kunden", {
-        description: "Bitte versuchen Sie es erneut oder kontaktieren Sie den Support.",
+      console.error('[v0] Error deleting customer:', error)
+      toast.error('Fehler beim Löschen des Kunden', {
+        description: 'Bitte versuchen Sie es erneut oder kontaktieren Sie den Support.',
         duration: 5000,
       })
     }
@@ -235,12 +242,16 @@ export function CustomersTable({ customers }: CustomersTableProps) {
                       </div>
                     </div>
                   ) : (
-                    "-"
+                    '-'
                   )}
                 </TableCell>
-                <TableCell>{format(new Date(customer.created_at), "dd.MM.yyyy", { locale: de })}</TableCell>
                 <TableCell>
-                  <Badge variant={statusConfig[customer.status as keyof typeof statusConfig]?.variant}>
+                  {format(new Date(customer.created_at), 'dd.MM.yyyy', { locale: de })}
+                </TableCell>
+                <TableCell>
+                  <Badge
+                    variant={statusConfig[customer.status as keyof typeof statusConfig]?.variant}
+                  >
                     {statusConfig[customer.status as keyof typeof statusConfig]?.label}
                   </Badge>
                 </TableCell>
@@ -257,7 +268,10 @@ export function CustomersTable({ customers }: CustomersTableProps) {
                         <EditIcon className="mr-2 h-4 w-4" />
                         Bearbeiten
                       </DropdownMenuItem>
-                      <DropdownMenuItem className="text-destructive" onClick={() => setDeleteCustomerId(customer.id)}>
+                      <DropdownMenuItem
+                        className="text-destructive"
+                        onClick={() => setDeleteCustomerId(customer.id)}
+                      >
                         <Trash2Icon className="mr-2 h-4 w-4" />
                         Löschen
                       </DropdownMenuItem>
@@ -275,6 +289,7 @@ export function CustomersTable({ customers }: CustomersTableProps) {
           customer={editCustomer}
           open={!!editCustomer}
           onOpenChange={(open) => !open && setEditCustomer(null)}
+          // eslint-disable-next-line @typescript-eslint/no-unused-vars
           onSuccess={(updatedCustomer) => {
             setEditCustomer(null)
             router.refresh()
@@ -282,18 +297,24 @@ export function CustomersTable({ customers }: CustomersTableProps) {
         />
       )}
 
-      <AlertDialog open={!!deleteCustomerId} onOpenChange={(open) => !open && setDeleteCustomerId(null)}>
+      <AlertDialog
+        open={!!deleteCustomerId}
+        onOpenChange={(open) => !open && setDeleteCustomerId(null)}
+      >
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Kunde löschen?</AlertDialogTitle>
             <AlertDialogDescription>
-              Diese Aktion kann nicht rückgängig gemacht werden. Der Kunde und alle zugehörigen Daten werden permanent
-              gelöscht.
+              Diese Aktion kann nicht rückgängig gemacht werden. Der Kunde und alle zugehörigen
+              Daten werden permanent gelöscht.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Abbrechen</AlertDialogCancel>
-            <AlertDialogAction onClick={handleDelete} className="bg-destructive text-destructive-foreground">
+            <AlertDialogAction
+              onClick={handleDelete}
+              className="bg-destructive text-destructive-foreground"
+            >
               Löschen
             </AlertDialogAction>
           </AlertDialogFooter>

@@ -18,6 +18,7 @@ const ShieldIcon = ({ className }: { className?: string }) => (
 )
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 const _TrendingUpIcon = ({ className }: { className?: string }) => (
   <svg
     className={className}
