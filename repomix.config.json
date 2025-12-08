@@ -10,6 +10,10 @@
     "docs/PRODUCTION_SECRETS.md",
     "docs/DEVELOPER_TOOLS.md",
     "docs/SUPABASE_EMAIL_TEMPLATES.md",
+    ".github/copilot-instructions.md",
+    ".github/CI_CD_DOCUMENTATION.md",
+    ".github/SECURITY_CONFIGURATION.md",
+    "CONTRIBUTING.md",
     ".env.example",
     "middleware.ts",
     "lib/core/**/*.ts",
@@ -19,9 +23,11 @@
     "lib/ai/bots/*.ts",
     "app/auth/**/*.ts",
     "app/api/auth/**/*.ts",
+    "app/api/cron/**/*.ts",
     "config/*.json",
     "package.json",
-    "tsconfig.json"
+    "tsconfig.json",
+    "vercel.json"
   ],
   "ignore": {
     "useGitignore": true,
