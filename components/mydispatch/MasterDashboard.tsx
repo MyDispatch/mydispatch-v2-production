@@ -373,11 +373,11 @@ function OperatorDashboard({
   contactRequests,
   customers,
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  _companies,
+  companies,
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  _bookings,
+  bookings,
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  _invoices,
+  invoices,
   stats,
   revenuePerCompany,
 }: {
