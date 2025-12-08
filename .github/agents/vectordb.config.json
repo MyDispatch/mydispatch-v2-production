@@ -1,0 +1,123 @@
+{
+  "name": "NeXifyAI Vector Database",
+  "description": "Comprehensive knowledge base for autonomous MyDispatch agent",
+  "version": "1.0.0",
+  "embedModel": "all-MiniLM-L6-v2",
+  "updateStrategy": "onCommit",
+  "documentation": {
+    "enabled": true,
+    "paths": [
+      "./docs/**/*.md",
+      "./.github/copilot-instructions.md",
+      "./PHASE_8_PREP_SESSION_13_REPORT.md",
+      "./CODEBASE_ANALYSIS_REPORT.md",
+      "./DEPLOYMENT_ACTION_PLAN.md"
+    ],
+    "indexingStrategy": "semantic",
+    "chunkSize": 1000,
+    "overlapSize": 200,
+    "updateOnCommit": true,
+    "priority": "high"
+  },
+  "codePatterns": {
+    "enabled": true,
+    "paths": [
+      "./app/api/**/*.ts",
+      "./lib/**/*.ts",
+      "./middleware.ts",
+      "./supabase/migrations/**/*.sql",
+      "./components/auth/**/*.tsx",
+      "./components/dashboard/**/*.tsx"
+    ],
+    "indexFunctions": true,
+    "indexComments": true,
+    "capturePatterns": [
+      "RLS_POLICIES",
+      "ERROR_HANDLING",
+      "MULTI_TENANT_VALIDATION",
+      "FORCE_DYNAMIC",
+      "ZOD_SCHEMAS"
+    ],
+    "priority": "high"
+  },
+  "searchConfig": {
+    "topK": 5,
+    "minSimilarity": 0.7,
+    "includeMetadata": true,
+    "cache": true,
+    "cacheTTL": 3600
+  },
+  "semanticQueries": {
+    "multiTenant": "How do I implement multi-tenant isolation?",
+    "forceStatic": "When do I need export const dynamic = 'force-dynamic'?",
+    "companyID": "How do I handle company_id in APIs?",
+    "rls": "How do I create RLS policies?",
+    "errors": "What are best practices for error handling?",
+    "realtime": "How do I use Realtime subscriptions?",
+    "stripe": "How do I integrate Stripe payments?",
+    "auth": "What's the authentication flow?"
+  },
+  "updateTriggers": {
+    "onCommit": true,
+    "onPullRequest": true,
+    "schedule": "daily",
+    "maxRetries": 3,
+    "timeout": 300
+  },
+  "indexedPatterns": {
+    "multiTenantIsolation": {
+      "pattern": "3-layer defense in depth",
+      "layers": [
+        "middleware.ts - Auth + Subscription",
+        "API Routes - company_id validation",
+        "RLS Policies - Database filtering"
+      ],
+      "critical": true,
+      "source": "copilot-instructions.md"
+    },
+    "forceStaticRequirement": {
+      "pattern": "export const dynamic = 'force-dynamic'",
+      "appliesTo": "All auth-required Server Components",
+      "reason": "Prevent cache leaks between multi-tenant users",
+      "critical": true,
+      "source": "COMPONENT_PATTERNS.md"
+    },
+    "companyIDHandling": {
+      "pattern": "company_id from profile or user_companies",
+      "rule": "NEVER from request body",
+      "denormalized": true,
+      "critical": true,
+      "source": "SYSTEM_REQUIREMENTS_PROFILE.md"
+    },
+    "rlsPolicyTemplate": {
+      "pattern": "CREATE POLICY",
+      "filter": "company_id IN (SELECT company_id FROM profiles WHERE id = auth.uid())",
+      "appliesTo": "All tenant-owned tables",
+      "source": "DATABASE_SCHEMA.md"
+    },
+    "errorHandling": {
+      "pattern": "try-catch with logging",
+      "format": "return NextResponse.json({ error: 'message' }, { status: code })",
+      "consistency": "high",
+      "source": "API_EDGE_FUNCTIONS.md"
+    }
+  },
+  "agentCapabilities": {
+    "contextAwareness": true,
+    "multiFileAnalysis": true,
+    "batchOperations": true,
+    "validation": "pnpm build, pnpm lint, tsc",
+    "gitIntegration": true,
+    "reportGeneration": true
+  },
+  "knowledgeBaseCoverage": {
+    "architecture": 100,
+    "security": 100,
+    "bestPractices": 95,
+    "codePatterns": 90,
+    "examples": 95,
+    "troubleshooting": 85
+  },
+  "lastUpdated": "2025-12-09T00:00:00Z",
+  "nextIndexing": "onNextCommit"
+}
