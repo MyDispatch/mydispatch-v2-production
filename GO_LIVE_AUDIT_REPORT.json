@@ -1,397 +1,397 @@
 {
-  "timestamp": "2025-12-07T23:31:48.776Z",
+  "timestamp": "2025-12-08T05:53:45.604Z",
   "passed": [
     {
       "level": "pass",
       "category": "environment",
       "message": "NEXT_PUBLIC_SUPABASE_URL konfiguriert",
       "details": null,
-      "timestamp": "2025-12-07T23:31:48.807Z"
+      "timestamp": "2025-12-08T05:53:45.617Z"
     },
     {
       "level": "pass",
       "category": "environment",
       "message": "NEXT_PUBLIC_SUPABASE_ANON_KEY konfiguriert",
       "details": null,
-      "timestamp": "2025-12-07T23:31:48.807Z"
+      "timestamp": "2025-12-08T05:53:45.617Z"
     },
     {
       "level": "pass",
       "category": "environment",
       "message": "SUPABASE_SERVICE_ROLE_KEY konfiguriert",
       "details": null,
-      "timestamp": "2025-12-07T23:31:48.808Z"
+      "timestamp": "2025-12-08T05:53:45.618Z"
     },
     {
       "level": "pass",
       "category": "environment",
       "message": "STRIPE_SECRET_KEY konfiguriert",
       "details": null,
-      "timestamp": "2025-12-07T23:31:48.808Z"
+      "timestamp": "2025-12-08T05:53:45.618Z"
     },
     {
       "level": "pass",
       "category": "environment",
       "message": "STRIPE_WEBHOOK_SECRET konfiguriert",
       "details": null,
-      "timestamp": "2025-12-07T23:31:48.808Z"
+      "timestamp": "2025-12-08T05:53:45.618Z"
     },
     {
       "level": "pass",
       "category": "environment",
       "message": "NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY konfiguriert",
       "details": null,
-      "timestamp": "2025-12-07T23:31:48.809Z"
+      "timestamp": "2025-12-08T05:53:45.618Z"
     },
     {
       "level": "pass",
       "category": "environment",
       "message": "NEXT_PUBLIC_APP_URL konfiguriert",
       "details": null,
-      "timestamp": "2025-12-07T23:31:48.809Z"
+      "timestamp": "2025-12-08T05:53:45.618Z"
     },
     {
       "level": "pass",
       "category": "routing",
       "message": "Route / existiert",
       "details": null,
-      "timestamp": "2025-12-07T23:31:48.810Z"
+      "timestamp": "2025-12-08T05:53:45.619Z"
     },
     {
       "level": "pass",
       "category": "routing",
       "message": "Route /auth/login existiert",
       "details": null,
-      "timestamp": "2025-12-07T23:31:48.811Z"
+      "timestamp": "2025-12-08T05:53:45.620Z"
     },
     {
       "level": "pass",
       "category": "routing",
       "message": "Route /auth/sign-up existiert",
       "details": null,
-      "timestamp": "2025-12-07T23:31:48.811Z"
+      "timestamp": "2025-12-08T05:53:45.620Z"
     },
     {
       "level": "pass",
       "category": "routing",
       "message": "Route /dashboard existiert",
       "details": null,
-      "timestamp": "2025-12-07T23:31:48.811Z"
+      "timestamp": "2025-12-08T05:53:45.620Z"
     },
     {
       "level": "pass",
       "category": "routing",
       "message": "Route /einstellungen existiert",
       "details": null,
-      "timestamp": "2025-12-07T23:31:48.812Z"
+      "timestamp": "2025-12-08T05:53:45.621Z"
     },
     {
       "level": "pass",
       "category": "routing",
       "message": "Route /preise existiert",
       "details": null,
-      "timestamp": "2025-12-07T23:31:48.812Z"
+      "timestamp": "2025-12-08T05:53:45.621Z"
     },
     {
       "level": "pass",
       "category": "routing",
       "message": "Route /impressum existiert",
       "details": null,
-      "timestamp": "2025-12-07T23:31:48.813Z"
+      "timestamp": "2025-12-08T05:53:45.621Z"
     },
     {
       "level": "pass",
       "category": "routing",
       "message": "Route /datenschutz existiert",
       "details": null,
-      "timestamp": "2025-12-07T23:31:48.814Z"
+      "timestamp": "2025-12-08T05:53:45.622Z"
     },
     {
       "level": "pass",
       "category": "routing",
       "message": "Route /agb existiert",
       "details": null,
-      "timestamp": "2025-12-07T23:31:48.815Z"
+      "timestamp": "2025-12-08T05:53:45.622Z"
     },
     {
       "level": "pass",
       "category": "routing",
       "message": "Dynamische Route app/c/[company]/page.tsx existiert",
       "details": null,
-      "timestamp": "2025-12-07T23:31:48.815Z"
+      "timestamp": "2025-12-08T05:53:45.623Z"
     },
     {
       "level": "pass",
       "category": "routing",
       "message": "Dynamische Route app/stadt/[slug]/page.tsx existiert",
       "details": null,
-      "timestamp": "2025-12-07T23:31:48.816Z"
+      "timestamp": "2025-12-08T05:53:45.624Z"
     },
     {
       "level": "pass",
       "category": "routing",
       "message": "Dynamische Route app/widget/[slug]/page.tsx existiert",
       "details": null,
-      "timestamp": "2025-12-07T23:31:48.817Z"
+      "timestamp": "2025-12-08T05:53:45.624Z"
     },
     {
       "level": "pass",
       "category": "routing",
       "message": "Middleware/Proxy konfiguriert",
       "details": null,
-      "timestamp": "2025-12-07T23:31:48.818Z"
+      "timestamp": "2025-12-08T05:53:45.625Z"
     },
     {
       "level": "pass",
       "category": "api",
       "message": "API api/auth/callback existiert",
       "details": null,
-      "timestamp": "2025-12-07T23:31:48.819Z"
+      "timestamp": "2025-12-08T05:53:45.627Z"
     },
     {
       "level": "pass",
       "category": "api",
       "message": "API api/auth/callback hat Handler",
       "details": null,
-      "timestamp": "2025-12-07T23:31:48.820Z"
+      "timestamp": "2025-12-08T05:53:45.627Z"
     },
     {
       "level": "pass",
       "category": "api",
       "message": "API api/health existiert",
       "details": null,
-      "timestamp": "2025-12-07T23:31:48.821Z"
+      "timestamp": "2025-12-08T05:53:45.627Z"
     },
     {
       "level": "pass",
       "category": "api",
       "message": "API api/health hat Handler",
       "details": null,
-      "timestamp": "2025-12-07T23:31:48.822Z"
+      "timestamp": "2025-12-08T05:53:45.628Z"
     },
     {
       "level": "pass",
       "category": "api",
       "message": "API api/settings existiert",
       "details": null,
-      "timestamp": "2025-12-07T23:31:48.823Z"
+      "timestamp": "2025-12-08T05:53:45.628Z"
     },
     {
       "level": "pass",
       "category": "api",
       "message": "API api/settings hat Handler",
       "details": null,
-      "timestamp": "2025-12-07T23:31:48.823Z"
+      "timestamp": "2025-12-08T05:53:45.629Z"
     },
     {
       "level": "pass",
       "category": "api",
       "message": "API api/billing/webhook existiert",
       "details": null,
-      "timestamp": "2025-12-07T23:31:48.824Z"
+      "timestamp": "2025-12-08T05:53:45.629Z"
     },
     {
       "level": "pass",
       "category": "api",
       "message": "API api/billing/webhook hat Handler",
       "details": null,
-      "timestamp": "2025-12-07T23:31:48.825Z"
+      "timestamp": "2025-12-08T05:53:45.629Z"
     },
     {
       "level": "pass",
       "category": "api",
       "message": "API api/contact existiert",
       "details": null,
-      "timestamp": "2025-12-07T23:31:48.825Z"
+      "timestamp": "2025-12-08T05:53:45.630Z"
     },
     {
       "level": "pass",
       "category": "api",
       "message": "API api/contact hat Handler",
       "details": null,
-      "timestamp": "2025-12-07T23:31:48.826Z"
+      "timestamp": "2025-12-08T05:53:45.630Z"
     },
     {
       "level": "pass",
       "category": "stripe",
       "message": "stripe Paket installiert",
       "details": null,
-      "timestamp": "2025-12-07T23:31:48.827Z"
+      "timestamp": "2025-12-08T05:53:45.631Z"
     },
     {
       "level": "pass",
       "category": "stripe",
       "message": "Stripe LIVE-Modus konfiguriert",
       "details": null,
-      "timestamp": "2025-12-07T23:31:48.828Z"
+      "timestamp": "2025-12-08T05:53:45.632Z"
     },
     {
       "level": "pass",
       "category": "stripe",
       "message": "Stripe Webhook-Endpoint existiert",
       "details": null,
-      "timestamp": "2025-12-07T23:31:48.828Z"
+      "timestamp": "2025-12-08T05:53:45.632Z"
     },
     {
       "level": "pass",
       "category": "stripe",
       "message": "Webhook-Signatur-Validierung implementiert",
       "details": null,
-      "timestamp": "2025-12-07T23:31:48.831Z"
+      "timestamp": "2025-12-08T05:53:45.632Z"
     },
     {
       "level": "pass",
       "category": "stripe",
       "message": "checkout.session.completed Handler",
       "details": null,
-      "timestamp": "2025-12-07T23:31:48.832Z"
+      "timestamp": "2025-12-08T05:53:45.633Z"
     },
     {
       "level": "pass",
       "category": "stripe",
       "message": "Subscription-Events Handler",
       "details": null,
-      "timestamp": "2025-12-07T23:31:48.832Z"
+      "timestamp": "2025-12-08T05:53:45.633Z"
     },
     {
       "level": "pass",
       "category": "stripe",
       "message": "Stripe Client-Bibliothek existiert",
       "details": null,
-      "timestamp": "2025-12-07T23:31:48.832Z"
+      "timestamp": "2025-12-08T05:53:45.633Z"
     },
     {
       "level": "pass",
       "category": "tariff",
       "message": "Tarif-Konfiguration existiert",
       "details": null,
-      "timestamp": "2025-12-07T23:31:48.833Z"
+      "timestamp": "2025-12-08T05:53:45.634Z"
     },
     {
       "level": "pass",
       "category": "tariff",
       "message": "Tarif \"starter\" definiert",
       "details": null,
-      "timestamp": "2025-12-07T23:31:48.834Z"
+      "timestamp": "2025-12-08T05:53:45.635Z"
     },
     {
       "level": "pass",
       "category": "tariff",
       "message": "Tarif \"business\" definiert",
       "details": null,
-      "timestamp": "2025-12-07T23:31:48.835Z"
+      "timestamp": "2025-12-08T05:53:45.635Z"
     },
     {
       "level": "pass",
       "category": "tariff",
       "message": "Tarif \"enterprise\" definiert",
       "details": null,
-      "timestamp": "2025-12-07T23:31:48.835Z"
+      "timestamp": "2025-12-08T05:53:45.635Z"
     },
     {
       "level": "pass",
       "category": "tariff",
       "message": "Starter-Preis (39€) konfiguriert",
       "details": null,
-      "timestamp": "2025-12-07T23:31:48.835Z"
+      "timestamp": "2025-12-08T05:53:45.636Z"
     },
     {
       "level": "pass",
       "category": "tariff",
       "message": "Business-Preis (99€) konfiguriert",
       "details": null,
-      "timestamp": "2025-12-07T23:31:48.835Z"
+      "timestamp": "2025-12-08T05:53:45.636Z"
     },
     {
       "level": "pass",
       "category": "tariff",
       "message": "Tarif-Zugriffskontrolle existiert",
       "details": null,
-      "timestamp": "2025-12-07T23:31:48.835Z"
+      "timestamp": "2025-12-08T05:53:45.637Z"
     },
     {
       "level": "pass",
       "category": "tariff",
       "message": "Tarif-Check in Middleware",
       "details": null,
-      "timestamp": "2025-12-07T23:31:48.836Z"
+      "timestamp": "2025-12-08T05:53:45.637Z"
     },
     {
       "level": "pass",
       "category": "database",
       "message": "Supabase Client existiert",
       "details": null,
-      "timestamp": "2025-12-07T23:31:48.837Z"
+      "timestamp": "2025-12-08T05:53:45.640Z"
     },
     {
       "level": "pass",
       "category": "database",
       "message": "Supabase Server-Client existiert",
       "details": null,
-      "timestamp": "2025-12-07T23:31:48.837Z"
+      "timestamp": "2025-12-08T05:53:45.640Z"
     },
     {
       "level": "pass",
       "category": "database",
       "message": "1 Migrationen gefunden",
       "details": null,
-      "timestamp": "2025-12-07T23:31:48.838Z"
+      "timestamp": "2025-12-08T05:53:45.641Z"
     },
     {
       "level": "pass",
       "category": "database",
       "message": "Database Types existieren",
       "details": null,
-      "timestamp": "2025-12-07T23:31:48.839Z"
+      "timestamp": "2025-12-08T05:53:45.641Z"
     },
     {
       "level": "pass",
       "category": "security",
       "message": ".env.local in .gitignore",
       "details": null,
-      "timestamp": "2025-12-07T23:31:48.841Z"
+      "timestamp": "2025-12-08T05:53:45.642Z"
     },
     {
       "level": "pass",
       "category": "security",
       "message": "Keine hardcoded Secrets gefunden",
       "details": null,
-      "timestamp": "2025-12-07T23:31:48.842Z"
+      "timestamp": "2025-12-08T05:53:45.643Z"
     },
     {
       "level": "pass",
       "category": "security",
       "message": "Security Headers konfiguriert",
       "details": null,
-      "timestamp": "2025-12-07T23:31:48.845Z"
+      "timestamp": "2025-12-08T05:53:45.644Z"
     },
     {
       "level": "pass",
       "category": "build",
       "message": "Build-Verzeichnis existiert",
       "details": null,
-      "timestamp": "2025-12-07T23:31:48.847Z"
+      "timestamp": "2025-12-08T05:53:45.645Z"
     },
     {
       "level": "pass",
       "category": "build",
       "message": "build Script vorhanden",
       "details": null,
-      "timestamp": "2025-12-07T23:31:49.262Z"
+      "timestamp": "2025-12-08T05:53:45.763Z"
     },
     {
       "level": "pass",
       "category": "build",
       "message": "start Script vorhanden",
       "details": null,
-      "timestamp": "2025-12-07T23:31:49.262Z"
+      "timestamp": "2025-12-08T05:53:45.763Z"
     },
     {
       "level": "pass",
       "category": "build",
       "message": "lint Script vorhanden",
       "details": null,
-      "timestamp": "2025-12-07T23:31:49.262Z"
+      "timestamp": "2025-12-08T05:53:45.763Z"
     }
   ],
   "warnings": [
@@ -400,35 +400,35 @@
       "category": "environment",
       "message": "RESEND_API_KEY nicht konfiguriert (optional)",
       "details": null,
-      "timestamp": "2025-12-07T23:31:48.809Z"
+      "timestamp": "2025-12-08T05:53:45.618Z"
     },
     {
       "level": "warn",
       "category": "environment",
       "message": "HUGGINGFACE_API_KEY nicht konfiguriert (optional)",
       "details": null,
-      "timestamp": "2025-12-07T23:31:48.809Z"
+      "timestamp": "2025-12-08T05:53:45.619Z"
     },
     {
       "level": "warn",
       "category": "environment",
       "message": "CLOUDFLARE_AI_GATEWAY_KEY nicht konfiguriert (optional)",
       "details": null,
-      "timestamp": "2025-12-07T23:31:48.809Z"
+      "timestamp": "2025-12-08T05:53:45.619Z"
     },
     {
       "level": "warn",
       "category": "security",
       "message": "APP_URL ist localhost - für Produktion HTTPS verwenden",
       "details": null,
-      "timestamp": "2025-12-07T23:31:48.844Z"
+      "timestamp": "2025-12-08T05:53:45.643Z"
     },
     {
       "level": "warn",
       "category": "build",
       "message": "TypeScript hat Warnungen/Fehler",
       "details": null,
-      "timestamp": "2025-12-07T23:31:49.261Z"
+      "timestamp": "2025-12-08T05:53:45.762Z"
     }
   ],
   "errors": [],

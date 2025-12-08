@@ -26,7 +26,7 @@ interface V28PricingCardProps {
   badge?: string
   highlighted?: boolean
   ctaLabel: string
-  ctaVariant?: "primary" | "secondary"
+  ctaVariant?: "primary" | "secondary" | "outline"
   features: { text: string; included: boolean }[]
   hasMoreFeatures?: boolean
   onCTAClick: () => void

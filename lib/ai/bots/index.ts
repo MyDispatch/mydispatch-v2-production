@@ -41,3 +41,20 @@ export function createBot(type: "master" | "system" | "quality" | "prompt") {
       throw new Error(`Unknown bot type: ${type}`)
   }
 }
+
+/**
+ * Initialize All Bots - Für Self-Heal System
+ */
+export async function initializeAllBots() {
+  const { MasterBot } = await import("./master-bot")
+  const { SystemBot } = await import("./system-bot")
+  const { QualityBot } = await import("./quality-bot")
+  const { PromptOptimizationBot } = await import("./prompt-optimization-bot")
+
+  return {
+    master: new MasterBot(),
+    system: new SystemBot(),
+    quality: new QualityBot(),
+    prompt: new PromptOptimizationBot(),
+  }
+}

@@ -12,7 +12,7 @@ import Stripe from "stripe"
 import { createClient } from "@/lib/supabase/server"
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
-  apiVersion: "2024-11-20.acacia"
+  apiVersion: "2025-11-17.clover"
 })
 
 export async function POST(request: NextRequest) {
@@ -69,9 +69,9 @@ export async function POST(request: NextRequest) {
               stripe_subscription_id: subscription.id,
               subscription_status: "active",
               subscription_tier: determineTierFromPrice(subscription),
-              subscription_period_end: new Date(
-                subscription.current_period_end * 1000
-              ).toISOString()
+              subscription_period_end: subscription.items?.data?.[0]?.current_period_end
+                ? new Date(subscription.items.data[0].current_period_end * 1000).toISOString()
+                : null
             })
             .eq("id", companyId)
 
@@ -93,9 +93,9 @@ export async function POST(request: NextRequest) {
           .update({
             subscription_status: subscription.status,
             subscription_tier: determineTierFromPrice(subscription),
-            subscription_period_end: new Date(
-              subscription.current_period_end * 1000
-            ).toISOString()
+            subscription_period_end: subscription.items?.data?.[0]?.current_period_end
+              ? new Date(subscription.items.data[0].current_period_end * 1000).toISOString()
+              : null
           })
           .eq("stripe_subscription_id", subscription.id)
 

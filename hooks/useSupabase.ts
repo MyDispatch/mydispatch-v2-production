@@ -33,7 +33,7 @@ export function useSupabase() {
       data: any,
       id: string
     ) => {
-      return supabase.from(table).update(data).eq('id', id)
+      return supabase.from(table).update(data).eq('id' as any, id)
     },
     []
   )
@@ -43,7 +43,7 @@ export function useSupabase() {
       table: K,
       id: string
     ) => {
-      return supabase.from(table).delete().eq('id', id)
+      return supabase.from(table).delete().eq('id' as any, id)
     },
     []
   )

@@ -165,6 +165,7 @@ export function AddressAutocomplete({
         window.removeEventListener("resize", updateDropdownPosition)
       }
     }
+    return undefined
   }, [isOpen, updateDropdownPosition])
 
   const fetchSuggestions = useCallback(async (input: string) => {
