@@ -1,6 +1,5 @@
 import type React from "react"
 import type { Metadata, Viewport } from "next"
-import { Geist, Geist_Mono } from "next/font/google"
 import "./globals.css"
 import { CookieBanner } from "@/components/shared/CookieBanner"
 import { ServiceWorkerRegistration } from "@/components/pwa/ServiceWorkerRegistration"
@@ -9,9 +8,6 @@ import { initializeResilienceSystem } from "@/lib/resilience/initialization"
 
 // Initialize resilience system on startup
 initializeResilienceSystem().catch(console.error)
-
-const geist = Geist({ subsets: ["latin"] })
-const geistMono = Geist_Mono({ subsets: ["latin"] })
 
 export const metadata: Metadata = {
   title: "MyDispatch - Professionelle Dispositions-Software",

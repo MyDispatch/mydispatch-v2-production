@@ -23,7 +23,7 @@
 ### 1. Vercel Authentifizierung
 
 ```bash
-VERCEL_TOKEN: vck_8GGkJ34zmsaNjvXEBnYpInRJqMCTO8FivfNAAhR4gbSQTU5CoT0FM1l0
+VERCEL_TOKEN: <YOUR_VERCEL_TOKEN>
 VERCEL_ORG_ID: mydispatchs-projects
 VERCEL_PROJECT_ID: prj_xScv2ob4tTu8QCJNZgQMXm54eqPs
 ```
@@ -33,7 +33,7 @@ VERCEL_PROJECT_ID: prj_xScv2ob4tTu8QCJNZgQMXm54eqPs
 ### 2. AI Gateway Integration
 
 ```bash
-AI_GATEWAY_API_KEY: vck_8GGkJ34zmsaNjvXEBnYpInRJqMCTO8FivfNAAhR4gbSQTU5CoT0FM1l0
+AI_GATEWAY_API_KEY: <YOUR_AI_GATEWAY_KEY>
 ```
 
 **Verwendung:** AI-Anfragen über Vercel Gateway, Rate-Limiting

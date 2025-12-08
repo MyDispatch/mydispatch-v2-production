@@ -169,5 +169,5 @@ Proprietär - © 2025 MyDispatch. Alle Rechte vorbehalten.
 
 ---
 
-**Kontakt:** [support@my-dispatch.de](mailto:support@my-dispatch.de)
-**Dokumentation:** [docs.my-dispatch.de](https://docs.my-dispatch.de)
+**Kontakt:** [support@my-dispatch.de](mailto:support@my-dispatch.de)  
+**Dokumentation:** [docs.my-dispatch.de](https://docs.my-dispatch.de) _(in Vorbereitung)_

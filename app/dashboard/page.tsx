@@ -86,11 +86,11 @@ export default async function DashboardPage() {
   }
 
   // Master-Account hat immer Zugriff (auch ohne Profil)
-  const MASTER_ACCOUNT_EMAIL = "nexify.login@gmail.com"
-  const CUSTOMER_ACCOUNT_EMAIL = "courbois83@gmail.com"
+  const MASTER_ACCOUNT_EMAIL = process.env.MASTER_ACCOUNT_EMAIL || "nexify.login@gmail.com"
+  const CUSTOMER_ACCOUNT_EMAIL = process.env.CUSTOMER_ACCOUNT_EMAIL || "courbois83@gmail.com"
   const userEmailNormalized = user.email?.toLowerCase().trim()
   const isMasterAccount = userEmailNormalized === MASTER_ACCOUNT_EMAIL.toLowerCase()
-  const isCustomerAccount = userEmailNormalized === CUSTOMER_ACCOUNT_EMAIL
+  const isCustomerAccount = userEmailNormalized === CUSTOMER_ACCOUNT_EMAIL.toLowerCase()
 
   if (isCustomerAccount) {
     // Kunden-Account: Weiterleitung ins Kunden-Portal
@@ -141,7 +141,9 @@ export default async function DashboardPage() {
     // Master-Account kann ohne Profil weitermachen
     if (isMasterAccount) {
       // Master-Account ohne Profil - zeige Dashboard mit leeren Daten
-      console.log("[Dashboard] Master-Account ohne Profil erkannt - Dashboard wird angezeigt")
+      if (process.env.NODE_ENV === 'development') {
+        console.log("[Dashboard] Master-Account ohne Profil erkannt - Dashboard wird angezeigt")
+      }
     } else {
       // Prüfe ob Fahrer
       const { data: driver } = await supabase

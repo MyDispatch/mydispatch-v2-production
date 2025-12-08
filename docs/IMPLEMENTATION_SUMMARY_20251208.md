@@ -31,7 +31,7 @@
 **Konfiguriert:**
 
 - `VERCEL_TOKEN` - AI Gateway Access
-- `AI_GATEWAY_API_KEY` - vck_8GGkJ34zmsaNjvXEBnYpInRJqMCTO8FivfNAAhR4gbSQTU5CoT0FM1l0
+- `AI_GATEWAY_API_KEY` - <YOUR_AI_GATEWAY_KEY>
 - `CRON_SECRET` - Sicheres Token für Cron Job Authentifizierung
 - `VERCEL_ORG_ID` & `VERCEL_PROJECT_ID` - Deploy Credentials
 
@@ -123,7 +123,7 @@ images: {
 bash scripts/setup-github-secrets.sh
 
 # Option B: Manuelles Setup
-gh secret set VERCEL_TOKEN "vck_8GGkJ34zmsaNjvXEBnYpInRJqMCTO8FivfNAAhR4gbSQTU5CoT0FM1l0"
+gh secret set VERCEL_TOKEN "<YOUR_VERCEL_TOKEN>"
 gh secret set VERCEL_ORG_ID "your_org_id"
 gh secret set VERCEL_PROJECT_ID "prj_xScv2ob4tTu8QCJNZgQMXm54eqPs"
 gh secret set CRON_SECRET "$(openssl rand -base64 32)"
