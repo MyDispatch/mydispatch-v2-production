@@ -47,7 +47,6 @@ interface CustomersPageClientProps {
   companyId?: string | null
 }
 
-// Diese Funktion ist für zukünftige Implementierung reserviert
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 const _fetchCustomers = async (_companyId: string) => {
   const supabase = createClient()

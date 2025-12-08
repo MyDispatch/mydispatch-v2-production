@@ -631,9 +631,9 @@ export default function FahrerPortalPage() {
 
   // Statistiken berechnen
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const completedToday = pendingBookings.filter((b) => b.status === 'completed').length
+  const _completedToday = pendingBookings.filter((b) => b.status === 'completed').length
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const totalRevenue = pendingBookings
+  const _totalRevenue = pendingBookings
     .filter((b) => b.status === 'completed')
     .reduce((sum, b) => sum + (b.price || 0), 0)
 

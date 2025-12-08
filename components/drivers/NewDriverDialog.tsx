@@ -232,6 +232,7 @@ export function NewDriverDialog({ companyId, onSuccess }: NewDriverDialogProps) 
   }
 
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const _validateForm = (): boolean => {
     const newErrors: Record<string, string> = {}
 

@@ -372,6 +372,7 @@ function TechnicalDashboard({
 function OperatorDashboard({
   contactRequests,
   customers,
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   companies,
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   bookings,
