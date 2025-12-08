@@ -1,57 +1,70 @@
-import { NextResponse } from 'next/server';
+import { NextResponse } from "next/server"
+import { BaseCronHandler, createCronResponse, createCronErrorResponse } from "@/lib/cron/base-cron-handler"
 
 /**
- * Cron-Endpoint für automatische Bug-Fixes
- * Wird täglich um 3:00 UTC ausgeführt
+ * Auto-Fix Cron Job - Täglich 3:00 UTC
+ * Automatische Bug-Fixes für Codebase
  */
+class AutoFixCronHandler extends BaseCronHandler {
+  protected async execute(): Promise<any> {
+    const { SystemBot } = await import("@/lib/ai/bots/system-bot")
+    const systemBot = new SystemBot()
+
+    const task = {
+      id: `auto-fix-${Date.now()}`,
+      type: "bug-fix" as const,
+      description: "Automatische Bug-Fixes für gesamte Codebase",
+      area: "system-maintenance",
+    }
+
+    const results = await systemBot.executeWithRecovery(task)
+
+    return {
+      task,
+      results,
+      timestamp: new Date().toISOString(),
+    }
+  }
+}
+
+// Vercel Cron Auth
+function validateCronAuth(request: Request): boolean {
+  const authHeader = request.headers.get("authorization")
+  const vercelCronHeader = request.headers.get("x-vercel-cron")
+  const expectedSecret = process.env.CRON_SECRET
+
+  const isVercelCron = vercelCronHeader === "1"
+  return isVercelCron || (expectedSecret && authHeader === `Bearer ${expectedSecret}`)
+}
+
 export async function GET(request: Request) {
-  // Vercel Cron Authentifizierung
-  const authHeader = request.headers.get('authorization');
-  const vercelCronHeader = request.headers.get('x-vercel-cron');
-  const expectedSecret = process.env.CRON_SECRET;
-
-  const isVercelCron = vercelCronHeader === '1';
-  const isAuthorized = isVercelCron ||
-    (expectedSecret && authHeader === `Bearer ${expectedSecret}`);
-
-  if (!isAuthorized) {
+  if (!validateCronAuth(request)) {
     return NextResponse.json(
-      { error: 'Unauthorized' },
+      { error: "Unauthorized" },
       { status: 401 }
-    );
+    )
   }
 
   try {
-    // Importiere System-Bot dynamisch
-    const { SystemBot } = await import('@/lib/ai/bots/system-bot');
-    const systemBot = new SystemBot();
+    const handler = new AutoFixCronHandler({
+      name: "auto-fix",
+      maxRetries: 2,
+      timeoutMs: 50000,
+      notifyOnError: true,
+      notifyOnSuccess: false,
+      criticalJob: false,
+    })
 
-    // Führe automatische Bug-Fixes aus
-    // Erstelle ein generisches Task für Codebase-Analyse
-    const task = {
-      id: `auto-fix-${Date.now()}`,
-      type: 'bug-fix' as const,
-      description: 'Automatische Bug-Fixes für gesamte Codebase',
-      area: 'system-maintenance',
-    };
+    const result = await handler.executeWithRecovery()
 
-    const results = await systemBot.executeWithRecovery(task);
-
-    return NextResponse.json({
-      ok: true,
-      timestamp: new Date().toISOString(),
-      task: 'auto-fix-bugs',
-      results,
-    });
-  } catch (error: any) {
-    console.error('Fehler beim Auto-Fix:', error);
     return NextResponse.json(
-      {
-        ok: false,
-        error: error.message,
-        timestamp: new Date().toISOString(),
-      },
+      createCronResponse(result),
+      { status: result.success ? 200 : 500 }
+    )
+  } catch (error) {
+    return NextResponse.json(
+      createCronErrorResponse("auto-fix", error as Error, 500),
       { status: 500 }
-    );
+    )
   }
 }
