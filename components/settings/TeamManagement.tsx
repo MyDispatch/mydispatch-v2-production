@@ -541,6 +541,7 @@ export function TeamManagement({
               </Button>
             </>
           )}
+          {/* Disabled old invite dialog
           {false && isAdmin && (
             <Dialog open={inviteDialogOpen} onOpenChange={setInviteDialogOpen}>
               <DialogTrigger asChild>
@@ -601,6 +602,7 @@ export function TeamManagement({
               </DialogContent>
             </Dialog>
           )}
+          */}
         </div>
       </CardHeader>
       <CardContent>

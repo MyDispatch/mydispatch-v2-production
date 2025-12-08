@@ -12,28 +12,33 @@ export async function POST(request: NextRequest) {
     const { action, text, options } = body
 
     switch (action) {
-      case "sentiment":
+      case "sentiment": {
         const sentimentResult = await analyzeSentiment(text)
         return NextResponse.json(sentimentResult)
+      }
 
-      case "classify":
+      case "classify": {
         const classifyResult = await classifyTicket(text)
         return NextResponse.json(classifyResult)
+      }
 
-      case "translate":
+      case "translate": {
         const direction = options?.direction || "de-en"
         const translateResult = await translateText(text, direction)
         return NextResponse.json(translateResult)
+      }
 
-      case "summarize":
+      case "summarize": {
         const maxLength = options?.maxLength || 150
         const minLength = options?.minLength || 30
         const summaryResult = await summarizeText(text, maxLength, minLength)
         return NextResponse.json(summaryResult)
+      }
 
-      case "entities":
+      case "entities": {
         const nerResult = await extractEntities(text)
         return NextResponse.json(nerResult)
+      }
 
       default:
         return NextResponse.json({ error: "Unbekannte Aktion" }, { status: 400 })

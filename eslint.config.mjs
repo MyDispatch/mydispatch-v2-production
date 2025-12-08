@@ -14,7 +14,8 @@ export default [
       "public/**",
       ".git/**",
       "*.config.{js,mjs,cjs,ts}",
-      "v0-header-component/**"
+      "v0-header-component/**",
+      "scripts/**" // Ignore scripts directory entirely
     ],
   },
   {

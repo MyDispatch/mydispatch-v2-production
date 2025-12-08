@@ -75,7 +75,7 @@ export async function PUT(request: NextRequest, { params }: RouteParams) {
     const { items, description, valid_until, notes, status } = body
 
     // Berechne Gesamtbetrag falls items aktualisiert
-    let updateData: any = { updated_at: new Date().toISOString() }
+    const updateData: any = { updated_at: new Date().toISOString() }
 
     if (items) {
       updateData.items = items

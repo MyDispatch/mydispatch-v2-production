@@ -132,8 +132,8 @@ export interface Database {
         Relationships: []
       }
     }
-    Views: {}
-    Functions: {}
+    Views: Record<string, never>
+    Functions: Record<string, never>
     Enums: {
       user_role: "admin" | "driver" | "customer" | "partner"
       user_status: "active" | "inactive" | "suspended"
