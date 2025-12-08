@@ -2,7 +2,7 @@
  * CPO Agent Runtime Integration
  * =============================
  * Direkte Integration des CPO Agents in den Code für automatische Validierung
- * 
+ *
  * Diese Datei wird automatisch in Development-Mode geladen und validiert
  * alle Dateien beim Hot Reload.
  */
@@ -23,15 +23,15 @@ export async function validateCurrentFile(filePath: string): Promise<void> {
 
     if (!result.valid) {
       console.group(`🔍 CPO Agent: Validierung für ${filePath}`)
-      
+
       if (result.designTokens.errors.length > 0) {
         console.warn("⚠️ Design-Verstöße:", result.designTokens.errors)
       }
-      
+
       if (result.codeQuality.errors.length > 0) {
         console.error("❌ Code-Qualität-Verstöße:", result.codeQuality.errors)
       }
-      
+
       if (result.dsgvo.errors.length > 0) {
         console.error("🚨 DSGVO-Verstöße:", result.dsgvo.errors)
       }
@@ -52,7 +52,7 @@ export async function validateCurrentFile(filePath: string): Promise<void> {
  * Hook für React Components
  * Validiert die aktuelle Komponente beim Mount
  */
-export function useCPOValidation(componentName: string) {
+export function useCPOValidation(_componentName: string) {
   if (typeof window === "undefined") {
     return
   }

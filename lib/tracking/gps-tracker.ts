@@ -354,7 +354,7 @@ export class FleetTracker {
     // Realtime Channel
     this.channel = this.supabase.channel(`tracking:${this.companyId}`)
 
-    this.channel.on('broadcast', { event: 'driver_location' }, (payload) => {
+    this.channel.on('broadcast', { event: 'driver_location' }, (payload: { payload: DriverLocation }) => {
       const location = payload.payload as DriverLocation
       this.locations.set(location.driverId, location)
       this.notifyUpdate()
@@ -424,14 +424,14 @@ export class FleetTracker {
 // =============================================================================
 
 export function useGpsTracking(
-  driverId: string,
-  companyId: string,
-  vehicleId?: string,
-  autoStart: boolean = true
+  _driverId: string,
+  _companyId: string,
+  _vehicleId?: string,
+  _autoStart: boolean = true
 ) {
   // Implementation in separater Datei
 }
 
-export function useFleetTracking(companyId: string) {
+export function useFleetTracking(_companyId: string) {
   // Implementation in separater Datei
 }

@@ -4,8 +4,10 @@
  * Unterstützt mehrere Modelle pro Bot mit Fallback
  */
 
-import { getAllModelsForBot, getPrimaryModelForBot, type ModelConfig } from "./models-optimized"
-import { getHuggingFaceMCPClient } from "./bots/huggingface-mcp"
+import { getAllModelsForBot, type ModelConfig } from "./models-optimized"
+
+// MCP Client ist deaktiviert bis Modul erstellt wird
+// Bei Bedarf kann hier ein dynamischer Import hinzugefügt werden
 
 export interface HuggingFaceResponse {
   text: string
@@ -31,7 +33,7 @@ export class OptimizedHuggingFaceClient {
   constructor(apiKey?: string, geminiApiKey?: string) {
     this.apiKey = apiKey || process.env.HUGGINGFACE_API_KEY || ""
     this.geminiApiKey = geminiApiKey || process.env.GEMINI_API_KEY || ""
-    
+
     if (!this.apiKey) {
       console.warn("⚠️ HUGGINGFACE_API_KEY nicht gesetzt")
     }
@@ -50,42 +52,10 @@ export class OptimizedHuggingFaceClient {
     taskType: string
   ): Promise<HuggingFaceResponse> {
     const models = getAllModelsForBot(botName)
-    
-    // Versuche zuerst MCP (wenn verfügbar)
-    try {
-      const mcpClient = getHuggingFaceMCPClient()
-      if (mcpClient.hasAuth()) {
-        const serverCheck = await mcpClient.checkMCPServer()
-        if (serverCheck.available) {
-          // Versuche mit primärem Modell über MCP
-          const primaryModel = models[0]
-          if (primaryModel && primaryModel.provider !== "google") {
-            console.log(`🔌 Versuche MCP mit Modell: ${primaryModel.name}`)
-            const mcpResponse = await mcpClient.generate(
-              primaryModel.modelId,
-              prompt,
-              {
-                max_new_tokens: primaryModel.maxTokens,
-                temperature: primaryModel.temperature,
-                return_full_text: false,
-              }
-            )
-            
-            if (mcpResponse.generated_text && !mcpResponse.error) {
-              console.log(`✅ Erfolg mit MCP: ${primaryModel.name}`)
-              return {
-                text: mcpResponse.generated_text,
-                model: primaryModel.modelId,
-                tokens: mcpResponse.generated_text.length / 4,
-              }
-            }
-          }
-        }
-      }
-    } catch (error: any) {
-      console.warn(`⚠️ MCP fehlgeschlagen, Fallback zu normaler API: ${error.message}`)
-    }
-    
+
+    // MCP ist deaktiviert - nutze direkte API
+    // TODO: MCP-Integration reaktivieren wenn huggingface-mcp Modul erstellt wird
+
     // Fallback: Versuche mit jedem Modell über normale API (in Prioritäts-Reihenfolge)
     for (const model of models) {
       try {
@@ -118,7 +88,7 @@ export class OptimizedHuggingFaceClient {
     }
 
     const url = `${this.baseUrl}/${model.modelId}`
-    
+
     const response = await fetch(url, {
       method: "POST",
       headers: {
@@ -148,7 +118,7 @@ export class OptimizedHuggingFaceClient {
     }
 
     const data = await response.json()
-    
+
     // Parse Response (unterschiedliche Formate möglich)
     let text = ""
     if (Array.isArray(data) && data[0]?.generated_text) {
@@ -186,7 +156,7 @@ export class OptimizedHuggingFaceClient {
     }
 
     const url = `${this.geminiBaseUrl}/${model.modelId}:generateContent?key=${this.geminiApiKey}`
-    
+
     const response = await fetch(url, {
       method: "POST",
       headers: {
@@ -215,7 +185,7 @@ export class OptimizedHuggingFaceClient {
     }
 
     const data = await response.json()
-    
+
     // Parse Gemini Response
     let text = ""
     if (data.candidates && data.candidates[0]?.content?.parts[0]?.text) {
@@ -240,7 +210,7 @@ export class OptimizedHuggingFaceClient {
     taskType: string
   ): Promise<HuggingFaceResponse[]> {
     const results: HuggingFaceResponse[] = []
-    
+
     // Verarbeite in Batches von 5
     for (let i = 0; i < prompts.length; i += 5) {
       const batch = prompts.slice(i, i + 5)
@@ -249,7 +219,7 @@ export class OptimizedHuggingFaceClient {
       )
       results.push(...batchResults)
     }
-    
+
     return results
   }
 }
@@ -263,4 +233,3 @@ export function getOptimizedHuggingFaceClient(apiKey?: string, geminiApiKey?: st
   }
   return clientInstance
 }
-

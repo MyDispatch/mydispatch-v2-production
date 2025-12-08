@@ -131,7 +131,7 @@ export function MarketingLayout({ children, currentPage = "", background = "whit
           className={cn(
             "fixed left-0 top-0 h-full bg-background z-40 flex flex-col shadow-sm border-r overflow-x-hidden",
             "transition-[width]",
-            sidebarExpanded ? "w-60" : "w-[64px]",
+            sidebarExpanded ? "w-60" : "w-16",
           )}
           style={{
             borderColor: DESIGN_TOKENS.colors.border.DEFAULT,
@@ -152,7 +152,7 @@ export function MarketingLayout({ children, currentPage = "", background = "whit
           <nav
             className="flex-1 overflow-y-auto overflow-x-hidden"
             style={{
-              padding: `${DESIGN_TOKENS.spacing.lg} ${DESIGN_TOKENS.spacing.md}`,
+              padding: `${DESIGN_TOKENS.spacing[4]} ${DESIGN_TOKENS.spacing[3]}`,
               margin: 0,
             }}
           >
@@ -170,7 +170,7 @@ export function MarketingLayout({ children, currentPage = "", background = "whit
                     isActive ? "bg-primary text-primary-foreground shadow-sm" : "text-foreground hover:bg-muted",
                   )}
                   style={{
-                    gap: DESIGN_TOKENS.spacing.md,
+                    gap: DESIGN_TOKENS.spacing[3],
                   }}
                 >
                   <IconComponent />
@@ -183,7 +183,7 @@ export function MarketingLayout({ children, currentPage = "", background = "whit
           <div
             className={cn("transition-opacity", sidebarExpanded ? "opacity-100" : "opacity-0")}
             style={{
-              padding: `${DESIGN_TOKENS.spacing.lg} ${DESIGN_TOKENS.spacing.md}`,
+              padding: `${DESIGN_TOKENS.spacing[4]} ${DESIGN_TOKENS.spacing[3]}`,
               borderTop: `1px solid ${DESIGN_TOKENS.colors.border.DEFAULT}`,
               transitionDuration: DESIGN_TOKENS.motion.duration.slow,
             }}
@@ -196,8 +196,8 @@ export function MarketingLayout({ children, currentPage = "", background = "whit
                     fontSize: "10px",
                     fontWeight: 600,
                     color: DESIGN_TOKENS.colors.text.tertiary,
-                    marginBottom: DESIGN_TOKENS.spacing.md,
-                    paddingLeft: DESIGN_TOKENS.spacing.md,
+                    marginBottom: DESIGN_TOKENS.spacing[3],
+                    paddingLeft: DESIGN_TOKENS.spacing[3],
                   }}
                 >
                   Rechtliches
@@ -257,7 +257,7 @@ export function MarketingLayout({ children, currentPage = "", background = "whit
                 onClick={() => router.push("/")}
                 className="h-9 w-auto max-w-[140px] sm:max-w-[180px] md:max-w-[200px] object-contain drop-shadow-sm cursor-pointer hover:opacity-80"
                 style={{
-                  transition: `opacity ${DESIGN_TOKENS.motion.duration.default} ${DESIGN_TOKENS.motion.timing.easeInOut}`,
+                  transition: `opacity ${DESIGN_TOKENS.motion.duration.normal} ${DESIGN_TOKENS.motion.timing.easeInOut}`,
                 }}
               />
 
@@ -394,7 +394,7 @@ export function MarketingLayout({ children, currentPage = "", background = "whit
             <nav
               className="flex-1 overflow-y-auto"
               style={{
-                padding: `${DESIGN_TOKENS.spacing.lg} ${DESIGN_TOKENS.spacing.md}`,
+                padding: `${DESIGN_TOKENS.spacing[4]} ${DESIGN_TOKENS.spacing[3]}`,
               }}
             >
               {marketingMenuItems.map((item) => {
@@ -419,7 +419,7 @@ export function MarketingLayout({ children, currentPage = "", background = "whit
 
             <div
               style={{
-                padding: `${DESIGN_TOKENS.spacing.lg} ${DESIGN_TOKENS.spacing.md}`,
+                padding: `${DESIGN_TOKENS.spacing[4]} ${DESIGN_TOKENS.spacing[3]}`,
                 borderTop: `1px solid ${DESIGN_TOKENS.colors.border.DEFAULT}`,
               }}
             >
@@ -429,8 +429,8 @@ export function MarketingLayout({ children, currentPage = "", background = "whit
                   fontSize: "10px",
                   fontWeight: 600,
                   color: DESIGN_TOKENS.colors.text.tertiary,
-                  marginBottom: DESIGN_TOKENS.spacing.md,
-                  paddingLeft: DESIGN_TOKENS.spacing.md,
+                  marginBottom: DESIGN_TOKENS.spacing[3],
+                  paddingLeft: DESIGN_TOKENS.spacing[3],
                 }}
               >
                 Rechtliches

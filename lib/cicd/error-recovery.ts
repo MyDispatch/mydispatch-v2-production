@@ -6,7 +6,6 @@
 
 import { logError, getErrors, analyzeErrorPatterns } from "./error-logger"
 import { botMonitor } from "./bot-monitor"
-import { ERROR_HANDLING_RULES } from "@/lib/ai/bots/agent-directives"
 import { addDocumentation } from "@/lib/knowledge-base/documentation-api"
 
 export interface RecoveryAction {
@@ -113,7 +112,7 @@ export class ErrorRecoverySystem {
     }
   ): Promise<RecoveryAction> {
     const errorMessage = error.message.toLowerCase()
-    
+
     // Spezifische Behandlung basierend auf Error-Type
     if (context.errorType === "terminal") {
       return await this.handleTerminalError(error, context)
@@ -127,7 +126,7 @@ export class ErrorRecoverySystem {
     if (context.errorType === "test") {
       return await this.handleTestFailure(error, context)
     }
-    
+
     // Finde passende Recovery-Strategie
     const strategy = this.recoveryStrategies.find((s) =>
       new RegExp(s.errorPattern, "i").test(errorMessage)
@@ -142,16 +141,16 @@ export class ErrorRecoverySystem {
     switch (strategy.action) {
       case "retry":
         return await this.retryWithDelay(error, context, strategy)
-      
+
       case "fallback":
         return await this.useFallback(error, context, strategy)
-      
+
       case "skip":
         return await this.skipTask(error, context)
-      
+
       case "escalate":
         return await this.escalateError(error, context)
-      
+
       default:
         return await this.escalateError(error, context)
     }
@@ -393,7 +392,7 @@ export class ErrorRecoverySystem {
     try {
       if (strategy.fallbackAction) {
         const result = await strategy.fallbackAction()
-        
+
         const recoveryAction: RecoveryAction = {
           id: `recovery-${Date.now()}-${Math.random().toString(36).substring(7)}`,
           timestamp: new Date().toISOString(),
@@ -516,7 +515,8 @@ export class ErrorRecoverySystem {
   async improveRecoveryStrategies(): Promise<void> {
     try {
       const errorPatterns = await analyzeErrorPatterns()
-      const recentErrors = await getErrors({ since: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000) })
+      // Recent errors für zukünftige Analyse - aktuell nicht verwendet
+      void getErrors({ since: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000) })
 
       // Identifiziere häufige Fehler ohne Recovery-Strategie
       const commonErrors = errorPatterns.mostCommonCategories
@@ -570,4 +570,3 @@ export class ErrorRecoverySystem {
 
 // Singleton-Instanz
 export const errorRecoverySystem = new ErrorRecoverySystem()
-

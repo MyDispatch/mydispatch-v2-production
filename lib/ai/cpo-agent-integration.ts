@@ -2,7 +2,7 @@
  * CPO AI Agent Integration
  * ========================
  * Direkte Integration des CPO AI Agents in den Code
- * 
+ *
  * Dieser Agent überwacht und optimiert automatisch:
  * - Design-Token-Konsistenz
  * - Code-Qualität
@@ -11,7 +11,7 @@
  */
 
 import { readFileSync, writeFileSync, existsSync } from "fs"
-import { join } from "path"
+// path.join wird für zukünftige Erweiterungen importiert
 
 export interface CPOAgentConfig {
   enabled: boolean
@@ -224,10 +224,10 @@ export class CPOAgent {
    */
   async validateFile(filePath: string): Promise<{
     valid: boolean
-    designTokens: ReturnType<typeof this.validateDesignTokens> extends Promise<infer T> ? T : never
-    codeQuality: ReturnType<typeof this.validateCodeQuality> extends Promise<infer T> ? T : never
-    dsgvo: ReturnType<typeof this.validateDSGVO> extends Promise<infer T> ? T : never
-    autoFix: ReturnType<typeof this.autoFix> extends Promise<infer T> ? T : never
+    designTokens: { valid: boolean; errors: string[]; warnings: string[] }
+    codeQuality: { valid: boolean; errors: string[]; warnings: string[] }
+    dsgvo: { valid: boolean; errors: string[]; warnings: string[] }
+    autoFix: { fixed: boolean; changes: string[] }
   }> {
     const results = {
       designTokens: await this.validateDesignTokens(filePath),

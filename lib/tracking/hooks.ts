@@ -16,8 +16,7 @@ import {
   FleetTracker,
   GpsPosition,
   DriverLocation,
-  TrackingConfig,
-  DEFAULT_TRACKING_CONFIG
+  TrackingConfig
 } from './gps-tracker'
 
 // =============================================================================
@@ -204,7 +203,7 @@ export function useRealtimeLocations(companyId: string) {
         .gte('last_update', new Date(Date.now() - 10 * 60 * 1000).toISOString())
 
       if (data) {
-        setLocations(data.map(loc => ({
+        setLocations(data.map((loc: any) => ({
           id: loc.id,
           driverId: loc.driver_id,
           driverName: loc.driver ? `${loc.driver.first_name} ${loc.driver.last_name}` : undefined,
@@ -226,7 +225,7 @@ export function useRealtimeLocations(companyId: string) {
     // Realtime Updates
     const channel = supabase
       .channel(`locations:${companyId}`)
-      .on('broadcast', { event: 'driver_location' }, (payload) => {
+      .on('broadcast', { event: 'driver_location' }, (payload: any) => {
         const loc = payload.payload as DriverLocation
         setLocations(prev => {
           const existing = prev.findIndex(l => l.driverId === loc.driverId)

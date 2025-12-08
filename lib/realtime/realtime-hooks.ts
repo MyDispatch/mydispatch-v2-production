@@ -30,7 +30,7 @@ type TableName =
 
 type ChangeEvent = 'INSERT' | 'UPDATE' | 'DELETE' | '*'
 
-interface RealtimeSubscription<T> {
+interface RealtimeSubscription<T extends Record<string, unknown>> {
   table: TableName
   event?: ChangeEvent
   filter?: string
@@ -101,7 +101,7 @@ export function useRealtime<T extends Record<string, unknown>>(
         }
       )
 
-      channel.subscribe((status) => {
+      channel.subscribe((status: string) => {
         setIsConnected(status === 'SUBSCRIBED')
       })
 
@@ -128,7 +128,7 @@ export function useRealtime<T extends Record<string, unknown>>(
 // REALTIME DATA HOOK
 // =============================================================================
 
-interface UseRealtimeDataOptions<T> {
+interface UseRealtimeDataOptions {
   table: TableName
   filter?: Record<string, unknown>
   orderBy?: { column: string; ascending?: boolean }
@@ -137,7 +137,7 @@ interface UseRealtimeDataOptions<T> {
 }
 
 export function useRealtimeData<T extends { id: string }>(
-  options: UseRealtimeDataOptions<T>
+  options: UseRealtimeDataOptions
 ) {
   const { table, filter, orderBy, limit, enabled = true } = options
   const [data, setData] = useState<T[]>([])
@@ -290,7 +290,7 @@ export function usePresence(
       setOnlineUsers(users)
     })
 
-    channel.subscribe(async (status) => {
+    channel.subscribe(async (status: string) => {
       if (status === 'SUBSCRIBED') {
         await channel.track({
           id: userId,

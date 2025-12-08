@@ -38,7 +38,7 @@ import {
   ConversationWithDetails,
   ChatStatus
 } from "@/lib/communication/types"
-import { getChatStatus, checkConsent } from "@/lib/communication/chat-permissions"
+import { getChatStatus } from "@/lib/communication/chat-permissions"
 import { format } from "date-fns"
 import { de } from "date-fns/locale"
 import { cn } from "@/lib/utils"
@@ -49,7 +49,7 @@ interface CommunicationHubProps {
   userType: ParticipantType
   userName?: string
   // Für Fahrer
-  driverId?: string
+  driverId?: string  // eslint-disable-line @typescript-eslint/no-unused-vars
   // Für Buchung-bezogene Chats
   bookingId?: string
   bookingPickupTime?: string
@@ -68,7 +68,7 @@ export function CommunicationHub({
   userId,
   userType,
   userName,
-  driverId,
+  driverId: _driverId,
   bookingId,
   bookingPickupTime,
   bookingStatus,
@@ -151,7 +151,7 @@ export function CommunicationHub({
       if (error) throw error
 
       // Konversationen mit Details anreichern
-      const enriched: ConversationWithDetails[] = (data || []).map(conv => {
+      const enriched: ConversationWithDetails[] = (data || []).map((conv: any) => {
         const messages = conv.messages || []
         const lastMessage = messages.length > 0
           ? messages.reduce((a: { created_at: string | number | Date }, b: { created_at: string | number | Date }) =>
