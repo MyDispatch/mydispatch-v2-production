@@ -1,7 +1,8 @@
 'use client'
 
 import { useEffect } from 'react'
-import { getPWAManager } from '@/lib/pwa/pwa-manager'
+// Reserved for future PWA features
+// import { getPWAManager } from '@/lib/pwa/pwa-manager'
 
 export function ServiceWorkerRegistration() {
   useEffect(() => {

@@ -5,19 +5,19 @@
  * Bots können direkt prüfen und beheben
  */
 
-import { promises as fs } from "fs"
-import path from "path"
-import { logError, getErrors, analyzeErrorPatterns } from "./error-logger"
-import { exec } from "child_process"
-import { promisify } from "util"
+import { promises as fs } from 'fs'
+import path from 'path'
+import { logError, analyzeErrorPatterns } from './error-logger'
+import { exec } from 'child_process'
+import { promisify } from 'util'
 
 const execAsync = promisify(exec)
 
 export interface DetectedError {
   id: string
   timestamp: string
-  type: "syntax" | "type" | "runtime" | "design" | "logic" | "performance" | "security" | "other"
-  severity: "critical" | "high" | "medium" | "low"
+  type: 'syntax' | 'type' | 'runtime' | 'design' | 'logic' | 'performance' | 'security' | 'other'
+  severity: 'critical' | 'high' | 'medium' | 'low'
   filePath?: string
   line?: number
   message: string
@@ -43,7 +43,7 @@ export class ErrorDetector {
   private isWatching: boolean = false
 
   constructor(watchPaths: string[] = []) {
-    this.watchPaths = watchPaths.length > 0 ? watchPaths : ["app", "lib", "components"]
+    this.watchPaths = watchPaths.length > 0 ? watchPaths : ['app', 'lib', 'components']
   }
 
   /**
@@ -51,12 +51,12 @@ export class ErrorDetector {
    */
   async startWatching(): Promise<void> {
     if (this.isWatching) {
-      console.warn("Error Detector läuft bereits")
+      console.warn('Error Detector läuft bereits')
       return
     }
 
     this.isWatching = true
-    console.log("🔍 Error Detector gestartet...")
+    console.log('🔍 Error Detector gestartet...')
 
     // Sofortige erste Prüfung
     await this.detectErrors()
@@ -74,7 +74,7 @@ export class ErrorDetector {
    */
   stopWatching(): void {
     this.isWatching = false
-    console.log("🔍 Error Detector gestoppt")
+    console.log('🔍 Error Detector gestoppt')
   }
 
   /**
@@ -112,13 +112,13 @@ export class ErrorDetector {
       await logError({
         type: error.type,
         severity: error.severity,
-        category: "error-detector",
+        category: 'error-detector',
         message: error.message,
         filePath: error.filePath,
         line: error.line,
         context: error.context,
         solution: error.suggestedFix,
-        botId: "error-detector",
+        botId: 'error-detector',
       })
     }
 
@@ -138,13 +138,13 @@ export class ErrorDetector {
     const errors: DetectedError[] = []
 
     try {
-      const { stdout, stderr } = await execAsync("pnpm exec tsc --noEmit --pretty false", {
+      const { stderr } = await execAsync('pnpm exec tsc --noEmit --pretty false', {
         cwd: process.cwd(),
         timeout: 30000,
       })
 
       if (stderr) {
-        const lines = stderr.split("\n")
+        const lines = stderr.split('\n')
         for (const line of lines) {
           // Parse TypeScript-Fehler
           const match = line.match(/(.+?)\((\d+),(\d+)\):\s*(error|warning)\s*(TS\d+):\s*(.+)/)
@@ -153,8 +153,9 @@ export class ErrorDetector {
             errors.push({
               id: `ts-${Date.now()}-${Math.random().toString(36).substring(2, 9)}`,
               timestamp: new Date().toISOString(),
-              type: "type",
-              severity: errorCode.includes("TS23") || errorCode.includes("TS25") ? "critical" : "high",
+              type: 'type',
+              severity:
+                errorCode.includes('TS23') || errorCode.includes('TS25') ? 'critical' : 'high',
               filePath: filePath.trim(),
               line: parseInt(lineNum),
               message: `${errorCode}: ${message}`,
@@ -167,7 +168,7 @@ export class ErrorDetector {
     } catch (error: any) {
       // TypeScript-Fehler werden in stderr ausgegeben
       if (error.stderr) {
-        const lines = error.stderr.split("\n")
+        const lines = error.stderr.split('\n')
         for (const line of lines) {
           const match = line.match(/(.+?)\((\d+),(\d+)\):\s*(error|warning)\s*(TS\d+):\s*(.+)/)
           if (match) {
@@ -175,8 +176,9 @@ export class ErrorDetector {
             errors.push({
               id: `ts-${Date.now()}-${Math.random().toString(36).substring(2, 9)}`,
               timestamp: new Date().toISOString(),
-              type: "type",
-              severity: errorCode.includes("TS23") || errorCode.includes("TS25") ? "critical" : "high",
+              type: 'type',
+              severity:
+                errorCode.includes('TS23') || errorCode.includes('TS25') ? 'critical' : 'high',
               filePath: filePath.trim(),
               line: parseInt(lineNum),
               message: `${errorCode}: ${message}`,
@@ -198,7 +200,7 @@ export class ErrorDetector {
     const errors: DetectedError[] = []
 
     try {
-      const { stdout, stderr } = await execAsync("pnpm exec eslint . --format json", {
+      const { stdout, stderr } = await execAsync('pnpm exec eslint . --format json', {
         cwd: process.cwd(),
         timeout: 30000,
       })
@@ -212,13 +214,14 @@ export class ErrorDetector {
               errors.push({
                 id: `lint-${Date.now()}-${Math.random().toString(36).substring(2, 9)}`,
                 timestamp: new Date().toISOString(),
-                type: "syntax",
-                severity: message.severity === 2 ? "high" : message.severity === 1 ? "medium" : "low",
+                type: 'syntax',
+                severity:
+                  message.severity === 2 ? 'high' : message.severity === 1 ? 'medium' : 'low',
                 filePath: file.filePath,
                 line: message.line,
-                message: `${message.ruleId || "unknown"}: ${message.message}`,
+                message: `${message.ruleId || 'unknown'}: ${message.message}`,
                 autoFixable: message.fixable || false,
-                suggestedFix: message.fix ? "ESLint Auto-Fix verfügbar" : undefined,
+                suggestedFix: message.fix ? 'ESLint Auto-Fix verfügbar' : undefined,
               })
             }
           }
@@ -243,25 +246,29 @@ export class ErrorDetector {
     const files = await this.findRelevantFiles()
     for (const filePath of files) {
       try {
-        const content = await fs.readFile(filePath, "utf-8")
-        const lines = content.split("\n")
+        const content = await fs.readFile(filePath, 'utf-8')
+        const lines = content.split('\n')
 
         for (let i = 0; i < lines.length; i++) {
           const line = lines[i]
 
           // Hardcoded Farben
-          if (/#323D5E|#0A2540|#([0-9a-fA-F]{3}){1,2}/i.test(line) && !line.includes("//") && !line.includes("/*")) {
+          if (
+            /#323D5E|#0A2540|#([0-9a-fA-F]{3}){1,2}/i.test(line) &&
+            !line.includes('//') &&
+            !line.includes('/*')
+          ) {
             errors.push({
               id: `design-${Date.now()}-${Math.random().toString(36).substring(2, 9)}`,
               timestamp: new Date().toISOString(),
-              type: "design",
-              severity: "high",
+              type: 'design',
+              severity: 'high',
               filePath,
               line: i + 1,
-              message: "Hardcoded Farbe gefunden. Verwende Design-Tokens.",
+              message: 'Hardcoded Farbe gefunden. Verwende Design-Tokens.',
               code: line.trim(),
               autoFixable: true,
-              suggestedFix: "Ersetze durch bg-primary, text-primary, etc.",
+              suggestedFix: 'Ersetze durch bg-primary, text-primary, etc.',
             })
           }
 
@@ -270,30 +277,30 @@ export class ErrorDetector {
             errors.push({
               id: `design-${Date.now()}-${Math.random().toString(36).substring(2, 9)}`,
               timestamp: new Date().toISOString(),
-              type: "design",
-              severity: "medium",
+              type: 'design',
+              severity: 'medium',
               filePath,
               line: i + 1,
-              message: "Cards müssen rounded-2xl verwenden",
+              message: 'Cards müssen rounded-2xl verwenden',
               code: line.trim(),
               autoFixable: true,
-              suggestedFix: "Ersetze rounded-lg durch rounded-2xl",
+              suggestedFix: 'Ersetze rounded-lg durch rounded-2xl',
             })
           }
 
           // Falsche gap-Werte
-          if (/gap-4|gap-6/.test(line) && !line.includes("//") && !line.includes("/*")) {
+          if (/gap-4|gap-6/.test(line) && !line.includes('//') && !line.includes('/*')) {
             errors.push({
               id: `design-${Date.now()}-${Math.random().toString(36).substring(2, 9)}`,
               timestamp: new Date().toISOString(),
-              type: "design",
-              severity: "medium",
+              type: 'design',
+              severity: 'medium',
               filePath,
               line: i + 1,
-              message: "Standard-Gap ist gap-5",
+              message: 'Standard-Gap ist gap-5',
               code: line.trim(),
               autoFixable: true,
-              suggestedFix: "Ersetze gap-4 oder gap-6 durch gap-5",
+              suggestedFix: 'Ersetze gap-4 oder gap-6 durch gap-5',
             })
           }
         }
@@ -317,8 +324,8 @@ export class ErrorDetector {
       errors.push({
         id: `logic-${Date.now()}-${Math.random().toString(36).substring(2, 9)}`,
         timestamp: new Date().toISOString(),
-        type: "logic",
-        severity: "high",
+        type: 'logic',
+        severity: 'high',
         message: `Viele aktuelle Fehler erkannt: ${errorPatterns.recentErrors} Fehler in den letzten 24 Stunden`,
         autoFixable: false,
         context: { errorPatterns },
@@ -349,19 +356,23 @@ export class ErrorDetector {
     const files = await this.findRelevantFiles()
     for (const filePath of files) {
       try {
-        const content = await fs.readFile(filePath, "utf-8")
+        const content = await fs.readFile(filePath, 'utf-8')
 
         // Hardcoded Secrets
-        if (/password\s*=\s*["'][^"']+["']|api[_-]?key\s*=\s*["'][^"']+["']|secret\s*=\s*["'][^"']+["']/i.test(content)) {
+        if (
+          /password\s*=\s*["'][^"']+["']|api[_-]?key\s*=\s*["'][^"']+["']|secret\s*=\s*["'][^"']+["']/i.test(
+            content
+          )
+        ) {
           errors.push({
             id: `security-${Date.now()}-${Math.random().toString(36).substring(2, 9)}`,
             timestamp: new Date().toISOString(),
-            type: "security",
-            severity: "critical",
+            type: 'security',
+            severity: 'critical',
             filePath,
-            message: "Potentielles hardcoded Secret gefunden",
+            message: 'Potentielles hardcoded Secret gefunden',
             autoFixable: false,
-            suggestedFix: "Verwende Environment-Variablen",
+            suggestedFix: 'Verwende Environment-Variablen',
           })
         }
       } catch {
@@ -383,7 +394,7 @@ export class ErrorDetector {
         const fullPath = path.join(process.cwd(), watchPath)
         const entries = await fs.readdir(fullPath, { recursive: true, withFileTypes: true })
         for (const entry of entries) {
-          if (entry.isFile() && (entry.name.endsWith(".ts") || entry.name.endsWith(".tsx"))) {
+          if (entry.isFile() && (entry.name.endsWith('.ts') || entry.name.endsWith('.tsx'))) {
             files.push(path.join(fullPath, entry.name))
           }
         }
@@ -399,7 +410,7 @@ export class ErrorDetector {
    * Prüfe ob TypeScript-Fehler automatisch behebbar
    */
   private isTypeScriptErrorAutoFixable(errorCode: string): boolean {
-    const autoFixableCodes = ["TS2307", "TS2339", "TS2345", "TS2554"]
+    const autoFixableCodes = ['TS2307', 'TS2339', 'TS2345', 'TS2554']
     return autoFixableCodes.some((code) => errorCode.includes(code))
   }
 
@@ -407,20 +418,22 @@ export class ErrorDetector {
    * Vorschlage TypeScript-Fix
    */
   private suggestTypeScriptFix(errorCode: string, message: string): string {
-    if (errorCode.includes("TS2307")) {
-      return "Fehlender Import - füge Import-Statement hinzu"
-    } else if (errorCode.includes("TS2339")) {
-      return "Eigenschaft existiert nicht - prüfe Typ-Definition"
-    } else if (errorCode.includes("TS2345")) {
-      return "Typ-Mismatch - korrigiere Typen"
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    void message
+    if (errorCode.includes('TS2307')) {
+      return 'Fehlender Import - füge Import-Statement hinzu'
+    } else if (errorCode.includes('TS2339')) {
+      return 'Eigenschaft existiert nicht - prüfe Typ-Definition'
+    } else if (errorCode.includes('TS2345')) {
+      return 'Typ-Mismatch - korrigiere Typen'
     }
-    return "Prüfe TypeScript-Dokumentation für diesen Fehler"
+    return 'Prüfe TypeScript-Dokumentation für diesen Fehler'
   }
 
   /**
    * Erstelle Zusammenfassung
    */
-  private createSummary(errors: DetectedError[]): ErrorDetectionResult["summary"] {
+  private createSummary(errors: DetectedError[]): ErrorDetectionResult['summary'] {
     const byType: Record<string, number> = {}
     const bySeverity: Record<string, number> = {}
     let autoFixable = 0
@@ -439,4 +452,3 @@ export class ErrorDetector {
     }
   }
 }
-

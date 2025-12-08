@@ -5,12 +5,8 @@
  * Ersetzt In-Memory Map durch dauerhafte Datenbank-Speicherung
  */
 
-import { createClient } from "@/lib/supabase/client"
-import type {
-  Documentation,
-  DocumentationCategory,
-  DocumentationMetadata,
-} from "./documentation-templates"
+import { createClient } from '@/lib/supabase/client'
+import type { Documentation, DocumentationCategory } from './documentation-templates'
 
 /**
  * Supabase-Store für Dokumentationen
@@ -23,7 +19,7 @@ export class DocumentationStore {
    */
   async save(doc: Documentation): Promise<Documentation> {
     const { data, error } = await this.supabase
-      .from("documentation")
+      .from('documentation')
       .upsert({
         id: doc.metadata.id,
         category: doc.metadata.category,
@@ -50,13 +46,13 @@ export class DocumentationStore {
    */
   async getById(id: string): Promise<Documentation | null> {
     const { data, error } = await this.supabase
-      .from("documentation")
-      .select("*")
-      .eq("id", id)
+      .from('documentation')
+      .select('*')
+      .eq('id', id)
       .single()
 
     if (error) {
-      if (error.code === "PGRST116") {
+      if (error.code === 'PGRST116') {
         // Nicht gefunden
         return null
       }
@@ -71,10 +67,10 @@ export class DocumentationStore {
    */
   async getByCategory(category: DocumentationCategory): Promise<Documentation[]> {
     const { data, error } = await this.supabase
-      .from("documentation")
-      .select("*")
-      .eq("category", category)
-      .order("created_at", { ascending: false })
+      .from('documentation')
+      .select('*')
+      .eq('category', category)
+      .order('created_at', { ascending: false })
 
     if (error) {
       throw new Error(`Fehler beim Laden der Dokumentationen: ${error.message}`)
@@ -88,9 +84,9 @@ export class DocumentationStore {
    */
   async getAll(): Promise<Documentation[]> {
     const { data, error } = await this.supabase
-      .from("documentation")
-      .select("*")
-      .order("created_at", { ascending: false })
+      .from('documentation')
+      .select('*')
+      .order('created_at', { ascending: false })
 
     if (error) {
       throw new Error(`Fehler beim Laden der Dokumentationen: ${error.message}`)
@@ -107,12 +103,12 @@ export class DocumentationStore {
 
     // PostgreSQL Full-Text Search
     const { data, error } = await this.supabase
-      .from("documentation")
-      .select("*")
+      .from('documentation')
+      .select('*')
       .or(
         `content.ilike.%${queryLower}%,summary.ilike.%${queryLower}%,author.ilike.%${queryLower}%`
       )
-      .order("created_at", { ascending: false })
+      .order('created_at', { ascending: false })
 
     if (error) {
       throw new Error(`Fehler bei der Suche: ${error.message}`)
@@ -146,9 +142,7 @@ export class DocumentationStore {
         {
           date: new Date().toISOString(),
           author: updates.metadata?.author || existing.metadata.author,
-          changes: updates.content?.content
-            ? "Inhalt aktualisiert"
-            : "Metadaten aktualisiert",
+          changes: updates.content?.content ? 'Inhalt aktualisiert' : 'Metadaten aktualisiert',
         },
       ],
     }
@@ -160,7 +154,7 @@ export class DocumentationStore {
    * Löscht eine Dokumentation
    */
   async delete(id: string): Promise<void> {
-    const { error } = await this.supabase.from("documentation").delete().eq("id", id)
+    const { error } = await this.supabase.from('documentation').delete().eq('id', id)
 
     if (error) {
       throw new Error(`Fehler beim Löschen der Dokumentation: ${error.message}`)
@@ -175,24 +169,24 @@ export class DocumentationStore {
       metadata: {
         id: row.id,
         date: row.created_at,
-        version: row.version || "1.0.0",
+        version: row.version || '1.0.0',
         author: row.author,
         category: row.category as DocumentationCategory,
       },
       content: {
-        summary: row.summary || "",
+        summary: row.summary || '',
         content: row.content,
         references: (row.references as string[]) || [],
       },
-      changeHistory: (row.change_history as Array<{
-        date: string
-        author: string
-        changes: string
-      }>) || [],
+      changeHistory:
+        (row.change_history as Array<{
+          date: string
+          author: string
+          changes: string
+        }>) || [],
     }
   }
 }
 
 // Singleton-Instanz
 export const documentationStore = new DocumentationStore()
-

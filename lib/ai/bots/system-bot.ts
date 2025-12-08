@@ -6,7 +6,7 @@
  */
 
 import { BaseBot, formatBotResponse } from './base-bot'
-// BotTask, BotResponse werden nicht direkt verwendet
+import type { BotTask } from './base-bot'
 
 const SYSTEM_BOT_PROMPT = `
 Du bist der System-Bot von MyDispatch - verantwortlich für automatische Wartung und Optimierung.

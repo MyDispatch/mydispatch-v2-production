@@ -1,20 +1,20 @@
-﻿"use client"
+﻿'use client'
 
-import Link from "next/link"
-import Image from "next/image"
-import { PWAInstallButton } from "@/components/pwa/PWAInstallButton"
+import Link from 'next/link'
+import Image from 'next/image'
+import { PWAInstallButton } from '@/components/pwa/PWAInstallButton'
 
 interface PreLoginHeaderProps {
-  activePage?: "home" | "preise" | "fragen" | "kontakt"
+  activePage?: 'home' | 'preise' | 'fragen' | 'kontakt'
 }
 
-export function PreLoginHeader({ activePage }: PreLoginHeaderProps) {
+export function PreLoginHeader({ activePage: _activePage }: PreLoginHeaderProps) {
   return (
     <header className="fixed top-0 left-0 right-0 z-50 bg-background border-b border-border">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
           {/* Logo - links */}
-          <Link href="/" className="flex items-center flex-shrink-0">
+          <Link href="/" className="flex items-center shrink-0">
             <Image
               src="/images/mydispatch-3d-logo.png"
               alt="MyDispatch - simply arrive"

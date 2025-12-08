@@ -97,8 +97,7 @@ const HandshakeIcon = () => (
 )
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-const TrendingUpIcon = () => (
+const _TrendingUpIcon = () => (
   <svg
     className="w-6 h-6"
     viewBox="0 0 24 24"
@@ -128,8 +127,7 @@ const ShieldIcon = () => (
 )
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-const SmartphoneIcon = () => (
+const _SmartphoneIcon = () => (
   <svg
     className="w-6 h-6"
     viewBox="0 0 24 24"
@@ -145,8 +143,7 @@ const SmartphoneIcon = () => (
 )
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-const ZapIcon = () => (
+const _ZapIcon = () => (
   <svg
     className="w-6 h-6"
     viewBox="0 0 24 24"

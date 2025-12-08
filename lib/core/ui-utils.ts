@@ -7,7 +7,7 @@
  * @updated 2025-12-07
  */
 
-import { DESIGN } from './app-config'
+// import { DESIGN } from './app-config' - Reserved for future use
 
 // =============================================================================
 // CSS CLASS UTILITIES (cn helper)
@@ -110,7 +110,7 @@ export function hexToRgb(hex: string): { r: number; g: number; b: number } | nul
  * Konvertiert RGB zu HEX
  */
 export function rgbToHex(r: number, g: number, b: number): string {
-  return '#' + [r, g, b].map(x => x.toString(16).padStart(2, '0')).join('')
+  return '#' + [r, g, b].map((x) => x.toString(16).padStart(2, '0')).join('')
 }
 
 /**
@@ -258,13 +258,16 @@ export const variants = {
   // Cards
   card: {
     default: 'rounded-lg border bg-card text-card-foreground shadow-sm',
-    elevated: 'rounded-lg border bg-card text-card-foreground shadow-md hover:shadow-lg transition-shadow',
-    interactive: 'rounded-lg border bg-card text-card-foreground shadow-sm hover:border-primary cursor-pointer transition-colors',
+    elevated:
+      'rounded-lg border bg-card text-card-foreground shadow-md hover:shadow-lg transition-shadow',
+    interactive:
+      'rounded-lg border bg-card text-card-foreground shadow-sm hover:border-primary cursor-pointer transition-colors',
   },
 
   // Inputs
   input: {
-    default: 'flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50',
+    default:
+      'flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50',
     error: 'border-destructive focus-visible:ring-destructive',
   },
 
@@ -285,14 +288,16 @@ export const variants = {
 export const a11y = {
   // Focus rings
   focusRing: 'focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2',
-  focusVisible: 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
+  focusVisible:
+    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
 
   // Screen reader
   srOnly: 'sr-only',
   notSrOnly: 'not-sr-only',
 
   // Skip links
-  skipLink: 'sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:px-4 focus:py-2 focus:bg-background focus:text-foreground focus:border focus:rounded-md',
+  skipLink:
+    'sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:px-4 focus:py-2 focus:bg-background focus:text-foreground focus:border focus:rounded-md',
 } as const
 
 // =============================================================================

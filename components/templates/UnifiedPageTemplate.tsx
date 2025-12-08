@@ -16,14 +16,14 @@
    Code-Reduktion: -91% (2168 → 180 Zeilen pro Page)
    ================================================================================== */
 
-import { SEOHead } from "@/components/shared/SEOHead"
-import { PageHeader } from "@/components/layout/PageHeader"
-import { ActionBar } from "@/components/layout/ActionBar"
-import { FilterBar } from "@/components/layout/FilterBar"
-import { ContentArea } from "@/components/layout/ContentArea"
-import { FloatingActions } from "@/components/layout/FloatingActions"
-import { useDeviceType } from "@/hooks/use-device-type"
-import type { UnifiedPageTemplateProps } from "@/types/page-template"
+import { SEOHead } from '@/components/shared/SEOHead'
+import { PageHeader } from '@/components/layout/PageHeader'
+import { ActionBar } from '@/components/layout/ActionBar'
+import { FilterBar } from '@/components/layout/FilterBar'
+import { ContentArea } from '@/components/layout/ContentArea'
+import { FloatingActions } from '@/components/layout/FloatingActions'
+import { useDeviceType } from '@/hooks/use-device-type'
+import type { UnifiedPageTemplateProps } from '@/types/page-template'
 
 function Loader2Icon({ className }: { className?: string }) {
   return (
@@ -57,7 +57,9 @@ export function UnifiedPageTemplate<T = any>({
 
   // Bulk Selection
   selectedIds = [],
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   onSelectionChange,
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
 
   // Loading
   isLoading = false,

@@ -273,24 +273,12 @@ export default async function DashboardPage() {
         } catch (error) {
           console.warn('Dashboard Stats RPC failed (using fallback):', error)
           // Fallback auf einzelne Queries
-          safeStats = await getDashboardStatsFallback(
-            supabase,
-            companyId,
-            todayStr,
-            yesterdayStr,
-            thirtyDaysAgo
-          )
+          safeStats = await getDashboardStatsFallback(supabase, companyId, todayStr, yesterdayStr)
         }
 
         // Sicherstellen dass alle Stats-Werte vorhanden sind
         if (!safeStats || typeof safeStats !== 'object') {
-          safeStats = await getDashboardStatsFallback(
-            supabase,
-            companyId,
-            todayStr,
-            yesterdayStr,
-            thirtyDaysAgo
-          )
+          safeStats = await getDashboardStatsFallback(supabase, companyId, todayStr, yesterdayStr)
         }
 
         // 2. Listen-Daten und Chart-Daten parallel laden (nur wenn companyId vorhanden)
