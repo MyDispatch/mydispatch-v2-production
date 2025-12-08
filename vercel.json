@@ -5,13 +5,13 @@
     }
   },
   "functions": {
-    "api/cron/self-heal/route.ts": {
+    "app/api/cron/self-heal/route.ts": {
       "maxDuration": 60
     },
-    "api/cron/optimize/route.ts": {
+    "app/api/cron/optimize/route.ts": {
       "maxDuration": 60
     },
-    "api/cron/auto-fix/route.ts": {
+    "app/api/cron/auto-fix/route.ts": {
       "maxDuration": 30
     }
   },
