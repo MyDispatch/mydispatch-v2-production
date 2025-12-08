@@ -518,7 +518,7 @@ function auditSecurity(fix = false) {
     /password\s*=\s*["'][^"']+["']/i
   ]
 
-  const foundSecrets = false
+  let foundSecrets = false
   const checkFiles = ["lib/", "app/", "components/"]
 
   checkFiles.forEach(dir => {
