@@ -1,18 +1,18 @@
-"use client"
+'use client'
 
-export const dynamic = "force-dynamic"
+export const dynamic = 'force-dynamic'
 
-import { useEffect, useState, useRef } from "react"
-import { createClient } from "@/lib/supabase/client"
-import type { SupabaseClient } from "@supabase/supabase-js"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
-import { Input } from "@/components/ui/input"
-import { format, differenceInDays } from "date-fns"
-import { de } from "date-fns/locale"
-import Link from "next/link"
-import { toast } from "sonner"
+import { useEffect, useState, useRef } from 'react'
+import { createClient } from '@/lib/supabase/client'
+import type { SupabaseClient } from '@supabase/supabase-js'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
+import { Badge } from '@/components/ui/badge'
+import { Input } from '@/components/ui/input'
+import { format, differenceInDays } from 'date-fns'
+import { de } from 'date-fns/locale'
+import Link from 'next/link'
+import { toast } from 'sonner'
 import {
   ArrowLeft,
   Upload,
@@ -27,7 +27,7 @@ import {
   User,
   LogOut,
   Shield,
-} from "lucide-react"
+} from 'lucide-react'
 
 interface Document {
   id: string
@@ -36,21 +36,25 @@ interface Document {
   file_url: string
   valid_from: string | null
   valid_until: string | null
-  status: "pending" | "approved" | "rejected" | "expired"
+  status: 'pending' | 'approved' | 'rejected' | 'expired'
   rejection_reason: string | null
   created_at: string
 }
 
 const DOCUMENT_TYPES = [
-  { key: "drivers_license", label: "Führerschein (Vorderseite)", required: true },
-  { key: "drivers_license_back", label: "Führerschein (Rückseite)", required: true },
-  { key: "passenger_transport_permit", label: "Personenbeförderungsschein (P-Schein)", required: true },
-  { key: "id_card", label: "Personalausweis (Vorderseite)", required: true },
-  { key: "id_card_back", label: "Personalausweis (Rückseite)", required: false },
-  { key: "medical_certificate", label: "Ärztliches Gutachten", required: true },
-  { key: "first_aid_certificate", label: "Erste-Hilfe-Nachweis", required: true },
-  { key: "training_certificate", label: "Schulungsnachweise", required: false },
-  { key: "photo", label: "Passfoto", required: false },
+  { key: 'drivers_license', label: 'Führerschein (Vorderseite)', required: true },
+  { key: 'drivers_license_back', label: 'Führerschein (Rückseite)', required: true },
+  {
+    key: 'passenger_transport_permit',
+    label: 'Personenbeförderungsschein (P-Schein)',
+    required: true,
+  },
+  { key: 'id_card', label: 'Personalausweis (Vorderseite)', required: true },
+  { key: 'id_card_back', label: 'Personalausweis (Rückseite)', required: false },
+  { key: 'medical_certificate', label: 'Ärztliches Gutachten', required: true },
+  { key: 'first_aid_certificate', label: 'Erste-Hilfe-Nachweis', required: true },
+  { key: 'training_certificate', label: 'Schulungsnachweise', required: false },
+  { key: 'photo', label: 'Passfoto', required: false },
 ]
 
 export default function DriverDocumentsPage() {
@@ -84,9 +88,9 @@ export default function DriverDocumentsPage() {
       if (!user) return
 
       const { data: driverData } = await supabase
-        .from("drivers")
-        .select("*, companies(*)")
-        .eq("user_id", user.id)
+        .from('drivers')
+        .select('*, companies(*)')
+        .eq('user_id', user.id)
         .single()
 
       if (driverData) {
@@ -95,17 +99,17 @@ export default function DriverDocumentsPage() {
 
         if (!supabase) return
         const { data: docsData } = await supabase
-          .from("documents")
-          .select("*")
-          .eq("driver_id", driverData.id)
-          .order("created_at", { ascending: false })
+          .from('documents')
+          .select('*')
+          .eq('driver_id', driverData.id)
+          .order('created_at', { ascending: false })
 
         if (docsData) {
           setDocuments(docsData)
         }
       }
     } catch (error) {
-      console.error("Error loading documents:", error)
+      console.error('Error loading documents:', error)
     } finally {
       setLoading(false)
     }
@@ -119,8 +123,8 @@ export default function DriverDocumentsPage() {
     try {
       const supabase = getSupabase()
       if (!supabase) {
-        toast.error("Fehler: Supabase-Client nicht verfügbar", {
-          description: "Bitte laden Sie die Seite neu oder kontaktieren Sie den Support.",
+        toast.error('Fehler: Supabase-Client nicht verfügbar', {
+          description: 'Bitte laden Sie die Seite neu oder kontaktieren Sie den Support.',
           duration: 5000,
         })
         setUploading(null)
@@ -129,8 +133,8 @@ export default function DriverDocumentsPage() {
 
       // Dateigröße prüfen (max 10MB)
       if (file.size > 10 * 1024 * 1024) {
-        toast.error("Datei ist zu groß. Maximale Größe: 10MB", {
-          description: "Bitte wählen Sie eine kleinere Datei oder komprimieren Sie das Bild.",
+        toast.error('Datei ist zu groß. Maximale Größe: 10MB', {
+          description: 'Bitte wählen Sie eine kleinere Datei oder komprimieren Sie das Bild.',
           duration: 5000,
         })
         setUploading(null)
@@ -138,15 +142,17 @@ export default function DriverDocumentsPage() {
       }
 
       const fileName = `${driver.id}/${type}/${Date.now()}_${file.name}`
-      const { data: uploadData, error: uploadError } = await supabase.storage.from("documents").upload(fileName, file, {
-        cacheControl: "3600",
-        upsert: false,
-      })
+      const { error: uploadError } = await supabase.storage
+        .from('documents')
+        .upload(fileName, file, {
+          cacheControl: '3600',
+          upsert: false,
+        })
 
       if (uploadError) {
-        console.error("Upload error:", uploadError)
+        console.error('Upload error:', uploadError)
         toast.error(`Fehler beim Hochladen: ${uploadError.message}`, {
-          description: "Bitte überprüfen Sie die Datei und versuchen Sie es erneut.",
+          description: 'Bitte überprüfen Sie die Datei und versuchen Sie es erneut.',
           duration: 5000,
         })
         setUploading(null)
@@ -155,41 +161,41 @@ export default function DriverDocumentsPage() {
 
       // Für private Buckets: Speichere den Pfad, nicht die URL
       // Die URL wird beim Laden dynamisch generiert
-      const { error: insertError } = await supabase.from("documents").insert({
+      const { error: insertError } = await supabase.from('documents').insert({
         driver_id: driver.id,
         company_id: driver.company_id,
-        owner_type: "driver",
+        owner_type: 'driver',
         document_type: type,
         file_name: file.name,
         file_url: fileName, // Speichere den Pfad, nicht die URL
         file_size: file.size,
         mime_type: file.type,
-        status: "pending",
+        status: 'pending',
       })
 
       if (insertError) {
-        console.error("Insert error:", insertError)
+        console.error('Insert error:', insertError)
         toast.error(`Fehler beim Speichern: ${insertError.message}`, {
-          description: "Bitte versuchen Sie es erneut oder kontaktieren Sie den Support.",
+          description: 'Bitte versuchen Sie es erneut oder kontaktieren Sie den Support.',
           duration: 5000,
         })
         // Lösche hochgeladene Datei bei Fehler
         if (supabase) {
-        await supabase.storage.from("documents").remove([fileName])
+          await supabase.storage.from('documents').remove([fileName])
         }
         setUploading(null)
         return
       }
 
-      toast.success("Dokument erfolgreich hochgeladen", {
-        description: "Das Dokument wurde hochgeladen und wartet auf Freigabe.",
+      toast.success('Dokument erfolgreich hochgeladen', {
+        description: 'Das Dokument wurde hochgeladen und wartet auf Freigabe.',
         duration: 4000,
       })
       loadDocuments()
     } catch (error: any) {
-      console.error("Error uploading document:", error)
-      toast.error(`Fehler: ${error?.message || "Unbekannter Fehler"}`, {
-        description: "Bitte versuchen Sie es erneut oder kontaktieren Sie den Support.",
+      console.error('Error uploading document:', error)
+      toast.error(`Fehler: ${error?.message || 'Unbekannter Fehler'}`, {
+        description: 'Bitte versuchen Sie es erneut oder kontaktieren Sie den Support.',
         duration: 5000,
       })
     } finally {
@@ -201,7 +207,7 @@ export default function DriverDocumentsPage() {
     const supabase = getSupabase()
     if (!supabase) return
     await supabase.auth.signOut()
-    window.location.href = "/auth/login"
+    window.location.href = '/auth/login'
   }
 
   const getStatusBadge = (doc: Document) => {
@@ -224,19 +230,19 @@ export default function DriverDocumentsPage() {
     }
 
     switch (doc.status) {
-      case "approved":
+      case 'approved':
         return (
           <Badge className="bg-primary text-primary-foreground text-xs">
             <CheckCircle className="h-3 w-3 mr-1" /> Genehmigt
           </Badge>
         )
-      case "pending":
+      case 'pending':
         return (
           <Badge variant="secondary" className="text-xs">
             <Clock className="h-3 w-3 mr-1" /> In Prüfung
           </Badge>
         )
-      case "rejected":
+      case 'rejected':
         return (
           <Badge variant="destructive" className="text-xs">
             <XCircle className="h-3 w-3 mr-1" /> Abgelehnt
@@ -257,7 +263,7 @@ export default function DriverDocumentsPage() {
 
   const uploadedCount = DOCUMENT_TYPES.filter((t) => getDocumentForType(t.key)).length
   const requiredCount = DOCUMENT_TYPES.filter((t) => t.required).length
-  const approvedCount = documents.filter((d) => d.status === "approved").length
+  const approvedCount = documents.filter((d) => d.status === 'approved').length
 
   if (loading) {
     return (
@@ -275,23 +281,35 @@ export default function DriverDocumentsPage() {
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <Link href="/fahrer-portal">
-                <Button variant="ghost" size="icon" className="rounded-full text-muted-foreground hover:text-foreground">
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="rounded-full text-muted-foreground hover:text-foreground"
+                >
                   <ArrowLeft className="h-5 w-5" />
                 </Button>
               </Link>
               <div>
                 <h1 className="font-semibold text-foreground">Meine Dokumente</h1>
-                <p className="text-xs text-muted-foreground">{company?.name || "Unternehmen"}</p>
+                <p className="text-xs text-muted-foreground">{company?.name || 'Unternehmen'}</p>
               </div>
             </div>
             <div className="flex items-center gap-2">
               <Link href="/fahrer-portal">
-                <Button variant="ghost" size="icon" className="rounded-full text-muted-foreground hover:text-foreground">
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="rounded-full text-muted-foreground hover:text-foreground"
+                >
                   <Home className="h-5 w-5" />
                 </Button>
               </Link>
               <Link href="/fahrer-portal/profil">
-                <Button variant="ghost" size="icon" className="rounded-full text-muted-foreground hover:text-foreground">
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="rounded-full text-muted-foreground hover:text-foreground"
+                >
                   <User className="h-5 w-5" />
                 </Button>
               </Link>
@@ -349,8 +367,8 @@ export default function DriverDocumentsPage() {
               <div className="text-sm">
                 <p className="text-primary font-medium">Wichtiger Hinweis</p>
                 <p className="text-primary/80 mt-1">
-                  Alle Dokumente werden von Ihrem Arbeitgeber geprüft. Stellen Sie sicher, dass alle Dokumente gut
-                  lesbar und aktuell sind.
+                  Alle Dokumente werden von Ihrem Arbeitgeber geprüft. Stellen Sie sicher, dass alle
+                  Dokumente gut lesbar und aktuell sind.
                 </p>
               </div>
             </div>
@@ -373,8 +391,14 @@ export default function DriverDocumentsPage() {
                     className="flex items-center justify-between p-4 bg-card rounded-xl border border-border"
                   >
                     <div className="flex items-center gap-3">
-                      <div className={`p-2.5 rounded-xl ${existingDoc ? "bg-primary/10" : "bg-muted"}`}>
-                        <FileText className={`h-5 w-5 ${existingDoc ? "text-primary" : "text-muted-foreground"}`} />
+                      <div
+                        className={`p-2.5 rounded-xl ${existingDoc ? 'bg-primary/10' : 'bg-muted'}`}
+                      >
+                        <FileText
+                          className={`h-5 w-5 ${
+                            existingDoc ? 'text-primary' : 'text-muted-foreground'
+                          }`}
+                        />
                       </div>
                       <div>
                         <p className="font-medium text-foreground flex items-center gap-2">
@@ -387,7 +411,10 @@ export default function DriverDocumentsPage() {
                             {existingDoc.valid_until && (
                               <span className="text-xs text-muted-foreground flex items-center gap-1">
                                 <Calendar className="h-3 w-3" />
-                                Gültig bis: {format(new Date(existingDoc.valid_until), "dd.MM.yyyy", { locale: de })}
+                                Gültig bis:{' '}
+                                {format(new Date(existingDoc.valid_until), 'dd.MM.yyyy', {
+                                  locale: de,
+                                })}
                               </span>
                             )}
                           </div>
@@ -408,18 +435,19 @@ export default function DriverDocumentsPage() {
 
                               // Erstelle signed URL für Download
                               const { data, error } = await supabase.storage
-                                .from("documents")
+                                .from('documents')
                                 .createSignedUrl(existingDoc.file_url, 3600)
 
                               if (error) throw error
 
                               if (data?.signedUrl) {
-                                window.open(data.signedUrl, "_blank")
+                                window.open(data.signedUrl, '_blank')
                               }
                             } catch (error: any) {
-                              console.error("Error downloading document:", error)
-                              toast.error("Fehler beim Öffnen des Dokuments", {
-                                description: "Bitte versuchen Sie es erneut oder kontaktieren Sie den Support.",
+                              console.error('Error downloading document:', error)
+                              toast.error('Fehler beim Öffnen des Dokuments', {
+                                description:
+                                  'Bitte versuchen Sie es erneut oder kontaktieren Sie den Support.',
                                 duration: 5000,
                               })
                             }
@@ -429,12 +457,14 @@ export default function DriverDocumentsPage() {
                         </Button>
                       )}
                       <Button
-                        variant={existingDoc ? "outline" : "default"}
+                        variant={existingDoc ? 'outline' : 'default'}
                         size="sm"
                         disabled={uploading === docType.key}
                         className="rounded-full"
                         onClick={() => {
-                          const input = document.getElementById(`upload-${docType.key}`) as HTMLInputElement
+                          const input = document.getElementById(
+                            `upload-${docType.key}`
+                          ) as HTMLInputElement
                           if (input) input.click()
                         }}
                       >
@@ -443,7 +473,7 @@ export default function DriverDocumentsPage() {
                         ) : (
                           <>
                             <Upload className="h-4 w-4 mr-1" />
-                            {existingDoc ? "Ersetzen" : "Hochladen"}
+                            {existingDoc ? 'Ersetzen' : 'Hochladen'}
                           </>
                         )}
                       </Button>
@@ -457,7 +487,7 @@ export default function DriverDocumentsPage() {
                           if (file) {
                             uploadDocument(docType.key, file)
                             // Reset input value so same file can be selected again
-                            e.target.value = ""
+                            e.target.value = ''
                           }
                         }}
                       />
@@ -468,15 +498,17 @@ export default function DriverDocumentsPage() {
             </div>
 
             {/* Rejected Documents Info */}
-            {documents.some((d) => d.status === "rejected") && (
+            {documents.some((d) => d.status === 'rejected') && (
               <div className="mt-4 p-4 bg-destructive/10 border border-destructive/30 rounded-xl">
                 <p className="text-sm font-medium text-destructive mb-2">Abgelehnte Dokumente</p>
                 {documents
-                  .filter((d) => d.status === "rejected")
+                  .filter((d) => d.status === 'rejected')
                   .map((doc) => (
                     <div key={doc.id} className="text-sm text-destructive/80">
-                      <strong>{DOCUMENT_TYPES.find((t) => t.key === doc.document_type)?.label}:</strong>{" "}
-                      {doc.rejection_reason || "Kein Grund angegeben"}
+                      <strong>
+                        {DOCUMENT_TYPES.find((t) => t.key === doc.document_type)?.label}:
+                      </strong>{' '}
+                      {doc.rejection_reason || 'Kein Grund angegeben'}
                     </div>
                   ))}
               </div>
@@ -489,7 +521,7 @@ export default function DriverDocumentsPage() {
       <footer className="bg-primary text-primary-foreground py-4">
         <div className="max-w-5xl mx-auto px-4 text-center text-xs text-primary-foreground/70">
           <p>
-            © {new Date().getFullYear()} {company?.name || "MyDispatch"}
+            © {new Date().getFullYear()} {company?.name || 'MyDispatch'}
           </p>
         </div>
       </footer>

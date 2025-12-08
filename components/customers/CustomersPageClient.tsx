@@ -1,18 +1,31 @@
-"use client"
+'use client'
 
-import { useState, useMemo, useEffect, useCallback } from "react"
-import { createClient } from "@/lib/supabase/client"
-import { PageHeader } from "@/components/design-system/PageHeader"
-import { StatsCard } from "@/components/design-system/StatsCard"
-import { FilterBar } from "@/components/design-system/FilterBar"
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { useState, useMemo, useEffect, useCallback } from 'react'
+import { createClient } from '@/lib/supabase/client'
+import { PageHeader } from '@/components/design-system/PageHeader'
+import { StatsCard } from '@/components/design-system/StatsCard'
+import { FilterBar } from '@/components/design-system/FilterBar'
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import { Button } from '@/components/ui/button'
+import { Badge } from '@/components/ui/badge'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import {
   Dialog,
   DialogContent,
@@ -20,12 +33,12 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog"
-import { CustomerDetailsDialog } from "@/components/customers/CustomerDetailsDialog"
-import { SALUTATION_OPTIONS, VALIDATION_RULES } from "@/lib/form-constants"
-import { Users, UserCheck, UserPlus, Euro, Plus, Eye } from "lucide-react"
-import { safeNumber } from "@/lib/utils/safe-number"
-import { toast } from "react-toastify"
+} from '@/components/ui/dialog'
+import { CustomerDetailsDialog } from '@/components/customers/CustomerDetailsDialog'
+import { SALUTATION_OPTIONS, VALIDATION_RULES } from '@/lib/form-constants'
+import { Users, UserCheck, UserPlus, Euro, Plus, Eye } from 'lucide-react'
+import { safeNumber } from '@/lib/utils/safe-number'
+import { toast } from 'react-toastify'
 
 interface CustomersPageClientProps {
   initialCustomers?: any[]
@@ -34,13 +47,14 @@ interface CustomersPageClientProps {
   companyId?: string | null
 }
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 const fetchCustomers = async (companyId: string) => {
   const supabase = createClient()
   const { data, error } = await supabase
-    .from("customers")
-    .select("*")
-    .eq("company_id", companyId)
-    .order("created_at", { ascending: false })
+    .from('customers')
+    .select('*')
+    .eq('company_id', companyId)
+    .order('created_at', { ascending: false })
   if (error) throw error
   return data || []
 }
@@ -48,41 +62,43 @@ const fetchCustomers = async (companyId: string) => {
 export function CustomersPageClient({
   initialCustomers = [],
   bookings = [],
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   invoices = [],
   companyId = null,
 }: CustomersPageClientProps) {
-  const [searchTerm, setSearchTerm] = useState("")
-  const [statusFilter, setStatusFilter] = useState("all")
+  const [searchTerm, setSearchTerm] = useState('')
+  const [statusFilter, setStatusFilter] = useState('all')
   const [newDialogOpen, setNewDialogOpen] = useState(false)
   const [detailCustomer, setDetailCustomer] = useState<any>(null)
   const [newCustomer, setNewCustomer] = useState({
-    salutation: "",
-    first_name: "",
-    last_name: "",
-    email: "",
-    phone: "",
-    mobile: "",
-    address: "",
-    postal_code: "",
-    city: "",
-    company_name: "",
-    contact_person: "",
-    business_address: "",
-    business_postal_code: "",
-    business_city: "",
+    salutation: '',
+    first_name: '',
+    last_name: '',
+    email: '',
+    phone: '',
+    mobile: '',
+    address: '',
+    postal_code: '',
+    city: '',
+    company_name: '',
+    contact_person: '',
+    business_address: '',
+    business_postal_code: '',
+    business_city: '',
   })
 
   const [customers, setCustomers] = useState(initialCustomers)
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [isRefreshing, setIsRefreshing] = useState(false)
 
   const fetchCustomersData = useCallback(async () => {
     if (!companyId) return
     const supabase = createClient()
     const { data, error } = await supabase
-      .from("customers")
-      .select("*")
-      .eq("company_id", companyId)
-      .order("created_at", { ascending: false })
+      .from('customers')
+      .select('*')
+      .eq('company_id', companyId)
+      .order('created_at', { ascending: false })
     if (!error && data) {
       setCustomers(data)
     }
@@ -97,10 +113,10 @@ export function CustomersPageClient({
   useEffect(() => {
     const interval = setInterval(mutateCustomers, 30000)
     const handleFocus = () => mutateCustomers()
-    window.addEventListener("focus", handleFocus)
+    window.addEventListener('focus', handleFocus)
     return () => {
       clearInterval(interval)
-      window.removeEventListener("focus", handleFocus)
+      window.removeEventListener('focus', handleFocus)
     }
   }, [mutateCustomers])
 
@@ -108,12 +124,12 @@ export function CustomersPageClient({
 
   const stats = useMemo(() => {
     const totalCustomers = customers.length
-    const activeCustomers = customers.filter((c) => c.status === "active").length
+    const activeCustomers = customers.filter((c) => c.status === 'active').length
     const thirtyDaysAgo = new Date()
     thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30)
     const newCustomers = customers.filter((c) => new Date(c.created_at) > thirtyDaysAgo).length
     const totalRevenue = (bookings || [])
-      .filter((b) => b.status === "completed")
+      .filter((b) => b.status === 'completed')
       .reduce((sum, b) => sum + (b.price || 0), 0)
 
     return { totalCustomers, activeCustomers, newCustomers, totalRevenue }
@@ -122,26 +138,29 @@ export function CustomersPageClient({
   const filteredCustomers = useMemo(() => {
     return customers.filter((customer) => {
       const matchesSearch =
-        searchTerm === "" ||
+        searchTerm === '' ||
         customer.first_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
         customer.last_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
         customer.email?.toLowerCase().includes(searchTerm.toLowerCase()) ||
         customer.phone?.includes(searchTerm)
-      const matchesStatus = statusFilter === "all" || customer.status === statusFilter
+      const matchesStatus = statusFilter === 'all' || customer.status === statusFilter
       return matchesSearch && matchesStatus
     })
   }, [customers, searchTerm, statusFilter])
 
-  const hasActiveFilters = searchTerm !== "" || statusFilter !== "all"
+  const hasActiveFilters = searchTerm !== '' || statusFilter !== 'all'
 
   const getStatusBadge = (status: string) => {
-    const config: Record<string, { label: string; variant: "default" | "secondary" | "outline" | "destructive" }> = {
+    const config: Record<
+      string,
+      { label: string; variant: 'default' | 'secondary' | 'outline' | 'destructive' }
+    > = {
       active: {
-        label: "Aktiv",
-        variant: "default",
+        label: 'Aktiv',
+        variant: 'default',
       },
-      inactive: { label: "Inaktiv", variant: "outline" },
-      blocked: { label: "Gesperrt", variant: "destructive" },
+      inactive: { label: 'Inaktiv', variant: 'outline' },
+      blocked: { label: 'Gesperrt', variant: 'destructive' },
     }
     const c = config[status] || config.active
     return <Badge variant={c.variant}>{c.label}</Badge>
@@ -153,7 +172,7 @@ export function CustomersPageClient({
     }
 
     const { data, error } = await supabase
-      .from("customers")
+      .from('customers')
       .insert({
         company_id: companyId,
         salutation: newCustomer.salutation,
@@ -165,7 +184,7 @@ export function CustomersPageClient({
         address: newCustomer.address,
         postal_code: newCustomer.postal_code,
         city: newCustomer.city,
-        status: "active",
+        status: 'active',
       })
       .select()
       .single()
@@ -174,23 +193,23 @@ export function CustomersPageClient({
       mutateCustomers()
       setNewDialogOpen(false)
       setNewCustomer({
-        salutation: "",
-        first_name: "",
-        last_name: "",
-        email: "",
-        phone: "",
-        mobile: "",
-        address: "",
-        postal_code: "",
-        city: "",
-        company_name: "",
-        contact_person: "",
-        business_address: "",
-        business_postal_code: "",
-        business_city: "",
+        salutation: '',
+        first_name: '',
+        last_name: '',
+        email: '',
+        phone: '',
+        mobile: '',
+        address: '',
+        postal_code: '',
+        city: '',
+        company_name: '',
+        contact_person: '',
+        business_address: '',
+        business_postal_code: '',
+        business_city: '',
       })
     } else {
-      toast.error("Fehler beim Hinzufuegen des Kunden")
+      toast.error('Fehler beim Hinzufuegen des Kunden')
     }
   }
 
@@ -209,14 +228,14 @@ export function CustomersPageClient({
           value={stats.totalCustomers}
           subtitle="Alle registrierten Kunden"
           icon={<Users className="h-5 w-5 text-primary" />}
-          onClick={() => setStatusFilter("all")}
+          onClick={() => setStatusFilter('all')}
         />
         <StatsCard
           title="Aktive Kunden"
           value={stats.activeCustomers}
           subtitle="Mit aktivem Status"
           icon={<UserCheck className="h-5 w-5 text-primary" />}
-          onClick={() => setStatusFilter("active")}
+          onClick={() => setStatusFilter('active')}
         />
         <StatsCard
           title="Neukunden (30 Tage)"
@@ -238,8 +257,8 @@ export function CustomersPageClient({
         searchPlaceholder="Suchen nach Name, E-Mail, Telefon..."
         showReset={hasActiveFilters}
         onReset={() => {
-          setSearchTerm("")
-          setStatusFilter("all")
+          setSearchTerm('')
+          setStatusFilter('all')
         }}
       >
         <Select value={statusFilter} onValueChange={setStatusFilter}>
@@ -288,16 +307,19 @@ export function CustomersPageClient({
                         <div className="flex flex-col">
                           <span className="font-medium">
                             {customer.salutation && `${customer.salutation} `}
-                            {customer.first_name} <span className="uppercase">{customer.last_name}</span>
+                            {customer.first_name}{' '}
+                            <span className="uppercase">{customer.last_name}</span>
                           </span>
-                          {customer.email && <span className="text-xs text-muted-foreground">{customer.email}</span>}
+                          {customer.email && (
+                            <span className="text-xs text-muted-foreground">{customer.email}</span>
+                          )}
                         </div>
                       </TableCell>
                       <TableCell className="hidden md:table-cell text-muted-foreground">
-                        {customer.phone || customer.mobile || "-"}
+                        {customer.phone || customer.mobile || '-'}
                       </TableCell>
                       <TableCell className="hidden lg:table-cell text-muted-foreground">
-                        {customer.city || "-"}
+                        {customer.city || '-'}
                       </TableCell>
                       <TableCell>{getStatusBadge(customer.status)}</TableCell>
                       <TableCell>
@@ -368,7 +390,9 @@ export function CustomersPageClient({
                   <Label>NACHNAME *</Label>
                   <Input
                     value={newCustomer.last_name}
-                    onChange={(e) => setNewCustomer({ ...newCustomer, last_name: e.target.value.toUpperCase() })}
+                    onChange={(e) =>
+                      setNewCustomer({ ...newCustomer, last_name: e.target.value.toUpperCase() })
+                    }
                     className="rounded-xl uppercase"
                   />
                 </div>
@@ -409,7 +433,9 @@ export function CustomersPageClient({
                   <Label>PLZ</Label>
                   <Input
                     value={newCustomer.postal_code}
-                    onChange={(e) => setNewCustomer({ ...newCustomer, postal_code: e.target.value })}
+                    onChange={(e) =>
+                      setNewCustomer({ ...newCustomer, postal_code: e.target.value })
+                    }
                     maxLength={VALIDATION_RULES.postalCode.maxLength}
                     className="rounded-xl"
                   />
@@ -438,7 +464,9 @@ export function CustomersPageClient({
                 <Label>Ansprechpartner/in</Label>
                 <Input
                   value={newCustomer.contact_person}
-                  onChange={(e) => setNewCustomer({ ...newCustomer, contact_person: e.target.value })}
+                  onChange={(e) =>
+                    setNewCustomer({ ...newCustomer, contact_person: e.target.value })
+                  }
                   className="rounded-xl"
                 />
               </div>
@@ -446,7 +474,9 @@ export function CustomersPageClient({
                 <Label>Geschaeftsadresse</Label>
                 <Input
                   value={newCustomer.business_address}
-                  onChange={(e) => setNewCustomer({ ...newCustomer, business_address: e.target.value })}
+                  onChange={(e) =>
+                    setNewCustomer({ ...newCustomer, business_address: e.target.value })
+                  }
                   className="rounded-xl"
                 />
               </div>
@@ -455,7 +485,9 @@ export function CustomersPageClient({
                   <Label>PLZ</Label>
                   <Input
                     value={newCustomer.business_postal_code}
-                    onChange={(e) => setNewCustomer({ ...newCustomer, business_postal_code: e.target.value })}
+                    onChange={(e) =>
+                      setNewCustomer({ ...newCustomer, business_postal_code: e.target.value })
+                    }
                     maxLength={5}
                     className="rounded-xl"
                   />
@@ -464,7 +496,9 @@ export function CustomersPageClient({
                   <Label>Ort</Label>
                   <Input
                     value={newCustomer.business_city}
-                    onChange={(e) => setNewCustomer({ ...newCustomer, business_city: e.target.value })}
+                    onChange={(e) =>
+                      setNewCustomer({ ...newCustomer, business_city: e.target.value })
+                    }
                     className="rounded-xl"
                   />
                 </div>
@@ -473,7 +507,11 @@ export function CustomersPageClient({
           </Tabs>
 
           <DialogFooter className="mt-6">
-            <Button variant="outline" onClick={() => setNewDialogOpen(false)} className="rounded-xl">
+            <Button
+              variant="outline"
+              onClick={() => setNewDialogOpen(false)}
+              className="rounded-xl"
+            >
               Abbrechen
             </Button>
             <Button onClick={handleCreateCustomer} className="rounded-xl">

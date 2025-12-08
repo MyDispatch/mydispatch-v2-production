@@ -168,8 +168,6 @@ async function analyzeImports(
   rootDir: string
 ): Promise<{ patterns: string[]; commonImports: string[] }> {
   const patterns: string[] = []
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  void commonImports
   const importCounts: Record<string, number> = {}
   const componentFiles = await findFiles(rootDir, /\.(tsx|jsx|ts|js)$/, [
     'node_modules',

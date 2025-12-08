@@ -1,34 +1,34 @@
-"use client"
+'use client'
 
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
-import { Bell, Check, Car, Clock } from "lucide-react"
-import Link from "next/link"
+import { Card, CardContent } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
+import { Badge } from '@/components/ui/badge'
+import { Bell, Check, Car, Clock } from 'lucide-react'
+import Link from 'next/link'
 
 const notifications = [
   {
     id: 1,
-    type: "booking",
-    title: "Fahrt bestätigt",
-    message: "Ihre Fahrt am 28.11.2025 um 14:00 Uhr wurde bestätigt.",
-    time: "Vor 2 Stunden",
+    type: 'booking',
+    title: 'Fahrt bestätigt',
+    message: 'Ihre Fahrt am 28.11.2025 um 14:00 Uhr wurde bestätigt.',
+    time: 'Vor 2 Stunden',
     read: false,
   },
   {
     id: 2,
-    type: "driver",
-    title: "Fahrer zugewiesen",
-    message: "Max Mustermann wurde als Fahrer für Ihre nächste Fahrt zugewiesen.",
-    time: "Vor 5 Stunden",
+    type: 'driver',
+    title: 'Fahrer zugewiesen',
+    message: 'Max Mustermann wurde als Fahrer für Ihre nächste Fahrt zugewiesen.',
+    time: 'Vor 5 Stunden',
     read: false,
   },
   {
     id: 3,
-    type: "reminder",
-    title: "Erinnerung",
-    message: "Ihre Fahrt beginnt in 24 Stunden.",
-    time: "Gestern",
+    type: 'reminder',
+    title: 'Erinnerung',
+    message: 'Ihre Fahrt beginnt in 24 Stunden.',
+    time: 'Gestern',
     read: true,
   },
 ]
@@ -43,10 +43,16 @@ export default function KundenPortalBenachrichtigungenPage() {
             MyDispatch Kundenportal
           </Link>
           <nav className="flex items-center gap-5">
-            <Link href="/kunden-portal" className="text-sm text-muted-foreground hover:text-foreground">
+            <Link
+              href="/kunden-portal"
+              className="text-sm text-muted-foreground hover:text-foreground"
+            >
               Übersicht
             </Link>
-            <Link href="/kunden-portal/benachrichtigungen" className="text-sm font-medium text-foreground">
+            <Link
+              href="/kunden-portal/benachrichtigungen"
+              className="text-sm font-medium text-foreground"
+            >
               Benachrichtigungen
             </Link>
           </nav>
@@ -68,19 +74,23 @@ export default function KundenPortalBenachrichtigungenPage() {
 
           <div className="space-y-4">
             {notifications.map((notification) => (
-              <Card key={notification.id} className={notification.read ? "opacity-60" : ""}>
+              <Card key={notification.id} className={notification.read ? 'opacity-60' : ''}>
                 <CardContent className="p-4">
                   <div className="flex items-start gap-5">
                     <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
-                      {notification.type === "booking" && <Car className="h-5 w-5 text-primary" />}
-                      {notification.type === "driver" && <Bell className="h-5 w-5 text-primary" />}
-                      {notification.type === "reminder" && <Clock className="h-5 w-5 text-primary" />}
+                      {notification.type === 'booking' && <Car className="h-5 w-5 text-primary" />}
+                      {notification.type === 'driver' && <Bell className="h-5 w-5 text-primary" />}
+                      {notification.type === 'reminder' && (
+                        <Clock className="h-5 w-5 text-primary" />
+                      )}
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2">
                         <h3 className="font-semibold">{notification.title}</h3>
                         {!notification.read && (
-                          <Badge variant="default" className="text-xs">Neu</Badge>
+                          <Badge variant="default" className="text-xs">
+                            Neu
+                          </Badge>
                         )}
                       </div>
                       <p className="text-sm text-muted-foreground mt-1">{notification.message}</p>

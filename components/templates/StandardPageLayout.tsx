@@ -1,14 +1,14 @@
-"use client"
+'use client'
 
-import type React from "react"
-import type { ReactNode } from "react"
-import { SEOHead } from "@/components/shared/SEOHead"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { V28Button } from "@/components/design-system/V28Button"
-import { Input } from "@/lib/compat"
-import { Badge } from "@/components/ui/badge"
-import { format } from "date-fns"
-import { de } from "date-fns/locale"
+import type React from 'react'
+import type { ReactNode } from 'react'
+import { SEOHead } from '@/components/shared/SEOHead'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { V28Button } from '@/components/design-system/V28Button'
+import { Input } from '@/lib/compat'
+import { Badge } from '@/components/ui/badge'
+import { format } from 'date-fns'
+import { de } from 'date-fns/locale'
 
 interface StatCard {
   label: string
@@ -24,7 +24,7 @@ interface StandardPageLayoutProps {
   canonical?: string
 
   // Background (V28.1 Premium)
-  background?: "white" | "canvas" | "orbs-light"
+  background?: 'white' | 'canvas' | 'orbs-light'
 
   // Hero Section (optional)
   heroIcon?: ReactNode
@@ -136,20 +136,21 @@ export function StandardPageLayout({
   title,
   description,
   canonical,
-  background = "canvas",
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  background = 'canvas',
   heroIcon,
   heroTitle,
   heroSubtitle,
   heroBadge,
   subtitle,
   onCreateNew,
-  createButtonLabel = "Neu erstellen",
+  createButtonLabel = 'Neu erstellen',
   createButtonDisabled = false,
   headerExtra,
   stats,
   searchValue,
   onSearchChange,
-  searchPlaceholder = "Suchen...",
+  searchPlaceholder = 'Suchen...',
   onShowArchivedToggle,
   filterComponents,
   children,
@@ -163,14 +164,20 @@ export function StandardPageLayout({
     <>
       <SEOHead title={title} description={description} canonical={canonical} />
 
-      <div className={`space-y-6 font-sans ${className || ""}`} style={style}>
+      <div className={`space-y-6 font-sans ${className || ''}`} style={style}>
         {/* HERO-BEREICH - Optional, Tailwind CSS Design */}
         {heroIcon && (
           <div className="relative w-full h-[200px] sm:h-[250px] lg:h-[300px] mb-6 rounded-xl overflow-hidden bg-linear-to-br from-primary via-primary/80 to-secondary/30 shadow-lg">
             <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-4">
-              <div className="mb-4 p-6 rounded-full bg-foreground/10 backdrop-blur-sm">{heroIcon}</div>
-              <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-foreground mb-2">{heroTitle || title}</h2>
-              <p className="text-sm sm:text-base text-foreground/80 max-w-2xl">{heroSubtitle || description}</p>
+              <div className="mb-4 p-6 rounded-full bg-foreground/10 backdrop-blur-sm">
+                {heroIcon}
+              </div>
+              <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-foreground mb-2">
+                {heroTitle || title}
+              </h2>
+              <p className="text-sm sm:text-base text-foreground/80 max-w-2xl">
+                {heroSubtitle || description}
+              </p>
               {heroBadge && <div className="mt-3">{heroBadge}</div>}
             </div>
             <div className="absolute inset-0 bg-linear-to-t from-background/20 to-transparent pointer-events-none" />
@@ -181,7 +188,9 @@ export function StandardPageLayout({
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-5">
           <div>
             <h1 className="text-2xl sm:text-3xl font-bold text-foreground">{title}</h1>
-            {subtitle && <p className="text-sm sm:text-base text-muted-foreground mt-1">{subtitle}</p>}
+            {subtitle && (
+              <p className="text-sm sm:text-base text-muted-foreground mt-1">{subtitle}</p>
+            )}
           </div>
 
           {/* MOBILE: Button anzeigen */}
@@ -203,9 +212,11 @@ export function StandardPageLayout({
           <div className="hidden lg:flex items-center gap-5">
             {/* Datum & Zeit */}
             <div className="flex flex-col items-end">
-              <span className="text-xl font-bold tabular-nums text-foreground">{format(new Date(), "HH:mm:ss")}</span>
+              <span className="text-xl font-bold tabular-nums text-foreground">
+                {format(new Date(), 'HH:mm:ss')}
+              </span>
               <span className="text-xs font-semibold text-muted-foreground">
-                {format(new Date(), "EEEE, dd. MMMM yyyy", { locale: de })}
+                {format(new Date(), 'EEEE, dd. MMMM yyyy', { locale: de })}
               </span>
             </div>
 
@@ -229,7 +240,7 @@ export function StandardPageLayout({
                   <div className="flex items-center justify-between">
                     <div>
                       <p className="text-sm text-muted-foreground">{stat.label}</p>
-                      <p className={`text-2xl font-bold ${stat.className || ""}`}>{stat.value}</p>
+                      <p className={`text-2xl font-bold ${stat.className || ''}`}>{stat.value}</p>
                     </div>
                     <div className="h-4 w-4 text-muted-foreground">{stat.icon}</div>
                   </div>
@@ -273,7 +284,9 @@ export function StandardPageLayout({
                   </V28Button>
                 )}
               </div>
-              {filterComponents && <div className="flex items-center gap-2">{filterComponents}</div>}
+              {filterComponents && (
+                <div className="flex items-center gap-2">{filterComponents}</div>
+              )}
             </div>
           </CardHeader>
 
@@ -282,7 +295,9 @@ export function StandardPageLayout({
 
         {/* FOOTER - Optional */}
         {footerContent && (
-          <div className="bg-muted/50 p-4 rounded-xl text-xs sm:text-sm text-muted-foreground">{footerContent}</div>
+          <div className="bg-muted/50 p-4 rounded-xl text-xs sm:text-sm text-muted-foreground">
+            {footerContent}
+          </div>
         )}
       </div>
     </>

@@ -1,11 +1,11 @@
-"use client"
+'use client'
 
-import { useState } from "react"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { MainLayout } from "@/components/layout/MainLayout"
+import { useState } from 'react'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
+import { Badge } from '@/components/ui/badge'
+// import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs" - Reserved for future implementation
+import { MainLayout } from '@/components/layout/MainLayout'
 import {
   Building2,
   Users,
@@ -13,19 +13,12 @@ import {
   TrendingUp,
   DollarSign,
   Calendar,
-  Mail,
-  Phone,
-  CheckCircle,
-  XCircle,
-  Clock,
-  Send,
-  Edit,
-  Eye,
+  CheckCircle2,
   RotateCcw,
-} from "lucide-react"
-import { ContactRequestsManager } from "./ContactRequestsManager"
-import { format } from "date-fns"
-import { de } from "date-fns/locale"
+} from 'lucide-react'
+import { ContactRequestsManager } from './ContactRequestsManager'
+import { format } from 'date-fns'
+import { de } from 'date-fns/locale'
 
 interface Company {
   id: string
@@ -139,13 +132,13 @@ export function MasterDashboard({
   stats,
   revenuePerCompany,
 }: MasterDashboardProps) {
-  const [viewMode, setViewMode] = useState<"technical" | "operator">("technical")
+  const [viewMode, setViewMode] = useState<'technical' | 'operator'>('technical')
   const [isFlipping, setIsFlipping] = useState(false)
 
   const handleFlip = () => {
     setIsFlipping(true)
     setTimeout(() => {
-      setViewMode(viewMode === "technical" ? "operator" : "technical")
+      setViewMode(viewMode === 'technical' ? 'operator' : 'technical')
       setIsFlipping(false)
     }, 300)
   }
@@ -158,7 +151,7 @@ export function MasterDashboard({
           <div>
             <h1 className="text-4xl font-bold text-foreground">MyDispatch Master Dashboard</h1>
             <p className="text-muted-foreground mt-1">
-              {viewMode === "technical" ? "Technische Übersicht" : "Betreiber-Übersicht"}
+              {viewMode === 'technical' ? 'Technische Übersicht' : 'Betreiber-Übersicht'}
             </p>
           </div>
           <Button
@@ -167,13 +160,17 @@ export function MasterDashboard({
             size="lg"
             className="gap-2 rounded-xl relative overflow-hidden group"
           >
-            <RotateCcw className={`h-5 w-5 transition-transform duration-300 ${isFlipping ? "rotate-180" : ""}`} />
+            <RotateCcw
+              className={`h-5 w-5 transition-transform duration-300 ${
+                isFlipping ? 'rotate-180' : ''
+              }`}
+            />
             <span className="relative z-10">
-              Zu {viewMode === "technical" ? "Betreiber" : "Technisch"}-Ansicht wechseln
+              Zu {viewMode === 'technical' ? 'Betreiber' : 'Technisch'}-Ansicht wechseln
             </span>
             <div
-              className={`absolute inset-0 bg-gradient-to-r from-primary/20 to-primary/40 transition-opacity duration-300 ${
-                isFlipping ? "opacity-100" : "opacity-0"
+              className={`absolute inset-0 bg-linear-to-r from-primary/20 to-primary/40 transition-opacity duration-300 ${
+                isFlipping ? 'opacity-100' : 'opacity-0'
               }`}
             />
           </Button>
@@ -182,10 +179,10 @@ export function MasterDashboard({
         {/* Flip-Animation Container */}
         <div
           className={`relative transition-all duration-500 ease-in-out ${
-            isFlipping ? "opacity-0 transform scale-95" : "opacity-100 transform scale-100"
+            isFlipping ? 'opacity-0 transform scale-95' : 'opacity-100 transform scale-100'
           }`}
         >
-          {viewMode === "technical" ? (
+          {viewMode === 'technical' ? (
             <TechnicalDashboard
               companies={companies}
               stats={stats}
@@ -245,7 +242,9 @@ function TechnicalDashboard({
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-muted-foreground">Aktive Abonnements</p>
-                <p className="text-3xl font-bold text-foreground mt-1">{stats.activeSubscriptions}</p>
+                <p className="text-3xl font-bold text-foreground mt-1">
+                  {stats.activeSubscriptions}
+                </p>
               </div>
               <CheckCircle className="h-10 w-10 text-success opacity-20" />
             </div>
@@ -258,7 +257,7 @@ function TechnicalDashboard({
               <div>
                 <p className="text-sm text-muted-foreground">Gesamt Umsatz</p>
                 <p className="text-3xl font-bold text-foreground mt-1">
-                  {stats.totalRevenue.toLocaleString("de-DE", { minimumFractionDigits: 2 })} €
+                  {stats.totalRevenue.toLocaleString('de-DE', { minimumFractionDigits: 2 })} €
                 </p>
               </div>
               <DollarSign className="h-10 w-10 text-primary opacity-20" />
@@ -290,16 +289,27 @@ function TechnicalDashboard({
             <table className="w-full">
               <thead>
                 <tr className="border-b border-border">
-                  <th className="text-left p-3 text-sm font-medium text-muted-foreground">Unternehmen</th>
-                  <th className="text-left p-3 text-sm font-medium text-muted-foreground">E-Mail</th>
+                  <th className="text-left p-3 text-sm font-medium text-muted-foreground">
+                    Unternehmen
+                  </th>
+                  <th className="text-left p-3 text-sm font-medium text-muted-foreground">
+                    E-Mail
+                  </th>
                   <th className="text-left p-3 text-sm font-medium text-muted-foreground">Tarif</th>
-                  <th className="text-left p-3 text-sm font-medium text-muted-foreground">Status</th>
-                  <th className="text-left p-3 text-sm font-medium text-muted-foreground">Registriert</th>
+                  <th className="text-left p-3 text-sm font-medium text-muted-foreground">
+                    Status
+                  </th>
+                  <th className="text-left p-3 text-sm font-medium text-muted-foreground">
+                    Registriert
+                  </th>
                 </tr>
               </thead>
               <tbody>
                 {companies.map((company) => (
-                  <tr key={company.id} className="border-b border-border hover:bg-accent/30 transition-colors">
+                  <tr
+                    key={company.id}
+                    className="border-b border-border hover:bg-accent/30 transition-colors"
+                  >
                     <td className="p-3 font-medium">{company.name}</td>
                     <td className="p-3 text-sm text-muted-foreground">{company.email}</td>
                     <td className="p-3">
@@ -309,14 +319,14 @@ function TechnicalDashboard({
                     </td>
                     <td className="p-3">
                       <Badge
-                        variant={company.subscription_status === "active" ? "default" : "secondary"}
+                        variant={company.subscription_status === 'active' ? 'default' : 'secondary'}
                         className="capitalize"
                       >
                         {company.subscription_status}
                       </Badge>
                     </td>
                     <td className="p-3 text-sm text-muted-foreground">
-                      {format(new Date(company.created_at), "dd.MM.yyyy", { locale: de })}
+                      {format(new Date(company.created_at), 'dd.MM.yyyy', { locale: de })}
                     </td>
                   </tr>
                 ))}
@@ -338,13 +348,16 @@ function TechnicalDashboard({
               .sort((a, b) => b.revenue - a.revenue)
               .slice(0, 10)
               .map((item) => (
-                <div key={item.companyId} className="flex items-center justify-between p-3 rounded-xl bg-muted">
+                <div
+                  key={item.companyId}
+                  className="flex items-center justify-between p-3 rounded-xl bg-muted"
+                >
                   <div>
                     <p className="font-medium">{item.companyName}</p>
                     <p className="text-sm text-muted-foreground">{item.invoiceCount} Rechnungen</p>
                   </div>
                   <p className="text-lg font-bold text-primary">
-                    {item.revenue.toLocaleString("de-DE", { minimumFractionDigits: 2 })} €
+                    {item.revenue.toLocaleString('de-DE', { minimumFractionDigits: 2 })} €
                   </p>
                 </div>
               ))}
@@ -382,7 +395,9 @@ function OperatorDashboard({
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-muted-foreground">Offene Anfragen</p>
-                <p className="text-3xl font-bold text-foreground mt-1">{stats.pendingContactRequests}</p>
+                <p className="text-3xl font-bold text-foreground mt-1">
+                  {stats.pendingContactRequests}
+                </p>
               </div>
               <MessageSquare className="h-10 w-10 text-warning opacity-20" />
             </div>
@@ -407,7 +422,7 @@ function OperatorDashboard({
               <div>
                 <p className="text-sm text-muted-foreground">Gesamt Umsatz</p>
                 <p className="text-3xl font-bold text-foreground mt-1">
-                  {stats.totalRevenue.toLocaleString("de-DE", { minimumFractionDigits: 2 })} €
+                  {stats.totalRevenue.toLocaleString('de-DE', { minimumFractionDigits: 2 })} €
                 </p>
               </div>
               <TrendingUp className="h-10 w-10 text-success opacity-20" />
@@ -420,7 +435,9 @@ function OperatorDashboard({
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-muted-foreground">Aktive Unternehmen</p>
-                <p className="text-3xl font-bold text-foreground mt-1">{stats.activeSubscriptions}</p>
+                <p className="text-3xl font-bold text-foreground mt-1">
+                  {stats.activeSubscriptions}
+                </p>
               </div>
               <Building2 className="h-10 w-10 text-primary opacity-20" />
             </div>
@@ -436,7 +453,8 @@ function OperatorDashboard({
             Kontaktanfragen & Support-Anfragen
           </CardTitle>
           <CardDescription>
-            Verwalten Sie alle Support-Anfragen und Webseiten-Anfragen. Beantworten und bearbeiten Sie Anfragen.
+            Verwalten Sie alle Support-Anfragen und Webseiten-Anfragen. Beantworten und bearbeiten
+            Sie Anfragen.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -456,18 +474,25 @@ function OperatorDashboard({
               <thead>
                 <tr className="border-b border-border">
                   <th className="text-left p-3 text-sm font-medium text-muted-foreground">Name</th>
-                  <th className="text-left p-3 text-sm font-medium text-muted-foreground">E-Mail</th>
-                  <th className="text-left p-3 text-sm font-medium text-muted-foreground">Unternehmen</th>
+                  <th className="text-left p-3 text-sm font-medium text-muted-foreground">
+                    E-Mail
+                  </th>
+                  <th className="text-left p-3 text-sm font-medium text-muted-foreground">
+                    Unternehmen
+                  </th>
                 </tr>
               </thead>
               <tbody>
                 {customers.slice(0, 20).map((customer) => (
-                  <tr key={customer.id} className="border-b border-border hover:bg-accent/30 transition-colors">
+                  <tr
+                    key={customer.id}
+                    className="border-b border-border hover:bg-accent/30 transition-colors"
+                  >
                     <td className="p-3 font-medium">
                       {customer.first_name} {customer.last_name}
                     </td>
                     <td className="p-3 text-sm text-muted-foreground">{customer.email}</td>
-                    <td className="p-3 text-sm">{customer.company?.name || "N/A"}</td>
+                    <td className="p-3 text-sm">{customer.company?.name || 'N/A'}</td>
                   </tr>
                 ))}
               </tbody>
@@ -487,20 +512,26 @@ function OperatorDashboard({
             {revenuePerCompany
               .sort((a, b) => b.revenue - a.revenue)
               .map((item) => (
-                <div key={item.companyId} className="flex items-center justify-between p-4 rounded-xl border border-border">
+                <div
+                  key={item.companyId}
+                  className="flex items-center justify-between p-4 rounded-xl border border-border"
+                >
                   <div className="flex-1">
                     <p className="font-semibold text-lg">{item.companyName}</p>
                     <p className="text-sm text-muted-foreground mt-1">
-                      {item.invoiceCount} Rechnung{item.invoiceCount !== 1 ? "en" : ""} • Durchschnitt:{" "}
+                      {item.invoiceCount} Rechnung{item.invoiceCount !== 1 ? 'en' : ''} •
+                      Durchschnitt:{' '}
                       {item.invoiceCount > 0
-                        ? (item.revenue / item.invoiceCount).toLocaleString("de-DE", { minimumFractionDigits: 2 })
-                        : 0}{" "}
+                        ? (item.revenue / item.invoiceCount).toLocaleString('de-DE', {
+                            minimumFractionDigits: 2,
+                          })
+                        : 0}{' '}
                       €
                     </p>
                   </div>
                   <div className="text-right">
                     <p className="text-2xl font-bold text-primary">
-                      {item.revenue.toLocaleString("de-DE", { minimumFractionDigits: 2 })} €
+                      {item.revenue.toLocaleString('de-DE', { minimumFractionDigits: 2 })} €
                     </p>
                   </div>
                 </div>
@@ -511,4 +542,3 @@ function OperatorDashboard({
     </div>
   )
 }
-

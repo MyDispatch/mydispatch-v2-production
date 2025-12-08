@@ -1,12 +1,12 @@
-"use client"
+'use client'
 
-import { useState } from "react"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
-import { Textarea } from "@/components/ui/textarea"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
+import { useState } from 'react'
+import { Card, CardContent } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
+import { Badge } from '@/components/ui/badge'
+import { Textarea } from '@/components/ui/textarea'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
 import {
   Dialog,
   DialogContent,
@@ -14,32 +14,31 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog"
+} from '@/components/ui/dialog'
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { createClient } from "@/lib/supabase/client"
-import { toast } from "sonner"
+} from '@/components/ui/select'
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { createClient } from '@/lib/supabase/client'
+import { toast } from 'sonner'
 import {
   MessageSquare,
   Mail,
   Phone,
-  CheckCircle,
-  XCircle,
+  CheckCircle2,
   Clock,
   Send,
   Eye,
   Edit,
   Building2,
   Calendar,
-} from "lucide-react"
-import { format } from "date-fns"
-import { de } from "date-fns/locale"
+} from 'lucide-react'
+import { format } from 'date-fns'
+import { de } from 'date-fns/locale'
 
 interface ContactRequest {
   id: string
@@ -62,21 +61,23 @@ interface ContactRequestsManagerProps {
   contactRequests: ContactRequest[]
 }
 
-export function ContactRequestsManager({ contactRequests: initialRequests }: ContactRequestsManagerProps) {
+export function ContactRequestsManager({
+  contactRequests: initialRequests,
+}: ContactRequestsManagerProps) {
   const [contactRequests, setContactRequests] = useState(initialRequests)
   const [selectedRequest, setSelectedRequest] = useState<ContactRequest | null>(null)
   const [isDialogOpen, setIsDialogOpen] = useState(false)
   const [isResponding, setIsResponding] = useState(false)
-  const [responseText, setResponseText] = useState("")
-  const [responseSubject, setResponseSubject] = useState("")
-  const [filter, setFilter] = useState<"all" | "new" | "in_progress" | "resolved">("all")
+  const [responseText, setResponseText] = useState('')
+  const [responseSubject, setResponseSubject] = useState('')
+  const [filter, setFilter] = useState<'all' | 'new' | 'in_progress' | 'resolved'>('all')
   const supabase = createClient()
 
   const filteredRequests = contactRequests.filter((req) => {
-    if (filter === "all") return true
-    if (filter === "new") return req.status === "new"
-    if (filter === "in_progress") return req.status === "in_progress"
-    if (filter === "resolved") return req.status === "resolved"
+    if (filter === 'all') return true
+    if (filter === 'new') return req.status === 'new'
+    if (filter === 'in_progress') return req.status === 'in_progress'
+    if (filter === 'resolved') return req.status === 'resolved'
     return true
   })
 
@@ -89,27 +90,31 @@ export function ContactRequestsManager({ contactRequests: initialRequests }: Con
   const handleUpdateStatus = async (requestId: string, newStatus: string) => {
     try {
       const { error } = await supabase
-        .from("contact_requests")
+        .from('contact_requests')
         .update({
           status: newStatus,
           updated_at: new Date().toISOString(),
         })
-        .eq("id", requestId)
+        .eq('id', requestId)
 
       if (error) throw error
 
       setContactRequests((prev) =>
-        prev.map((req) => (req.id === requestId ? { ...req, status: newStatus, updated_at: new Date().toISOString() } : req)),
+        prev.map((req) =>
+          req.id === requestId
+            ? { ...req, status: newStatus, updated_at: new Date().toISOString() }
+            : req
+        )
       )
 
-      toast.success("Status erfolgreich aktualisiert", {
-        description: "Der Status der Kontaktanfrage wurde geändert.",
+      toast.success('Status erfolgreich aktualisiert', {
+        description: 'Der Status der Kontaktanfrage wurde geändert.',
         duration: 4000,
       })
     } catch (error) {
-      console.error("Error updating status:", error)
-      toast.error("Fehler beim Aktualisieren des Status", {
-        description: "Bitte versuchen Sie es erneut oder kontaktieren Sie den Support.",
+      console.error('Error updating status:', error)
+      toast.error('Fehler beim Aktualisieren des Status', {
+        description: 'Bitte versuchen Sie es erneut oder kontaktieren Sie den Support.',
         duration: 5000,
       })
     }
@@ -117,8 +122,8 @@ export function ContactRequestsManager({ contactRequests: initialRequests }: Con
 
   const handleSendResponse = async () => {
     if (!selectedRequest || !responseText.trim()) {
-      toast.error("Bitte geben Sie eine Antwort ein", {
-        description: "Die Antwort ist erforderlich, um auf die Kontaktanfrage zu antworten.",
+      toast.error('Bitte geben Sie eine Antwort ein', {
+        description: 'Die Antwort ist erforderlich, um auf die Kontaktanfrage zu antworten.',
         duration: 5000,
       })
       return
@@ -129,21 +134,21 @@ export function ContactRequestsManager({ contactRequests: initialRequests }: Con
     try {
       // Update request with response
       const { error: updateError } = await supabase
-        .from("contact_requests")
+        .from('contact_requests')
         .update({
-          status: "resolved",
+          status: 'resolved',
           response: responseText,
           responded_at: new Date().toISOString(),
           updated_at: new Date().toISOString(),
         })
-        .eq("id", selectedRequest.id)
+        .eq('id', selectedRequest.id)
 
       if (updateError) throw updateError
 
       // Send email response (via API route)
-      const { error: emailError } = await fetch("/api/contact/respond", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
+      const { error: emailError } = await fetch('/api/contact/respond', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           requestId: selectedRequest.id,
           to: selectedRequest.email,
@@ -153,7 +158,7 @@ export function ContactRequestsManager({ contactRequests: initialRequests }: Con
       }).then((res) => res.json())
 
       if (emailError) {
-        console.warn("Email sending failed, but request was updated:", emailError)
+        console.warn('Email sending failed, but request was updated:', emailError)
       }
 
       // Update local state
@@ -162,23 +167,23 @@ export function ContactRequestsManager({ contactRequests: initialRequests }: Con
           req.id === selectedRequest.id
             ? {
                 ...req,
-                status: "resolved",
+                status: 'resolved',
                 response: responseText,
                 responded_at: new Date().toISOString(),
                 updated_at: new Date().toISOString(),
               }
-            : req,
-        ),
+            : req
+        )
       )
 
-      toast.success("Antwort erfolgreich gesendet")
+      toast.success('Antwort erfolgreich gesendet')
       setIsDialogOpen(false)
-      setResponseText("")
-      setResponseSubject("")
+      setResponseText('')
+      setResponseSubject('')
       setSelectedRequest(null)
     } catch (error) {
-      console.error("Error sending response:", error)
-      toast.error("Fehler beim Senden der Antwort")
+      console.error('Error sending response:', error)
+      toast.error('Fehler beim Senden der Antwort')
     } finally {
       setIsResponding(false)
     }
@@ -186,21 +191,21 @@ export function ContactRequestsManager({ contactRequests: initialRequests }: Con
 
   const getStatusBadge = (status: string) => {
     switch (status) {
-      case "new":
+      case 'new':
         return (
           <Badge variant="outline" className="bg-warning/10 text-warning border-warning">
             <Clock className="h-3 w-3 mr-1" />
             Neu
           </Badge>
         )
-      case "in_progress":
+      case 'in_progress':
         return (
           <Badge variant="outline" className="bg-info/10 text-info border-info">
             <Edit className="h-3 w-3 mr-1" />
             In Bearbeitung
           </Badge>
         )
-      case "resolved":
+      case 'resolved':
         return (
           <Badge variant="outline" className="bg-success/10 text-success border-success">
             <CheckCircle className="h-3 w-3 mr-1" />
@@ -214,16 +219,16 @@ export function ContactRequestsManager({ contactRequests: initialRequests }: Con
 
   const getTypeLabel = (type: string) => {
     switch (type) {
-      case "general":
-        return "Allgemein"
-      case "support":
-        return "Support"
-      case "demo":
-        return "Demo-Anfrage"
-      case "partnership":
-        return "Partnerschaft"
-      case "tenant_contact":
-        return "Kunden-Kontakt"
+      case 'general':
+        return 'Allgemein'
+      case 'support':
+        return 'Support'
+      case 'demo':
+        return 'Demo-Anfrage'
+      case 'partnership':
+        return 'Partnerschaft'
+      case 'tenant_contact':
+        return 'Kunden-Kontakt'
       default:
         return type
     }
@@ -236,13 +241,13 @@ export function ContactRequestsManager({ contactRequests: initialRequests }: Con
         <TabsList>
           <TabsTrigger value="all">Alle ({contactRequests.length})</TabsTrigger>
           <TabsTrigger value="new">
-            Neu ({contactRequests.filter((r) => r.status === "new").length})
+            Neu ({contactRequests.filter((r) => r.status === 'new').length})
           </TabsTrigger>
           <TabsTrigger value="in_progress">
-            In Bearbeitung ({contactRequests.filter((r) => r.status === "in_progress").length})
+            In Bearbeitung ({contactRequests.filter((r) => r.status === 'in_progress').length})
           </TabsTrigger>
           <TabsTrigger value="resolved">
-            Erledigt ({contactRequests.filter((r) => r.status === "resolved").length})
+            Erledigt ({contactRequests.filter((r) => r.status === 'resolved').length})
           </TabsTrigger>
         </TabsList>
       </Tabs>
@@ -256,7 +261,10 @@ export function ContactRequestsManager({ contactRequests: initialRequests }: Con
           </div>
         ) : (
           filteredRequests.map((request) => (
-            <Card key={request.id} className="border-border hover:border-primary/50 transition-colors">
+            <Card
+              key={request.id}
+              className="border-border hover:border-primary/50 transition-colors"
+            >
               <CardContent className="p-4">
                 <div className="flex items-start justify-between gap-5">
                   <div className="flex-1 space-y-2">
@@ -286,7 +294,7 @@ export function ContactRequestsManager({ contactRequests: initialRequests }: Con
                       )}
                       <div className="flex items-center gap-1">
                         <Calendar className="h-4 w-4" />
-                        {format(new Date(request.created_at), "dd.MM.yyyy HH:mm", { locale: de })}
+                        {format(new Date(request.created_at), 'dd.MM.yyyy HH:mm', { locale: de })}
                       </div>
                     </div>
                     <p className="text-sm text-foreground line-clamp-2">{request.message}</p>
@@ -296,7 +304,10 @@ export function ContactRequestsManager({ contactRequests: initialRequests }: Con
                         <p className="text-sm text-foreground">{request.response}</p>
                         {request.responded_at && (
                           <p className="text-xs text-muted-foreground mt-2">
-                            Beantwortet am: {format(new Date(request.responded_at), "dd.MM.yyyy HH:mm", { locale: de })}
+                            Beantwortet am:{' '}
+                            {format(new Date(request.responded_at), 'dd.MM.yyyy HH:mm', {
+                              locale: de,
+                            })}
                           </p>
                         )}
                       </div>
@@ -312,7 +323,7 @@ export function ContactRequestsManager({ contactRequests: initialRequests }: Con
                       <Eye className="h-4 w-4" />
                       Details
                     </Button>
-                    {request.status !== "resolved" && (
+                    {request.status !== 'resolved' && (
                       <Select
                         value={request.status}
                         onValueChange={(value) => handleUpdateStatus(request.id, value)}
@@ -355,10 +366,15 @@ export function ContactRequestsManager({ contactRequests: initialRequests }: Con
             <div className="space-y-4">
               {/* Original Message */}
               <div className="p-4 rounded-xl bg-muted border border-border">
-                <Label className="text-xs font-medium text-muted-foreground mb-2 block">Original-Nachricht:</Label>
-                <p className="text-sm text-foreground whitespace-pre-wrap">{selectedRequest.message}</p>
+                <Label className="text-xs font-medium text-muted-foreground mb-2 block">
+                  Original-Nachricht:
+                </Label>
+                <p className="text-sm text-foreground whitespace-pre-wrap">
+                  {selectedRequest.message}
+                </p>
                 <p className="text-xs text-muted-foreground mt-2">
-                  Erhalten am: {format(new Date(selectedRequest.created_at), "dd.MM.yyyy HH:mm", { locale: de })}
+                  Erhalten am:{' '}
+                  {format(new Date(selectedRequest.created_at), 'dd.MM.yyyy HH:mm', { locale: de })}
                 </p>
               </div>
 
@@ -392,7 +408,11 @@ export function ContactRequestsManager({ contactRequests: initialRequests }: Con
             <Button variant="outline" onClick={() => setIsDialogOpen(false)}>
               Abbrechen
             </Button>
-            <Button onClick={handleSendResponse} disabled={isResponding || !responseText.trim()} className="gap-2">
+            <Button
+              onClick={handleSendResponse}
+              disabled={isResponding || !responseText.trim()}
+              className="gap-2"
+            >
               {isResponding ? (
                 <>
                   <Clock className="h-4 w-4 animate-spin" />
@@ -411,4 +431,3 @@ export function ContactRequestsManager({ contactRequests: initialRequests }: Con
     </div>
   )
 }
-

@@ -1,18 +1,24 @@
-"use client"
+'use client'
 
-import { useState, useRef } from "react"
-import { useSearchParams } from "next/navigation"
-import { createClient } from "@/lib/supabase/client"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Checkbox } from "@/components/ui/checkbox"
-import Link from "next/link"
-import type { SupabaseClient } from "@supabase/supabase-js"
+import { useState, useRef } from 'react'
+import { useSearchParams } from 'next/navigation'
+import { createClient } from '@/lib/supabase/client'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import { Checkbox } from '@/components/ui/checkbox'
+import Link from 'next/link'
+import type { SupabaseClient } from '@supabase/supabase-js'
 
-export const dynamic = "force-dynamic"
+export const dynamic = 'force-dynamic'
 
 function ArrowRightIcon({ className }: { className?: string }) {
   return (
@@ -97,33 +103,33 @@ function CheckIcon({ className }: { className?: string }) {
 
 export default function CustomerRegistrationPage() {
   const searchParams = useSearchParams()
-  const companySlug = searchParams.get("company")
+  const company = searchParams.get('company')
 
   const [step, setStep] = useState(1)
   const [loading, setLoading] = useState(false)
-  const [error, setError] = useState("")
+  const [error, setError] = useState('')
 
   const [formData, setFormData] = useState({
-    salutation: "",
-    title: "",
-    firstName: "",
-    lastName: "",
-    email: "",
-    phone: "",
-    password: "",
-    passwordConfirm: "",
-    street: "",
-    houseNumber: "",
-    postalCode: "",
-    city: "",
-    preferredPayment: "cash",
+    salutation: '',
+    title: '',
+    firstName: '',
+    lastName: '',
+    email: '',
+    phone: '',
+    password: '',
+    passwordConfirm: '',
+    street: '',
+    houseNumber: '',
+    postalCode: '',
+    city: '',
+    preferredPayment: 'cash',
     acceptTerms: false,
     acceptPrivacy: false,
     acceptMarketing: false,
   })
 
   const supabaseRef = useRef<SupabaseClient | null>(null)
-  if (typeof window !== "undefined" && !supabaseRef.current) {
+  if (typeof window !== 'undefined' && !supabaseRef.current) {
     supabaseRef.current = createClient()
   }
   const supabase = supabaseRef.current!
@@ -134,33 +140,33 @@ export default function CustomerRegistrationPage() {
 
   const validateStep1 = () => {
     if (!formData.salutation || !formData.firstName || !formData.lastName) {
-      setError("Bitte füllen Sie alle Pflichtfelder aus.")
+      setError('Bitte füllen Sie alle Pflichtfelder aus.')
       return false
     }
-    if (!formData.email || !formData.email.includes("@")) {
-      setError("Bitte geben Sie eine gültige E-Mail-Adresse ein.")
+    if (!formData.email || !formData.email.includes('@')) {
+      setError('Bitte geben Sie eine gültige E-Mail-Adresse ein.')
       return false
     }
     if (!formData.password || formData.password.length < 8) {
-      setError("Das Passwort muss mindestens 8 Zeichen lang sein.")
+      setError('Das Passwort muss mindestens 8 Zeichen lang sein.')
       return false
     }
     if (formData.password !== formData.passwordConfirm) {
-      setError("Die Passwörter stimmen nicht überein.")
+      setError('Die Passwörter stimmen nicht überein.')
       return false
     }
-    setError("")
+    setError('')
     return true
   }
 
   const handleSubmit = async () => {
     if (!formData.acceptTerms || !formData.acceptPrivacy) {
-      setError("Bitte akzeptieren Sie die AGB und Datenschutzerklärung.")
+      setError('Bitte akzeptieren Sie die AGB und Datenschutzerklärung.')
       return
     }
 
     setLoading(true)
-    setError("")
+    setError('')
 
     try {
       // 1. Create Auth User
@@ -178,7 +184,7 @@ export default function CustomerRegistrationPage() {
 
       // 2. Create Customer Account
       if (authData.user) {
-        const { error: customerError } = await supabase.from("customer_accounts").insert({
+        const { error: customerError } = await supabase.from('customer_accounts').insert({
           user_id: authData.user.id,
           salutation: formData.salutation,
           title: formData.title || null,
@@ -205,7 +211,7 @@ export default function CustomerRegistrationPage() {
       // Success - redirect to confirmation
       setStep(3)
     } catch (err: any) {
-      setError(err.message || "Ein Fehler ist aufgetreten.")
+      setError(err.message || 'Ein Fehler ist aufgetreten.')
     } finally {
       setLoading(false)
     }
@@ -253,15 +259,19 @@ export default function CustomerRegistrationPage() {
         {step < 3 && (
           <div className="flex items-center justify-center mb-8">
             <div
-              className={`w-8 h-8 rounded-full flex items-center justify-center mx-auto mb-2 ${step >= 1 ? "bg-primary" : "bg-muted"} text-primary-foreground text-sm font-medium`}
+              className={`w-8 h-8 rounded-full flex items-center justify-center mx-auto mb-2 ${
+                step >= 1 ? 'bg-primary' : 'bg-muted'
+              } text-primary-foreground text-sm font-medium`}
             >
-              {step > 1 ? <CheckIcon className="h-4 w-4" /> : "1"}
+              {step > 1 ? <CheckIcon className="h-4 w-4" /> : '1'}
             </div>
-            <div className={`w-16 h-1 ${step >= 2 ? "bg-primary" : "bg-muted"}`}></div>
+            <div className={`w-16 h-1 ${step >= 2 ? 'bg-primary' : 'bg-muted'}`}></div>
             <div
-              className={`w-8 h-8 rounded-full flex items-center justify-center mx-auto mb-2 ${step >= 2 ? "bg-primary" : "bg-muted"} text-primary-foreground text-sm font-medium`}
+              className={`w-8 h-8 rounded-full flex items-center justify-center mx-auto mb-2 ${
+                step >= 2 ? 'bg-primary' : 'bg-muted'
+              } text-primary-foreground text-sm font-medium`}
             >
-              {step > 2 ? <CheckIcon className="h-4 w-4" /> : "2"}
+              {step > 2 ? <CheckIcon className="h-4 w-4" /> : '2'}
             </div>
           </div>
         )}
@@ -277,7 +287,10 @@ export default function CustomerRegistrationPage() {
                 <div className="grid grid-cols-2 gap-5">
                   <div className="space-y-2">
                     <Label className="text-foreground">Anrede *</Label>
-                    <Select value={formData.salutation} onValueChange={(v) => updateField("salutation", v)}>
+                    <Select
+                      value={formData.salutation}
+                      onValueChange={(v) => updateField('salutation', v)}
+                    >
                       <SelectTrigger className="bg-background border-border">
                         <SelectValue placeholder="Bitte wählen" />
                       </SelectTrigger>
@@ -290,7 +303,7 @@ export default function CustomerRegistrationPage() {
                   </div>
                   <div className="space-y-2">
                     <Label className="text-foreground">Titel</Label>
-                    <Select value={formData.title} onValueChange={(v) => updateField("title", v)}>
+                    <Select value={formData.title} onValueChange={(v) => updateField('title', v)}>
                       <SelectTrigger className="bg-background border-border">
                         <SelectValue placeholder="Optional" />
                       </SelectTrigger>
@@ -309,7 +322,7 @@ export default function CustomerRegistrationPage() {
                     <Label className="text-foreground">Vorname *</Label>
                     <Input
                       value={formData.firstName}
-                      onChange={(e) => updateField("firstName", e.target.value)}
+                      onChange={(e) => updateField('firstName', e.target.value)}
                       className="bg-background border-border"
                       placeholder="Max"
                     />
@@ -318,7 +331,7 @@ export default function CustomerRegistrationPage() {
                     <Label className="text-foreground">Nachname *</Label>
                     <Input
                       value={formData.lastName}
-                      onChange={(e) => updateField("lastName", e.target.value)}
+                      onChange={(e) => updateField('lastName', e.target.value)}
                       className="bg-background border-border"
                       placeholder="Mustermann"
                     />
@@ -330,7 +343,7 @@ export default function CustomerRegistrationPage() {
                   <Input
                     type="email"
                     value={formData.email}
-                    onChange={(e) => updateField("email", e.target.value)}
+                    onChange={(e) => updateField('email', e.target.value)}
                     className="bg-background border-border"
                     placeholder="max@beispiel.de"
                   />
@@ -341,7 +354,7 @@ export default function CustomerRegistrationPage() {
                   <Input
                     type="tel"
                     value={formData.phone}
-                    onChange={(e) => updateField("phone", e.target.value)}
+                    onChange={(e) => updateField('phone', e.target.value)}
                     className="bg-background border-border"
                     placeholder="+49 123 456789"
                   />
@@ -353,7 +366,7 @@ export default function CustomerRegistrationPage() {
                     <Input
                       type="password"
                       value={formData.password}
-                      onChange={(e) => updateField("password", e.target.value)}
+                      onChange={(e) => updateField('password', e.target.value)}
                       className="bg-background border-border"
                       placeholder="Min. 8 Zeichen"
                     />
@@ -363,7 +376,7 @@ export default function CustomerRegistrationPage() {
                     <Input
                       type="password"
                       value={formData.passwordConfirm}
-                      onChange={(e) => updateField("passwordConfirm", e.target.value)}
+                      onChange={(e) => updateField('passwordConfirm', e.target.value)}
                       className="bg-background border-border"
                       placeholder="Wiederholen"
                     />
@@ -372,7 +385,10 @@ export default function CustomerRegistrationPage() {
 
                 {error && <p className="text-destructive text-sm">{error}</p>}
 
-                <Button className="w-full bg-primary hover:bg-primary/90" onClick={() => validateStep1() && setStep(2)}>
+                <Button
+                  className="w-full bg-primary hover:bg-primary/90"
+                  onClick={() => validateStep1() && setStep(2)}
+                >
                   Weiter
                   <ArrowRightIcon className="ml-2 h-4 w-4" />
                 </Button>
@@ -392,7 +408,7 @@ export default function CustomerRegistrationPage() {
                     <Label className="text-foreground">Straße</Label>
                     <Input
                       value={formData.street}
-                      onChange={(e) => updateField("street", e.target.value)}
+                      onChange={(e) => updateField('street', e.target.value)}
                       className="bg-background border-border"
                       placeholder="Musterstraße"
                     />
@@ -401,7 +417,7 @@ export default function CustomerRegistrationPage() {
                     <Label className="text-foreground">Hausnr.</Label>
                     <Input
                       value={formData.houseNumber}
-                      onChange={(e) => updateField("houseNumber", e.target.value)}
+                      onChange={(e) => updateField('houseNumber', e.target.value)}
                       className="bg-background border-border"
                       placeholder="1a"
                     />
@@ -413,7 +429,7 @@ export default function CustomerRegistrationPage() {
                     <Label className="text-foreground">PLZ</Label>
                     <Input
                       value={formData.postalCode}
-                      onChange={(e) => updateField("postalCode", e.target.value)}
+                      onChange={(e) => updateField('postalCode', e.target.value)}
                       className="bg-background border-border"
                       placeholder="12345"
                     />
@@ -422,7 +438,7 @@ export default function CustomerRegistrationPage() {
                     <Label className="text-foreground">Stadt</Label>
                     <Input
                       value={formData.city}
-                      onChange={(e) => updateField("city", e.target.value)}
+                      onChange={(e) => updateField('city', e.target.value)}
                       className="bg-background border-border"
                       placeholder="Berlin"
                     />
@@ -431,7 +447,10 @@ export default function CustomerRegistrationPage() {
 
                 <div className="space-y-2">
                   <Label className="text-foreground">Bevorzugte Zahlungsart</Label>
-                  <Select value={formData.preferredPayment} onValueChange={(v) => updateField("preferredPayment", v)}>
+                  <Select
+                    value={formData.preferredPayment}
+                    onValueChange={(v) => updateField('preferredPayment', v)}
+                  >
                     <SelectTrigger className="bg-background border-border">
                       <SelectValue />
                     </SelectTrigger>
@@ -449,13 +468,13 @@ export default function CustomerRegistrationPage() {
                     <Checkbox
                       id="terms"
                       checked={formData.acceptTerms}
-                      onCheckedChange={(v) => updateField("acceptTerms", v)}
+                      onCheckedChange={(v) => updateField('acceptTerms', v)}
                     />
                     <label htmlFor="terms" className="text-sm text-primary-foreground/70">
-                      Ich akzeptiere die{" "}
+                      Ich akzeptiere die{' '}
                       <Link href="/agb" className="text-primary hover:underline">
                         AGB
-                      </Link>{" "}
+                      </Link>{' '}
                       *
                     </label>
                   </div>
@@ -463,13 +482,13 @@ export default function CustomerRegistrationPage() {
                     <Checkbox
                       id="privacy"
                       checked={formData.acceptPrivacy}
-                      onCheckedChange={(v) => updateField("acceptPrivacy", v)}
+                      onCheckedChange={(v) => updateField('acceptPrivacy', v)}
                     />
                     <label htmlFor="privacy" className="text-sm text-primary-foreground/70">
-                      Ich akzeptiere die{" "}
+                      Ich akzeptiere die{' '}
                       <Link href="/datenschutz" className="text-primary hover:underline">
                         Datenschutzerklärung
-                      </Link>{" "}
+                      </Link>{' '}
                       *
                     </label>
                   </div>
@@ -477,7 +496,7 @@ export default function CustomerRegistrationPage() {
                     <Checkbox
                       id="marketing"
                       checked={formData.acceptMarketing}
-                      onCheckedChange={(v) => updateField("acceptMarketing", v)}
+                      onCheckedChange={(v) => updateField('acceptMarketing', v)}
                     />
                     <label htmlFor="marketing" className="text-sm text-primary-foreground/70">
                       Ich möchte über Angebote und Neuigkeiten informiert werden
@@ -488,11 +507,19 @@ export default function CustomerRegistrationPage() {
                 {error && <p className="text-destructive text-sm">{error}</p>}
 
                 <div className="flex gap-3">
-                  <Button variant="outline" className="flex-1 border-border bg-transparent" onClick={() => setStep(1)}>
+                  <Button
+                    variant="outline"
+                    className="flex-1 border-border bg-transparent"
+                    onClick={() => setStep(1)}
+                  >
                     Zurück
                   </Button>
-                  <Button className="flex-1 bg-primary hover:bg-primary/90" onClick={handleSubmit} disabled={loading}>
-                    {loading ? "Wird erstellt..." : "Konto erstellen"}
+                  <Button
+                    className="flex-1 bg-primary hover:bg-primary/90"
+                    onClick={handleSubmit}
+                    disabled={loading}
+                  >
+                    {loading ? 'Wird erstellt...' : 'Konto erstellen'}
                   </Button>
                 </div>
               </CardContent>
@@ -505,10 +532,12 @@ export default function CustomerRegistrationPage() {
                 <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-6">
                   <CheckIcon className="h-8 w-8 text-primary" />
                 </div>
-                <h2 className="text-xl font-bold text-primary-foreground mb-2">Registrierung erfolgreich!</h2>
+                <h2 className="text-xl font-bold text-primary-foreground mb-2">
+                  Registrierung erfolgreich!
+                </h2>
                 <p className="text-primary-foreground/70 mb-6">
-                  Wir haben Ihnen eine Bestätigungs-E-Mail gesendet. Bitte klicken Sie auf den Link in der E-Mail, um
-                  Ihr Konto zu aktivieren.
+                  Wir haben Ihnen eine Bestätigungs-E-Mail gesendet. Bitte klicken Sie auf den Link
+                  in der E-Mail, um Ihr Konto zu aktivieren.
                 </p>
                 <Button asChild className="bg-primary hover:bg-primary/90">
                   <Link href="/auth/login">Zum Login</Link>
@@ -519,7 +548,7 @@ export default function CustomerRegistrationPage() {
         </Card>
 
         <p className="text-center text-primary-foreground/70 text-sm mt-6">
-          Bereits ein Konto?{" "}
+          Bereits ein Konto?{' '}
           <Link href="/auth/login" className="text-primary hover:underline">
             Jetzt anmelden
           </Link>

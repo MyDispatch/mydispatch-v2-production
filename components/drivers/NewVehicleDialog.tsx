@@ -1,8 +1,8 @@
-"use client"
+'use client'
 
-import type React from "react"
-import { useState, useRef } from "react"
-import { Button } from "@/components/ui/button"
+import type React from 'react'
+import { useState, useRef } from 'react'
+import { Button } from '@/components/ui/button'
 import {
   Dialog,
   DialogContent,
@@ -10,15 +10,21 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@/components/ui/dialog"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { createClient } from "@/lib/supabase/client"
-import { useRouter } from "next/navigation"
-import { toast } from "sonner"
+} from '@/components/ui/dialog'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { createClient } from '@/lib/supabase/client'
+import { useRouter } from 'next/navigation'
+import { toast } from 'sonner'
 import {
   SF_CLASSES,
   DEDUCTIBLE_OPTIONS,
@@ -26,7 +32,7 @@ import {
   VALIDATION_RULES,
   formatLicensePlate,
   formatVIN,
-} from "@/lib/form-constants"
+} from '@/lib/form-constants'
 
 interface NewVehicleDialogProps {
   companyId: string | null
@@ -88,12 +94,17 @@ function FileIcon({ className }: { className?: string }) {
   )
 }
 
-export function NewVehicleDialog({ companyId, open: controlledOpen, onOpenChange, onSuccess }: NewVehicleDialogProps) {
+export function NewVehicleDialog({
+  companyId,
+  open: controlledOpen,
+  onOpenChange,
+  onSuccess,
+}: NewVehicleDialogProps) {
   const [internalOpen, setInternalOpen] = useState(false)
   const open = controlledOpen !== undefined ? controlledOpen : internalOpen
   const setOpen = onOpenChange || setInternalOpen
   const [loading, setLoading] = useState(false)
-  const [activeTab, setActiveTab] = useState("fahrzeug")
+  const [activeTab, setActiveTab] = useState('fahrzeug')
   const router = useRouter()
   const supabase = createClient()
 
@@ -114,43 +125,43 @@ export function NewVehicleDialog({ companyId, open: controlledOpen, onOpenChange
     const newErrors = { ...errors }
 
     switch (name) {
-      case "license_plate":
+      case 'license_plate':
         if (value && !VALIDATION_RULES.licensePlate.pattern.test(value)) {
           newErrors[name] = VALIDATION_RULES.licensePlate.message
         } else {
           delete newErrors[name]
         }
         break
-      case "vin":
+      case 'vin':
         if (value && value.length !== 17) {
           newErrors[name] = VALIDATION_RULES.vin.message
         } else {
           delete newErrors[name]
         }
         break
-      case "hsn":
+      case 'hsn':
         if (value && !VALIDATION_RULES.hsn.pattern.test(value)) {
           newErrors[name] = VALIDATION_RULES.hsn.message
         } else {
           delete newErrors[name]
         }
         break
-      case "tsn":
+      case 'tsn':
         if (value && !VALIDATION_RULES.tsn.pattern.test(value)) {
           newErrors[name] = VALIDATION_RULES.tsn.message
         } else {
           delete newErrors[name]
         }
         break
-      case "kw":
-      case "ps":
+      case 'kw':
+      case 'ps':
         if (value && !VALIDATION_RULES.power.pattern.test(value)) {
           newErrors[name] = VALIDATION_RULES.power.message
         } else {
           delete newErrors[name]
         }
         break
-      case "concession_number":
+      case 'concession_number':
         if (value && !VALIDATION_RULES.concessionNumber.pattern.test(value)) {
           newErrors[name] = VALIDATION_RULES.concessionNumber.message
         } else {
@@ -164,20 +175,20 @@ export function NewVehicleDialog({ companyId, open: controlledOpen, onOpenChange
 
   const uploadFile = async (file: File, path: string): Promise<string | null> => {
     try {
-      const fileExt = file.name.split(".").pop()
+      const fileExt = file.name.split('.').pop()
       const fileName = `${path}/${Date.now()}.${fileExt}`
 
-      const { error: uploadError, data } = await supabase.storage.from("documents").upload(fileName, file)
+      const { error: uploadError } = await supabase.storage.from('documents').upload(fileName, file)
 
       if (uploadError) throw uploadError
 
       const {
         data: { publicUrl },
-      } = supabase.storage.from("documents").getPublicUrl(fileName)
+      } = supabase.storage.from('documents').getPublicUrl(fileName)
 
       return publicUrl
     } catch (error) {
-      console.error("[v0] File upload error:", error)
+      console.error('[v0] File upload error:', error)
       return null
     }
   }
@@ -195,45 +206,56 @@ export function NewVehicleDialog({ companyId, open: controlledOpen, onOpenChange
       let versicherungsunterlagenUrl = null
 
       if (fahrzeugscheinFile) {
-        fahrzeugscheinUrl = await uploadFile(fahrzeugscheinFile, `vehicles/${companyId}/fahrzeugschein`)
+        fahrzeugscheinUrl = await uploadFile(
+          fahrzeugscheinFile,
+          `vehicles/${companyId}/fahrzeugschein`
+        )
       }
       if (konzessionsauszugFile) {
-        konzessionsauszugUrl = await uploadFile(konzessionsauszugFile, `vehicles/${companyId}/konzession`)
+        konzessionsauszugUrl = await uploadFile(
+          konzessionsauszugFile,
+          `vehicles/${companyId}/konzession`
+        )
       }
       if (versicherungsunterlagenFile) {
-        versicherungsunterlagenUrl = await uploadFile(versicherungsunterlagenFile, `vehicles/${companyId}/versicherung`)
+        versicherungsunterlagenUrl = await uploadFile(
+          versicherungsunterlagenFile,
+          `vehicles/${companyId}/versicherung`
+        )
       }
 
       // Insert vehicle with all fields
       const vehicleData: Record<string, unknown> = {
         company_id: companyId,
-        license_plate: (formData.get("license_plate") as string)?.trim() || null,
-        make: (formData.get("make") as string)?.trim() || null,
-        model: (formData.get("model") as string)?.trim() || null,
-        vin: (formData.get("vin") as string)?.trim() || null,
-        hsn: (formData.get("hsn") as string)?.trim() || null,
-        tsn: (formData.get("tsn") as string)?.trim() || null,
-        kw: formData.get("kw") ? Number.parseInt(formData.get("kw") as string) : null,
-        ps: formData.get("ps") ? Number.parseInt(formData.get("ps") as string) : null,
-        color: (formData.get("color") as string)?.trim() || null,
-        year: formData.get("year") ? Number.parseInt(formData.get("year") as string) : null,
-        first_registration_date: (formData.get("first_registration") as string) || null,
-        mileage: formData.get("km_at_purchase") ? Number.parseInt(formData.get("km_at_purchase") as string) : null,
-        tuev_date: (formData.get("tuev_due_date") as string) || null,
-        category: (formData.get("category") as string) || "standard",
-        seats: Number.parseInt(formData.get("seats") as string) || 4,
-        fuel_type: (formData.get("fuel_type") as string) || null,
-        status: "available",
+        license_plate: (formData.get('license_plate') as string)?.trim() || null,
+        make: (formData.get('make') as string)?.trim() || null,
+        model: (formData.get('model') as string)?.trim() || null,
+        vin: (formData.get('vin') as string)?.trim() || null,
+        hsn: (formData.get('hsn') as string)?.trim() || null,
+        tsn: (formData.get('tsn') as string)?.trim() || null,
+        kw: formData.get('kw') ? Number.parseInt(formData.get('kw') as string) : null,
+        ps: formData.get('ps') ? Number.parseInt(formData.get('ps') as string) : null,
+        color: (formData.get('color') as string)?.trim() || null,
+        year: formData.get('year') ? Number.parseInt(formData.get('year') as string) : null,
+        first_registration_date: (formData.get('first_registration') as string) || null,
+        mileage: formData.get('km_at_purchase')
+          ? Number.parseInt(formData.get('km_at_purchase') as string)
+          : null,
+        tuev_date: (formData.get('tuev_due_date') as string) || null,
+        category: (formData.get('category') as string) || 'standard',
+        seats: Number.parseInt(formData.get('seats') as string) || 4,
+        fuel_type: (formData.get('fuel_type') as string) || null,
+        status: 'available',
         // Konzessionsdaten
-        concession_number: (formData.get("concession_number") as string)?.trim() || null,
-        concession_due_date: (formData.get("concession_due_date") as string) || null,
+        concession_number: (formData.get('concession_number') as string)?.trim() || null,
+        concession_due_date: (formData.get('concession_due_date') as string) || null,
         // Dokument-URLs
         fahrzeugschein_url: fahrzeugscheinUrl,
         konzessionsauszug_url: konzessionsauszugUrl,
       }
 
       const { data: vehicle, error: vehicleError } = await supabase
-        .from("vehicles")
+        .from('vehicles')
         .insert(vehicleData)
         .select()
         .single()
@@ -241,41 +263,43 @@ export function NewVehicleDialog({ companyId, open: controlledOpen, onOpenChange
       if (vehicleError) throw vehicleError
 
       // Insert insurance data if provided
-      const insuranceCompany = (formData.get("insurance_name") as string)?.trim()
+      const insuranceCompany = (formData.get('insurance_name') as string)?.trim()
       if (insuranceCompany && vehicle) {
         const insuranceData = {
           vehicle_id: vehicle.id,
           company_id: companyId,
           insurance_company: insuranceCompany,
-          insurance_number: (formData.get("insurance_number") as string)?.trim() || null,
-          insurance_type: (formData.get("insurance_type") as string) || "vollkasko",
-          valid_from: new Date().toISOString().split("T")[0],
-          valid_until: (formData.get("insurance_valid_until") as string) || null,
-          premium: formData.get("insurance_premium")
-            ? Number.parseFloat(formData.get("insurance_premium") as string)
+          insurance_number: (formData.get('insurance_number') as string)?.trim() || null,
+          insurance_type: (formData.get('insurance_type') as string) || 'vollkasko',
+          valid_from: new Date().toISOString().split('T')[0],
+          valid_until: (formData.get('insurance_valid_until') as string) || null,
+          premium: formData.get('insurance_premium')
+            ? Number.parseFloat(formData.get('insurance_premium') as string)
             : null,
           // Erweiterte Versicherungsfelder
-          sf_class_liability: (formData.get("sf_class_liability") as string) || null,
-          sf_class_kasko: (formData.get("sf_class_kasko") as string) || null,
-          deductible_partial: formData.get("deductible_partial")
-            ? Number.parseInt(formData.get("deductible_partial") as string)
+          sf_class_liability: (formData.get('sf_class_liability') as string) || null,
+          sf_class_kasko: (formData.get('sf_class_kasko') as string) || null,
+          deductible_partial: formData.get('deductible_partial')
+            ? Number.parseInt(formData.get('deductible_partial') as string)
             : null,
-          deductible_full: formData.get("deductible_full")
-            ? Number.parseInt(formData.get("deductible_full") as string)
+          deductible_full: formData.get('deductible_full')
+            ? Number.parseInt(formData.get('deductible_full') as string)
             : null,
           document_url: versicherungsunterlagenUrl,
         }
 
-        const { error: insuranceError } = await supabase.from("vehicle_insurance").insert(insuranceData)
+        const { error: insuranceError } = await supabase
+          .from('vehicle_insurance')
+          .insert(insuranceData)
 
         if (insuranceError) {
-          console.error("Insurance insert error (non-critical):", insuranceError)
+          console.error('Insurance insert error (non-critical):', insuranceError)
           // Vehicle was already created, so we continue
         }
       }
 
-      toast.success("Fahrzeug erfolgreich hinzugefügt", {
-        description: "Das Fahrzeug wurde in Ihr System aufgenommen und kann nun zugewiesen werden.",
+      toast.success('Fahrzeug erfolgreich hinzugefügt', {
+        description: 'Das Fahrzeug wurde in Ihr System aufgenommen und kann nun zugewiesen werden.',
         duration: 4000,
       })
       onSuccess?.(vehicle)
@@ -283,8 +307,8 @@ export function NewVehicleDialog({ companyId, open: controlledOpen, onOpenChange
       resetForm()
       router.refresh()
     } catch (error) {
-      toast.error("Fehler beim Hinzufügen des Fahrzeugs", {
-        description: "Bitte versuchen Sie es erneut oder kontaktieren Sie den Support.",
+      toast.error('Fehler beim Hinzufügen des Fahrzeugs', {
+        description: 'Bitte versuchen Sie es erneut oder kontaktieren Sie den Support.',
         duration: 5000,
       })
     } finally {
@@ -297,7 +321,7 @@ export function NewVehicleDialog({ companyId, open: controlledOpen, onOpenChange
     setKonzessionsauszugFile(null)
     setVersicherungsunterlagenFile(null)
     setErrors({})
-    setActiveTab("fahrzeug")
+    setActiveTab('fahrzeug')
   }
 
   const FileUploadField = ({
@@ -305,7 +329,7 @@ export function NewVehicleDialog({ companyId, open: controlledOpen, onOpenChange
     file,
     setFile,
     inputRef,
-    accept = ".pdf,.jpg,.jpeg,.png",
+    accept = '.pdf,.jpg,.jpeg,.png',
   }: {
     label: string
     file: File | null
@@ -317,7 +341,7 @@ export function NewVehicleDialog({ companyId, open: controlledOpen, onOpenChange
       <Label>{label}</Label>
       <div
         className={`border-2 border-dashed rounded-xl p-4 text-center cursor-pointer transition-colors ${
-          file ? "border-primary bg-primary/5" : "border-border hover:border-primary/50"
+          file ? 'border-primary bg-primary/5' : 'border-border hover:border-primary/50'
         }`}
         onClick={() => inputRef.current?.click()}
       >
@@ -365,7 +389,9 @@ export function NewVehicleDialog({ companyId, open: controlledOpen, onOpenChange
       <DialogContent className="sm:max-w-[800px] max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Neues Fahrzeug anlegen</DialogTitle>
-          <DialogDescription>Erfassen Sie alle Fahrzeugdaten inkl. Konzession und Versicherung</DialogDescription>
+          <DialogDescription>
+            Erfassen Sie alle Fahrzeugdaten inkl. Konzession und Versicherung
+          </DialogDescription>
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-6">
@@ -393,11 +419,13 @@ export function NewVehicleDialog({ companyId, open: controlledOpen, onOpenChange
                       maxLength={15}
                       onChange={(e) => {
                         e.target.value = formatLicensePlate(e.target.value)
-                        validateField("license_plate", e.target.value)
+                        validateField('license_plate', e.target.value)
                       }}
                       required
                     />
-                    {errors.license_plate && <p className="text-xs text-destructive">{errors.license_plate}</p>}
+                    {errors.license_plate && (
+                      <p className="text-xs text-destructive">{errors.license_plate}</p>
+                    )}
                   </div>
 
                   {/* Hersteller & Modell */}
@@ -422,7 +450,7 @@ export function NewVehicleDialog({ companyId, open: controlledOpen, onOpenChange
                       maxLength={17}
                       onChange={(e) => {
                         e.target.value = formatVIN(e.target.value)
-                        validateField("vin", e.target.value)
+                        validateField('vin', e.target.value)
                       }}
                     />
                     {errors.vin && <p className="text-xs text-destructive">{errors.vin}</p>}
@@ -438,7 +466,7 @@ export function NewVehicleDialog({ companyId, open: controlledOpen, onOpenChange
                         name="hsn"
                         placeholder="0000"
                         maxLength={4}
-                        onChange={(e) => validateField("hsn", e.target.value)}
+                        onChange={(e) => validateField('hsn', e.target.value)}
                       />
                       {errors.hsn && <p className="text-xs text-destructive">{errors.hsn}</p>}
                       <p className="text-xs text-muted-foreground">4-stellig</p>
@@ -450,7 +478,7 @@ export function NewVehicleDialog({ companyId, open: controlledOpen, onOpenChange
                         name="tsn"
                         placeholder="AAA"
                         maxLength={3}
-                        onChange={(e) => validateField("tsn", e.target.value)}
+                        onChange={(e) => validateField('tsn', e.target.value)}
                       />
                       {errors.tsn && <p className="text-xs text-destructive">{errors.tsn}</p>}
                       <p className="text-xs text-muted-foreground">3-stellig</p>
@@ -468,7 +496,7 @@ export function NewVehicleDialog({ companyId, open: controlledOpen, onOpenChange
                         placeholder="150"
                         maxLength={3}
                         max={999}
-                        onChange={(e) => validateField("kw", e.target.value)}
+                        onChange={(e) => validateField('kw', e.target.value)}
                       />
                       {errors.kw && <p className="text-xs text-destructive">{errors.kw}</p>}
                     </div>
@@ -481,7 +509,7 @@ export function NewVehicleDialog({ companyId, open: controlledOpen, onOpenChange
                         placeholder="204"
                         maxLength={3}
                         max={999}
-                        onChange={(e) => validateField("ps", e.target.value)}
+                        onChange={(e) => validateField('ps', e.target.value)}
                       />
                       {errors.ps && <p className="text-xs text-destructive">{errors.ps}</p>}
                     </div>
@@ -495,7 +523,14 @@ export function NewVehicleDialog({ companyId, open: controlledOpen, onOpenChange
                     </div>
                     <div className="space-y-2">
                       <Label htmlFor="year">Baujahr</Label>
-                      <Input id="year" name="year" type="number" min="1990" max="2030" placeholder="2024" />
+                      <Input
+                        id="year"
+                        name="year"
+                        type="number"
+                        min="1990"
+                        max="2030"
+                        placeholder="2024"
+                      />
                     </div>
                     <div className="space-y-2">
                       <Label htmlFor="first_registration">Erstzulassung</Label>
@@ -506,7 +541,12 @@ export function NewVehicleDialog({ companyId, open: controlledOpen, onOpenChange
                   {/* KM beim Kauf */}
                   <div className="space-y-2">
                     <Label htmlFor="km_at_purchase">KM beim Kauf</Label>
-                    <Input id="km_at_purchase" name="km_at_purchase" type="number" placeholder="50000" />
+                    <Input
+                      id="km_at_purchase"
+                      name="km_at_purchase"
+                      type="number"
+                      placeholder="50000"
+                    />
                   </div>
 
                   {/* Fahrzeugkategorie & Sitze */}
@@ -576,9 +616,11 @@ export function NewVehicleDialog({ companyId, open: controlledOpen, onOpenChange
                       name="concession_number"
                       placeholder="12345"
                       maxLength={5}
-                      onChange={(e) => validateField("concession_number", e.target.value)}
+                      onChange={(e) => validateField('concession_number', e.target.value)}
                     />
-                    {errors.concession_number && <p className="text-xs text-destructive">{errors.concession_number}</p>}
+                    {errors.concession_number && (
+                      <p className="text-xs text-destructive">{errors.concession_number}</p>
+                    )}
                     <p className="text-xs text-muted-foreground">Max. 5 Zeichen</p>
                   </div>
 
@@ -615,7 +657,11 @@ export function NewVehicleDialog({ companyId, open: controlledOpen, onOpenChange
                     </div>
                     <div className="space-y-2">
                       <Label htmlFor="insurance_number">Versicherungsnummer</Label>
-                      <Input id="insurance_number" name="insurance_number" placeholder="VS-123456789" />
+                      <Input
+                        id="insurance_number"
+                        name="insurance_number"
+                        placeholder="VS-123456789"
+                      />
                     </div>
                   </div>
 
@@ -702,11 +748,13 @@ export function NewVehicleDialog({ companyId, open: controlledOpen, onOpenChange
           {/* Navigation & Submit */}
           <div className="flex justify-between pt-4 border-t">
             <div className="flex gap-2">
-              {activeTab !== "fahrzeug" && (
+              {activeTab !== 'fahrzeug' && (
                 <Button
                   type="button"
                   variant="outline"
-                  onClick={() => setActiveTab(activeTab === "versicherung" ? "konzession" : "fahrzeug")}
+                  onClick={() =>
+                    setActiveTab(activeTab === 'versicherung' ? 'konzession' : 'fahrzeug')
+                  }
                 >
                   Zurueck
                 </Button>
@@ -716,16 +764,18 @@ export function NewVehicleDialog({ companyId, open: controlledOpen, onOpenChange
               <Button type="button" variant="outline" onClick={() => setOpen(false)}>
                 Abbrechen
               </Button>
-              {activeTab !== "versicherung" ? (
+              {activeTab !== 'versicherung' ? (
                 <Button
                   type="button"
-                  onClick={() => setActiveTab(activeTab === "fahrzeug" ? "konzession" : "versicherung")}
+                  onClick={() =>
+                    setActiveTab(activeTab === 'fahrzeug' ? 'konzession' : 'versicherung')
+                  }
                 >
                   Weiter
                 </Button>
               ) : (
                 <Button type="submit" disabled={loading}>
-                  {loading ? "Wird gespeichert..." : "Fahrzeug anlegen"}
+                  {loading ? 'Wird gespeichert...' : 'Fahrzeug anlegen'}
                 </Button>
               )}
             </div>
