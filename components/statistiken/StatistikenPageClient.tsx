@@ -53,7 +53,7 @@ import {
   RadialBar,
   ComposedChart,
 } from "recharts"
-import * as XLSX from "xlsx"
+import ExcelJS from "exceljs"
 
 interface StatisticsData {
   overview: {
@@ -345,69 +345,70 @@ export function StatistikenPageClient({ data }: { data: StatisticsData }) {
           <Button
             variant="outline"
             size="icon"
-            onClick={() => {
-              // Erstelle Arbeitsmappe
-              const wb = XLSX.utils.book_new()
+            onClick={async () => {
+              // Erstelle Arbeitsmappe mit ExcelJS
+              const workbook = new ExcelJS.Workbook()
+              workbook.creator = 'MyDispatch'
+              workbook.created = new Date()
 
               // Uebersicht Sheet
-              const uebersichtData = [
-                ["Statistiken Export - " + new Date().toLocaleDateString("de-DE")],
-                [],
-                ["Kennzahl", "Wert"],
-                ["Gesamtumsatz", `${safeNumber(data?.totalRevenue).toLocaleString("de-DE")} €`],
-                ["Buchungen gesamt", safeNumber(data?.totalBookings)],
-                ["Durchschnittlicher Auftragswert", `${safeNumber(data?.averageOrderValue).toFixed(2)} €`],
-                ["Aktive Fahrer", safeNumber(data?.activeDrivers)],
-                ["Aktive Fahrzeuge", safeNumber(data?.activeVehicles)],
-                ["Aktive Kunden", safeNumber(data?.activeCustomers)],
-                [],
-                [
-                  "Zeitraum",
-                  timeRange === "7d"
-                    ? "Letzte 7 Tage"
-                    : timeRange === "30d"
-                      ? "Letzte 30 Tage"
-                      : timeRange === "90d"
-                        ? "Letzte 90 Tage"
-                        : "Letztes Jahr",
-                ],
-              ]
-              const wsUebersicht = XLSX.utils.aoa_to_sheet(uebersichtData)
-              XLSX.utils.book_append_sheet(wb, wsUebersicht, "Übersicht")
+              const wsUebersicht = workbook.addWorksheet('Übersicht')
+              wsUebersicht.addRow(['Statistiken Export - ' + new Date().toLocaleDateString('de-DE')])
+              wsUebersicht.addRow([])
+              wsUebersicht.addRow(['Kennzahl', 'Wert'])
+              wsUebersicht.addRow(['Gesamtumsatz', `${safeNumber(data?.totalRevenue).toLocaleString('de-DE')} €`])
+              wsUebersicht.addRow(['Buchungen gesamt', safeNumber(data?.totalBookings)])
+              wsUebersicht.addRow(['Durchschnittlicher Auftragswert', `${safeNumber(data?.averageOrderValue).toFixed(2)} €`])
+              wsUebersicht.addRow(['Aktive Fahrer', safeNumber(data?.activeDrivers)])
+              wsUebersicht.addRow(['Aktive Fahrzeuge', safeNumber(data?.activeVehicles)])
+              wsUebersicht.addRow(['Aktive Kunden', safeNumber(data?.activeCustomers)])
+              wsUebersicht.addRow([])
+              wsUebersicht.addRow([
+                'Zeitraum',
+                timeRange === '7d'
+                  ? 'Letzte 7 Tage'
+                  : timeRange === '30d'
+                    ? 'Letzte 30 Tage'
+                    : timeRange === '90d'
+                      ? 'Letzte 90 Tage'
+                      : 'Letztes Jahr',
+              ])
 
               // Buchungen Sheet
               if (data?.recentBookings && data.recentBookings.length > 0) {
-                const buchungenData = [
-                  ["Datum", "Kunde", "Von", "Nach", "Status", "Betrag"],
-                  ...data.recentBookings.map((b: any) => [
-                    new Date(b.created_at).toLocaleDateString("de-DE"),
-                    b.customers?.name || b.customer_name || "-",
-                    b.pickup_address || "-",
-                    b.dropoff_address || "-",
-                    b.status || "-",
+                const wsBuchungen = workbook.addWorksheet('Buchungen')
+                wsBuchungen.addRow(['Datum', 'Kunde', 'Von', 'Nach', 'Status', 'Betrag'])
+                data.recentBookings.forEach((b: any) => {
+                  wsBuchungen.addRow([
+                    new Date(b.created_at).toLocaleDateString('de-DE'),
+                    b.customers?.name || b.customer_name || '-',
+                    b.pickup_address || '-',
+                    b.dropoff_address || '-',
+                    b.status || '-',
                     `${safeNumber(b.price).toFixed(2)} €`,
-                  ]),
-                ]
-                const wsBuchungen = XLSX.utils.aoa_to_sheet(buchungenData)
-                XLSX.utils.book_append_sheet(wb, wsBuchungen, "Buchungen")
+                  ])
+                })
               }
 
               // Umsatz nach Monat Sheet
               if (data?.revenue?.byMonth && data.revenue.byMonth.length > 0) {
-                const umsatzData = [
-                  ["Monat", "Umsatz"],
-                  ...data.revenue.byMonth.map((m: { month: string; year: number; revenue: number; bookings: number }) => [
-                    m.month,
-                    `${safeNumber(m.revenue).toFixed(2)} €`,
-                  ]),
-                ]
-                const wsUmsatz = XLSX.utils.aoa_to_sheet(umsatzData)
-                XLSX.utils.book_append_sheet(wb, wsUmsatz, "Umsatz")
+                const wsUmsatz = workbook.addWorksheet('Umsatz')
+                wsUmsatz.addRow(['Monat', 'Umsatz'])
+                data.revenue.byMonth.forEach((m: { month: string; year: number; revenue: number; bookings: number }) => {
+                  wsUmsatz.addRow([m.month, `${safeNumber(m.revenue).toFixed(2)} €`])
+                })
               }
 
               // Download
-              const filename = `MyDispatch-Statistiken-${new Date().toISOString().split("T")[0]}.xlsx`
-              XLSX.writeFile(wb, filename)
+              const filename = `MyDispatch-Statistiken-${new Date().toISOString().split('T')[0]}.xlsx`
+              const buffer = await workbook.xlsx.writeBuffer()
+              const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })
+              const url = URL.createObjectURL(blob)
+              const a = document.createElement('a')
+              a.href = url
+              a.download = filename
+              a.click()
+              URL.revokeObjectURL(url)
             }}
             title="Als Excel exportieren"
           >
