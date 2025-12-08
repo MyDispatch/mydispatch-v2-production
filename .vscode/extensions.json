@@ -1,0 +1,56 @@
+{
+  "recommendations": [
+    // 🎨 Code Quality
+    "dbaeumer.vscode-eslint",
+    "esbenp.prettier-vscode",
+    "usernamehw.errorlens",
+
+    // 🟦 TypeScript & JavaScript
+    "ms-vscode.vscode-typescript-next",
+    "ms-vscode.vscode-javascript-typescript",
+
+    // 🎨 Web Dev
+    "bradlc.vscode-tailwindcss",
+    "formulahendry.auto-rename-tag",
+    "pranaygp.vscode-css-peek",
+
+    // 🧪 Testing
+    "ms-playwright.playwright",
+    "firsttris.vscode-jest-runner",
+
+    // 📦 Version Control
+    "eamodio.gitlens",
+    "GitHub.copilot",
+    "GitHub.copilot-chat",
+    "ms-vscode.github-browser",
+
+    // 🗄️ Database
+    "ms-azure-tools.vscode-cosmosdb",
+    "supabase.supabase-js",
+
+    // 🔧 Tools
+    "ms-vscode-remote.remote-containers",
+    "ms-vscode-remote.remote-wsl",
+    "ms-vscode-remote.remote-ssh",
+    "ms-vscode.makefile-tools",
+    "ms-python.python",
+
+    // 🌐 REST & GraphQL
+    "humao.rest-client",
+    "apollographql.vscode-apollo",
+
+    // 📚 Documentation
+    "yzhang.markdown-all-in-one",
+    "streetsidesoftware.code-spell-checker",
+
+    // 🎯 Productivity
+    "usernamehw.errorlens",
+    "xyz.local-history",
+    "gruntfuggly.todo-tree",
+    "alefragnani.bookmarks",
+
+    // 🔐 Security
+    "GitGuardian.gitguardian",
+    "snyk-security.snyk-vulnerability-scanner"
+  ]
+}

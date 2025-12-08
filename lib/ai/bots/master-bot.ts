@@ -5,7 +5,7 @@
  * Koordiniert alle anderen Bots und trifft strategische Entscheidungen
  */
 
-import { BaseBot, BotTask, BotResponse, ChangeRequest, formatBotResponse } from "./base-bot"
+import { BaseBot, BotResponse, ChangeRequest, formatBotResponse } from "./base-bot"
 
 const MASTER_BOT_SYSTEM_PROMPT = `
 Du bist der Master-Bot von MyDispatch - der systemweite Verantwortungsträger.
