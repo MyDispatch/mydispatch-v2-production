@@ -197,7 +197,7 @@ function auditEnvironment(fix = false) {
   })
 
   // Prüfe kritische Variablen
-  let missingCritical = []
+  const missingCritical = []
   CONFIG.requiredEnvVars.critical.forEach(varName => {
     if (!envVars[varName] || envVars[varName].includes("your-")) {
       missingCritical.push(varName)
@@ -248,8 +248,8 @@ function auditRouting(fix = false) {
 
   CONFIG.requiredRoutes.forEach(route => {
     // Konvertiere Route zu Dateipfad - prüfe auch Route Groups
-    let filePath = route === "/" ? "app/page.tsx" : `app${route}/page.tsx`
-    let altFilePath = route === "/" ? "app/page.tsx" : `app/(prelogin)${route}/page.tsx`
+    const filePath = route === "/" ? "app/page.tsx" : `app${route}/page.tsx`
+    const altFilePath = route === "/" ? "app/page.tsx" : `app/(prelogin)${route}/page.tsx`
 
     if (fileExists(filePath) || fileExists(altFilePath)) {
       log("pass", AuditCategories.ROUTING, `Route ${route} existiert`)

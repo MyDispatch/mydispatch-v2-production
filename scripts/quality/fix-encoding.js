@@ -36,7 +36,7 @@ let totalReplacements = 0;
 function fixFile(filePath) {
   try {
     let content = fs.readFileSync(filePath, 'utf8');
-    let originalContent = content;
+    const originalContent = content;
     let fileReplacements = 0;
 
     REPLACEMENTS.forEach(function(pair) {

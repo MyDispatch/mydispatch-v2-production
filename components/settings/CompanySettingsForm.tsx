@@ -51,14 +51,6 @@ interface CompanySettingsFormProps {
 }
 
 export function CompanySettingsForm({ company }: CompanySettingsFormProps) {
-  if (!company) {
-    return (
-      <div className="p-6 text-center">
-        <p className="text-muted-foreground">Kein Unternehmen gefunden. Bitte erstellen Sie zuerst ein Unternehmen.</p>
-      </div>
-    )
-  }
-
   const [loading, setLoading] = useState(false)
   const [uploading, setUploading] = useState(false)
   const router = useRouter()
@@ -77,6 +69,14 @@ export function CompanySettingsForm({ company }: CompanySettingsFormProps) {
     landingpage_hero_text: company?.landingpage_hero_text || "",
     widget_button_text: company?.widget_button_text || "Jetzt buchen",
   })
+
+  if (!company) {
+    return (
+      <div className="p-6 text-center">
+        <p className="text-muted-foreground">Kein Unternehmen gefunden. Bitte erstellen Sie zuerst ein Unternehmen.</p>
+      </div>
+    )
+  }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
