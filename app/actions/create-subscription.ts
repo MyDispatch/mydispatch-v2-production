@@ -4,15 +4,20 @@ import { createClient } from "@supabase/supabase-js"
 import Stripe from "stripe"
 import { STRIPE_PRODUCTS } from "@/lib/stripe-products"
 
-// Lazy initialization to avoid build-time errors
+// Lazy initialization with memoization to avoid build-time errors
+let stripeInstance: Stripe | null = null
+
 function getStripe(): Stripe {
-  const secretKey = process.env.STRIPE_SECRET_KEY
-  if (!secretKey) {
-    throw new Error("STRIPE_SECRET_KEY environment variable is not set")
+  if (!stripeInstance) {
+    const secretKey = process.env.STRIPE_SECRET_KEY
+    if (!secretKey) {
+      throw new Error("STRIPE_SECRET_KEY environment variable is not set")
+    }
+    stripeInstance = new Stripe(secretKey, {
+      apiVersion: "2025-11-17.clover",
+    })
   }
-  return new Stripe(secretKey, {
-    apiVersion: "2025-11-17.clover",
-  })
+  return stripeInstance
 }
 
 // Admin client nur fuer Webhook verwenden

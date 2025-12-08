@@ -16,14 +16,11 @@ function getStripeClient(): Stripe {
   return stripeInstance
 }
 
-export const stripe = {
-  get checkout() { return getStripeClient().checkout },
-  get subscriptions() { return getStripeClient().subscriptions },
-  get customers() { return getStripeClient().customers },
-  get billingPortal() { return getStripeClient().billingPortal },
-  get webhooks() { return getStripeClient().webhooks },
-  get products() { return getStripeClient().products },
-  get prices() { return getStripeClient().prices },
-  get invoices() { return getStripeClient().invoices },
-  get paymentIntents() { return getStripeClient().paymentIntents },
-} as unknown as Stripe
+// Stripe client with lazy initialization using Proxy
+export const stripe = new Proxy({} as Stripe, {
+  get: (target, prop) => {
+    const client = getStripeClient()
+    const value = (client as any)[prop]
+    return typeof value === 'function' ? value.bind(client) : value
+  }
+})

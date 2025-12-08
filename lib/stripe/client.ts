@@ -23,14 +23,14 @@ function getStripeClient(): Stripe {
   return stripeInstance
 }
 
-// Server-side Stripe Client with lazy initialization
-export const stripe = {
-  get checkout() { return getStripeClient().checkout },
-  get subscriptions() { return getStripeClient().subscriptions },
-  get customers() { return getStripeClient().customers },
-  get billingPortal() { return getStripeClient().billingPortal },
-  get webhooks() { return getStripeClient().webhooks },
-} as unknown as Stripe
+// Server-side Stripe Client with lazy initialization using Proxy
+export const stripe = new Proxy({} as Stripe, {
+  get: (target, prop) => {
+    const client = getStripeClient()
+    const value = (client as any)[prop]
+    return typeof value === 'function' ? value.bind(client) : value
+  }
+})
 
 // Tarif-Konfiguration mit Stripe Price IDs
 export const STRIPE_PRICES = {
