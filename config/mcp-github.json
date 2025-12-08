@@ -1,0 +1,64 @@
+{
+  "mcpServers": {
+    "github": {
+      "name": "GitHub Repository & Actions",
+      "url": "https://api.github.com/graphql",
+      "auth": {
+        "type": "bearer",
+        "token": "${GITHUB_TOKEN}"
+      },
+      "repository": {
+        "owner": "MyDispatch",
+        "repo": "mydispatch-v2-production",
+        "url": "https://github.com/MyDispatch/mydispatch-v2-production"
+      },
+      "capabilities": [
+        "pull-requests",
+        "issues",
+        "workflows",
+        "deployments",
+        "branches",
+        "commits",
+        "releases",
+        "secrets",
+        "environments",
+        "status-checks"
+      ],
+      "workflows": [
+        {
+          "name": "CI/CD Pipeline",
+          "path": ".github/workflows/ci-cd.yml",
+          "trigger": "push to main, develop",
+          "enabled": true
+        },
+        {
+          "name": "Auto-Fix",
+          "path": ".github/workflows/auto-fix.yml",
+          "trigger": "schedule: daily 3 AM UTC",
+          "enabled": true
+        }
+      ],
+      "protection": {
+        "requireSignedCommits": true,
+        "requireStatusChecks": true,
+        "dismissStaleReviews": true,
+        "requireCodeOwnerReviews": true,
+        "requiredApprovingReviewCount": 1
+      },
+      "healthCheck": {
+        "endpoint": "/user",
+        "interval": 300000,
+        "timeout": 10000
+      },
+      "retryPolicy": {
+        "maxRetries": 3,
+        "backoffMs": 1000
+      }
+    }
+  },
+  "metadata": {
+    "version": "2.0",
+    "lastUpdated": "2025-12-08",
+    "maintainer": "MyDispatch CI/CD"
+  }
+}

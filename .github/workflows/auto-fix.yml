@@ -121,20 +121,41 @@ jobs:
           fi
 
       # ----------------------------------------
-      # CREATE FIX COMMIT
+      # CREATE PULL REQUEST
       # ----------------------------------------
-      - name: Commit Fixes
+      - name: Create Pull Request
         if: steps.changes.outputs.has_changes == 'true'
-        run: |
-          git config --local user.email "github-actions[bot]@users.noreply.github.com"
-          git config --local user.name "github-actions[bot]"
-          git add -A
-          git commit -m "🤖 Auto-fix: Lint, format & type corrections [skip ci]"
+        uses: peter-evans/create-pull-request@v6
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          commit-message: "🤖 Auto-fix: Lint, format & type corrections"
+          branch: auto-fix/${{ github.run_id }}
+          delete-branch: true
+          title: "🤖 Auto-fix: Lint, Format & Type Corrections"
+          body: |
+            ## 🤖 Automatische Korrekturen
 
-      - name: Push Changes
-        if: steps.changes.outputs.has_changes == 'true'
-        run: |
-          git push origin main
+            Dieser Pull Request enthält automatisch angewendete Korrekturen:
+
+            - ✨ ESLint Auto-Fix
+            - 💅 Prettier Formatting
+            - 🔍 TypeScript Type Checks
+
+            ### Bitte überprüfen:
+            - [ ] Lint-Regeln korrekt angewendet
+            - [ ] Keine unbeabsichtigten Änderungen
+            - [ ] Build erfolgreich
+
+            ---
+            *Automatisch erstellt von GitHub Actions*
+          labels: |
+            bot
+            auto-fix
+            lint
+          assignees: |
+            ${{ github.repository_owner }}
+          reviewers: |
+            ${{ github.repository_owner }}
 
       # ----------------------------------------
       # CREATE ISSUE IF BUILD FAILS
@@ -147,43 +168,6 @@ jobs:
           else
             echo "build_failed=false" >> $GITHUB_OUTPUT
           fi
-
-      - name: Create Issue for Build Failure
-        if: steps.build_check.outputs.build_failed == 'true'
-        uses: actions/github-script@v7
-        with:
-          script: |
-            const fs = require('fs');
-            const buildLog = fs.readFileSync('build.log', 'utf8');
-            const errorLines = buildLog.split('\n').filter(line =>
-              line.includes('error') || line.includes('Error')
-            ).slice(0, 20).join('\n');
-
-            await github.rest.issues.create({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              title: '🚨 Build-Fehler erkannt - Automatische Behebung erforderlich',
-              body: `## Build-Fehler erkannt
-
-Der automatische Build ist fehlgeschlagen.
-
-### Fehler-Log (Auszug):
-\`\`\`
-${errorLines}
-\`\`\`
-
-### Nächste Schritte:
-1. Prüfe die TypeScript-Fehler
-2. Führe \`pnpm build\` lokal aus
-3. Behebe die Fehler und pushe
-
-### Workflow-Run:
-[Siehe Details](https://github.com/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId})
-
----
-*Automatisch erstellt von GitHub Actions*`,
-              labels: ['bug', 'auto-detected', 'build-failure']
-            });
 
       # ----------------------------------------
       # SUMMARY

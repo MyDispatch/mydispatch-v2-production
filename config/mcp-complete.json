@@ -1,0 +1,214 @@
+{
+  "$schema": "https://mydispatch.de/mcp-schema.json",
+  "version": "2.0.0",
+  "name": "mydispatch-mcp-complete",
+  "description": "Complete MCP Server Configuration - Alle Dienste vollständig verbunden",
+  "environment": "production",
+  "region": "eu-central-1",
+
+  "mcpServers": {
+    "supabase": {
+      "name": "Supabase Database, Auth & Functions",
+      "enabled": true,
+      "url": "https://mcp.supabase.com/mcp",
+      "projectId": "ykfufejycdgwonrlbhzn",
+      "region": "eu-central-1",
+      "params": {
+        "project_ref": "ykfufejycdgwonrlbhzn",
+        "features": "docs,account,database,debugging,development,functions,branching,storage,realtime"
+      },
+      "env": {
+        "SUPABASE_URL": "https://ykfufejycdgwonrlbhzn.supabase.co",
+        "SUPABASE_ANON_KEY": "${NEXT_PUBLIC_SUPABASE_ANON_KEY}",
+        "SUPABASE_SERVICE_ROLE_KEY": "${SUPABASE_SERVICE_ROLE_KEY}"
+      },
+      "capabilities": [
+        "database",
+        "auth",
+        "storage",
+        "edge-functions",
+        "realtime",
+        "branching"
+      ],
+      "priority": 1
+    },
+
+    "vercel": {
+      "name": "Vercel Deployment & CI/CD",
+      "enabled": true,
+      "url": "https://api.vercel.com/mcp",
+      "projectId": "prj_xScv2ob4tTu8QCJNZgQMXm54eqPs",
+      "projectName": "mydispatch-v2-production-k7xy",
+      "auth": {
+        "type": "bearer",
+        "token": "9HvSg6icYahs4mNs19IiFm79"
+      },
+      "capabilities": [
+        "deployments",
+        "preview-deployments",
+        "environment-variables",
+        "cron-jobs",
+        "edge-functions",
+        "analytics",
+        "logs",
+        "domains"
+      ],
+      "priority": 2
+    },
+
+    "github": {
+      "name": "GitHub Repository & Actions",
+      "enabled": true,
+      "url": "https://api.github.com/graphql",
+      "repository": {
+        "owner": "MyDispatch",
+        "repo": "mydispatch-v2-production"
+      },
+      "auth": {
+        "type": "bearer",
+        "token": "${GITHUB_TOKEN}"
+      },
+      "capabilities": [
+        "pull-requests",
+        "issues",
+        "workflows",
+        "deployments",
+        "branches",
+        "commits",
+        "status-checks"
+      ],
+      "priority": 3
+    },
+
+    "huggingface": {
+      "name": "Hugging Face AI Models & Inference",
+      "enabled": true,
+      "url": "https://huggingface.co/mcp",
+      "auth": {
+        "type": "bearer",
+        "token": "${HUGGINGFACE_READ_TOKEN}"
+      },
+      "models": {
+        "primary": "deepseek-ai/DeepSeek-V3",
+        "secondary": "Qwen/Qwen2.5-72B-Instruct",
+        "fallback": [
+          "mistralai/Mistral-7B-Instruct-v0.3",
+          "meta-llama/Llama-2-70b-chat-hf"
+        ]
+      },
+      "capabilities": [
+        "text-generation",
+        "chat",
+        "embeddings",
+        "token-classification"
+      ],
+      "priority": 4
+    },
+
+    "stripe": {
+      "name": "Stripe Payments & Billing",
+      "enabled": true,
+      "url": "https://api.stripe.com/v1",
+      "auth": {
+        "type": "bearer",
+        "token": "${STRIPE_SECRET_KEY}"
+      },
+      "capabilities": [
+        "payments",
+        "subscriptions",
+        "invoices",
+        "customers",
+        "webhooks",
+        "billing"
+      ],
+      "priority": 5
+    },
+
+    "resend": {
+      "name": "Resend Email Service",
+      "enabled": true,
+      "url": "https://api.resend.com",
+      "auth": {
+        "type": "bearer",
+        "token": "${RESEND_API_KEY}"
+      },
+      "capabilities": [
+        "email-send",
+        "email-templates",
+        "batch-emails",
+        "contacts",
+        "audiences"
+      ],
+      "priority": 6
+    }
+  },
+
+  "middleware": {
+    "authentication": {
+      "enabled": true,
+      "strategy": "token-validation",
+      "refreshInterval": 3600000
+    },
+    "rateLimit": {
+      "enabled": true,
+      "defaultLimit": 100,
+      "windowMs": 60000
+    },
+    "errorHandling": {
+      "enabled": true,
+      "retryPolicy": {
+        "maxRetries": 3,
+        "backoffMs": 1000
+      }
+    },
+    "logging": {
+      "enabled": true,
+      "level": "info",
+      "redactSecrets": true
+    }
+  },
+
+  "health": {
+    "enabled": true,
+    "interval": 300000,
+    "timeout": 10000,
+    "endpoints": {
+      "supabase": "https://ykfufejycdgwonrlbhzn.supabase.co/rest/v1/",
+      "vercel": "https://api.vercel.com/v2/user",
+      "github": "https://api.github.com/user",
+      "stripe": "https://api.stripe.com/v1/account"
+    }
+  },
+
+  "fallback": {
+    "enabled": true,
+    "strategy": "graceful-degradation",
+    "offline": {
+      "cache": true,
+      "cacheExpiry": 300000
+    }
+  },
+
+  "integrations": {
+    "cicd": {
+      "enabled": true,
+      "platforms": ["github-actions", "vercel"]
+    },
+    "monitoring": {
+      "enabled": true,
+      "services": ["vercel-analytics", "github-actions"]
+    },
+    "notifications": {
+      "enabled": true,
+      "channels": ["github-issues", "email"]
+    }
+  },
+
+  "metadata": {
+    "version": "2.0.0",
+    "lastUpdated": "2025-12-08T00:00:00Z",
+    "maintainer": "MyDispatch CI/CD",
+    "status": "active",
+    "documentation": "https://github.com/MyDispatch/mydispatch-v2-production/docs/MCP_CONFIGURATION.md"
+  }
+}

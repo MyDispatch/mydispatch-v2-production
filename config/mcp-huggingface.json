@@ -1,15 +1,41 @@
 {
   "mcpServers": {
-    "hf-mcp-server": {
+    "huggingface": {
+      "name": "Hugging Face AI Models & Inference",
       "url": "https://huggingface.co/mcp",
       "auth": {
-        "type": "oauth",
-        "loginUrl": "https://huggingface.co/mcp?login"
+        "type": "bearer",
+        "token": "${HUGGINGFACE_READ_TOKEN}"
       },
-      "headers": {
-        "Authorization": "Bearer ${HUGGINGFACE_READ_TOKEN}"
+      "models": {
+        "primary": "deepseek-ai/DeepSeek-V3",
+        "secondary": "Qwen/Qwen2.5-72B-Instruct",
+        "fallback": [
+          "mistralai/Mistral-7B-Instruct-v0.3",
+          "meta-llama/Llama-2-70b-chat-hf"
+        ]
+      },
+      "capabilities": [
+        "text-generation",
+        "chat",
+        "embeddings",
+        "token-classification",
+        "question-answering"
+      ],
+      "rateLimit": {
+        "requestsPerMinute": 100,
+        "tokensPerMinute": 1000000
+      },
+      "timeout": 30000,
+      "healthCheck": {
+        "endpoint": "/api/models",
+        "interval": 60000
       }
     }
+  },
+  "metadata": {
+    "version": "2.0",
+    "lastUpdated": "2025-12-08",
+    "maintainer": "MyDispatch CI/CD"
   }
 }
-

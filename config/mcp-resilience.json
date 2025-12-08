@@ -1,0 +1,247 @@
+{
+  "mcpServers": {
+    "supabase": {
+      "name": "Supabase",
+      "type": "database",
+      "endpoint": "https://ykfufejycdgwonrlbhzn.supabase.co",
+      "healthCheck": {
+        "endpoint": "/health",
+        "interval": 300000,
+        "timeout": 5000,
+        "expectedStatus": 200
+      },
+      "circuitBreaker": {
+        "failureThreshold": 5,
+        "resetTimeoutMs": 30000,
+        "timeout": 15000
+      },
+      "retry": {
+        "maxRetries": 3,
+        "baseBackoffMs": 500,
+        "maxBackoffMs": 5000,
+        "timeoutMs": 10000
+      },
+      "priority": 1,
+      "critical": true
+    },
+    "vercel": {
+      "name": "Vercel",
+      "type": "deployment",
+      "endpoint": "https://api.vercel.com",
+      "healthCheck": {
+        "endpoint": "/v1/user",
+        "interval": 300000,
+        "timeout": 5000,
+        "expectedStatus": [200, 401]
+      },
+      "circuitBreaker": {
+        "failureThreshold": 5,
+        "resetTimeoutMs": 60000,
+        "timeout": 10000
+      },
+      "retry": {
+        "maxRetries": 3,
+        "baseBackoffMs": 1000,
+        "maxBackoffMs": 10000,
+        "timeoutMs": 30000
+      },
+      "priority": 2,
+      "critical": false
+    },
+    "github": {
+      "name": "GitHub",
+      "type": "vcs",
+      "endpoint": "https://api.github.com",
+      "healthCheck": {
+        "endpoint": "/repos/MyDispatch/mydispatch-v2-production",
+        "interval": 600000,
+        "timeout": 5000,
+        "expectedStatus": 200
+      },
+      "circuitBreaker": {
+        "failureThreshold": 5,
+        "resetTimeoutMs": 60000,
+        "timeout": 10000
+      },
+      "retry": {
+        "maxRetries": 3,
+        "baseBackoffMs": 1000,
+        "maxBackoffMs": 10000,
+        "timeoutMs": 30000
+      },
+      "priority": 3,
+      "critical": false
+    },
+    "huggingface": {
+      "name": "HuggingFace",
+      "type": "ai-inference",
+      "endpoint": "https://api-inference.huggingface.co",
+      "healthCheck": {
+        "endpoint": "/status",
+        "interval": 300000,
+        "timeout": 10000,
+        "expectedStatus": 200
+      },
+      "circuitBreaker": {
+        "failureThreshold": 3,
+        "resetTimeoutMs": 120000,
+        "timeout": 30000
+      },
+      "retry": {
+        "maxRetries": 3,
+        "baseBackoffMs": 2000,
+        "maxBackoffMs": 30000,
+        "timeoutMs": 30000
+      },
+      "fallbackModels": [
+        "deepseek-ai/DeepSeek-V3",
+        "Qwen/Qwen2.5-72B-Instruct",
+        "mistralai/Mistral-7B-Instruct-v0.3",
+        "meta-llama/Llama-2-70b-chat-hf"
+      ],
+      "priority": 4,
+      "critical": false
+    },
+    "deepinfra": {
+      "name": "DeepInfra",
+      "type": "ai-inference-fallback",
+      "endpoint": "https://api.deepinfra.com/v1/openai",
+      "healthCheck": {
+        "endpoint": "/models",
+        "interval": 300000,
+        "timeout": 10000,
+        "expectedStatus": 200
+      },
+      "circuitBreaker": {
+        "failureThreshold": 3,
+        "resetTimeoutMs": 120000,
+        "timeout": 30000
+      },
+      "retry": {
+        "maxRetries": 2,
+        "baseBackoffMs": 1000,
+        "maxBackoffMs": 20000,
+        "timeoutMs": 25000
+      },
+      "fallbackModels": [
+        "meta-llama/Meta-Llama-3.1-70B-Instruct",
+        "mistralai/Mixtral-8x7B-Instruct-v0.1",
+        "meta-llama/Meta-Llama-3-8B-Instruct"
+      ],
+      "priority": 4.5,
+      "critical": false,
+      "fallbackProvider": true
+    },
+    "stripe": {
+      "name": "Stripe",
+      "type": "payments",
+      "endpoint": "https://api.stripe.com",
+      "healthCheck": {
+        "endpoint": "/v1/account",
+        "interval": 300000,
+        "timeout": 5000,
+        "expectedStatus": 200
+      },
+      "circuitBreaker": {
+        "failureThreshold": 5,
+        "resetTimeoutMs": 60000,
+        "timeout": 10000
+      },
+      "retry": {
+        "maxRetries": 3,
+        "baseBackoffMs": 1000,
+        "maxBackoffMs": 10000,
+        "timeoutMs": 30000
+      },
+      "priority": 5,
+      "critical": true
+    },
+    "resend": {
+      "name": "Resend",
+      "type": "email",
+      "endpoint": "https://api.resend.com",
+      "healthCheck": {
+        "endpoint": "/emails",
+        "interval": 600000,
+        "timeout": 5000,
+        "expectedStatus": [200, 401]
+      },
+      "circuitBreaker": {
+        "failureThreshold": 5,
+        "resetTimeoutMs": 120000,
+        "timeout": 10000
+      },
+      "retry": {
+        "maxRetries": 3,
+        "baseBackoffMs": 1000,
+        "maxBackoffMs": 10000,
+        "timeoutMs": 30000
+      },
+      "priority": 6,
+      "critical": false
+    }
+  },
+  "cronJobs": {
+    "bot-monitor": {
+      "schedule": "0 */2 * * *",
+      "description": "Health-Checks für alle Bots & Services",
+      "timeout": 50000,
+      "maxRetries": 2,
+      "critical": false,
+      "notifyOnError": true
+    },
+    "auto-fix": {
+      "schedule": "0 3 * * *",
+      "description": "Automatische Bug-Fixes",
+      "timeout": 50000,
+      "maxRetries": 2,
+      "critical": false,
+      "notifyOnError": true
+    },
+    "optimize": {
+      "schedule": "0 3 * * 0",
+      "description": "Codebase-Optimierung (Sonntags)",
+      "timeout": 50000,
+      "maxRetries": 2,
+      "critical": false,
+      "notifyOnError": true
+    },
+    "prompt-optimize": {
+      "schedule": "0 4 * * *",
+      "description": "Prompt-Training & Optimierung",
+      "timeout": 50000,
+      "maxRetries": 2,
+      "critical": false,
+      "notifyOnError": false
+    },
+    "self-heal": {
+      "schedule": "0 5 * * *",
+      "description": "Automatische Fehler-Behebung",
+      "timeout": 50000,
+      "maxRetries": 2,
+      "critical": false,
+      "notifyOnError": true
+    }
+  },
+  "monitoring": {
+    "healthCheckInterval": 300000,
+    "healthCheckTimeout": 10000,
+    "logLevel": "info",
+    "structuredLogging": true,
+    "maskSensitiveData": true,
+    "alertThreshold": 5,
+    "degradationThreshold": 50
+  },
+  "resilience": {
+    "circuitBreakerEnabled": true,
+    "retryEnabled": true,
+    "bulkheadEnabled": true,
+    "timeoutEnabled": true,
+    "fallbackEnabled": true
+  },
+  "environment": {
+    "nodeEnv": "production",
+    "vercelEnv": "production",
+    "timezone": "UTC"
+  }
+}

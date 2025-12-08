@@ -1,0 +1,85 @@
+{
+  "mcpServers": {
+    "vercel": {
+      "name": "Vercel Deployment & CI/CD",
+      "url": "https://api.vercel.com/mcp",
+      "auth": {
+        "type": "bearer",
+        "token": "9HvSg6icYahs4mNs19IiFm79"
+      },
+      "projectConfig": {
+        "projectId": "prj_xScv2ob4tTu8QCJNZgQMXm54eqPs",
+        "projectName": "mydispatch-v2-production-k7xy",
+        "teamId": "mydispatchs-projects",
+        "region": "fra1"
+      },
+      "capabilities": [
+        "deployments",
+        "preview-deployments",
+        "environment-variables",
+        "cron-jobs",
+        "edge-functions",
+        "analytics",
+        "logs",
+        "domains",
+        "ssl-certificates"
+      ],
+      "environment": {
+        "production": {
+          "url": "https://my-dispatch.de",
+          "branches": ["main"]
+        },
+        "preview": {
+          "url": "https://mydispatch-v2-production-k7xy.vercel.app",
+          "branches": ["fix/master-account-dashboard", "develop"]
+        }
+      },
+      "crons": [
+        {
+          "path": "/api/cron/bot-monitor",
+          "schedule": "0 */2 * * *",
+          "enabled": true,
+          "timeout": 30
+        },
+        {
+          "path": "/api/cron/auto-fix",
+          "schedule": "0 3 * * *",
+          "enabled": true,
+          "timeout": 30
+        },
+        {
+          "path": "/api/cron/optimize",
+          "schedule": "0 3 * * 0",
+          "enabled": true,
+          "timeout": 60
+        },
+        {
+          "path": "/api/cron/prompt-optimize",
+          "schedule": "0 4 * * *",
+          "enabled": true,
+          "timeout": 30
+        },
+        {
+          "path": "/api/cron/self-heal",
+          "schedule": "0 5 * * *",
+          "enabled": true,
+          "timeout": 60
+        }
+      ],
+      "healthCheck": {
+        "endpoint": "https://api.vercel.com/v2/user",
+        "interval": 300000,
+        "timeout": 10000
+      },
+      "retryPolicy": {
+        "maxRetries": 3,
+        "backoffMs": 2000
+      }
+    }
+  },
+  "metadata": {
+    "version": "2.0",
+    "lastUpdated": "2025-12-08",
+    "maintainer": "MyDispatch CI/CD"
+  }
+}

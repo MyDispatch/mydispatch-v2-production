@@ -1,28 +1,50 @@
 {
+  "projectId": "prj_xScv2ob4tTu8QCJNZgQMXm54eqPs",
+  "name": "mydispatch-v2-production-k7xy",
   "git": {
     "deploymentEnabled": {
       "main": true
     }
   },
+  "env": [
+    {
+      "key": "CRON_SECRET",
+      "value": "@vercel_cron_secret"
+    },
+    {
+      "key": "AI_GATEWAY_API_KEY",
+      "value": "@vercel_ai_gateway_key"
+    }
+  ],
+  "buildCommand": "pnpm build",
+  "installCommand": "pnpm install --frozen-lockfile",
+  "outputDirectory": ".next",
   "functions": {
     "app/api/cron/self-heal/route.ts": {
-      "maxDuration": 60
+      "maxDuration": 60,
+      "memory": 1024
     },
     "app/api/cron/optimize/route.ts": {
-      "maxDuration": 60
+      "maxDuration": 60,
+      "memory": 1024
     },
     "app/api/cron/auto-fix/route.ts": {
-      "maxDuration": 30
+      "maxDuration": 30,
+      "memory": 512
+    },
+    "app/api/cron/bot-monitor/route.ts": {
+      "maxDuration": 30,
+      "memory": 512
+    },
+    "app/api/cron/prompt-optimize/route.ts": {
+      "maxDuration": 30,
+      "memory": 512
     }
   },
   "crons": [
     {
-      "path": "/api/cron",
-      "schedule": "*/5 * * * *"
-    },
-    {
       "path": "/api/cron/bot-monitor",
-      "schedule": "0 */4 * * *"
+      "schedule": "0 */2 * * *"
     },
     {
       "path": "/api/cron/auto-fix",
@@ -30,7 +52,7 @@
     },
     {
       "path": "/api/cron/optimize",
-      "schedule": "0 2 * * 0"
+      "schedule": "0 3 * * 0"
     },
     {
       "path": "/api/cron/prompt-optimize",
@@ -40,5 +62,30 @@
       "path": "/api/cron/self-heal",
       "schedule": "0 5 * * *"
     }
-  ]
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "X-XSS-Protection",
+          "value": "1; mode=block"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        }
+      ]
+    }
+  ],
+  "regions": ["fra1"],
+  "framework": "nextjs"
 }

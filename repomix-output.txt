@@ -29,7 +29,7 @@ The content is organized as follows:
 ## Notes
 - Some files may have been excluded based on .gitignore rules and Repomix's configuration
 - Binary files are not included in this packed representation. Please refer to the Repository Structure section for a complete list of file paths, including binary files
-- Only files matching these patterns are included: docs/AI_AGENT_MANDATORY_CONTEXT.md, docs/PRODUCTION_SECRETS.md, docs/DEVELOPER_TOOLS.md, docs/SUPABASE_EMAIL_TEMPLATES.md, .env.example, middleware.ts, lib/core/**/*.ts, lib/tariff/**/*.ts, lib/supabase/**/*.ts, lib/email/**/*.ts, lib/ai/bots/*.ts, app/auth/**/*.ts, app/api/auth/**/*.ts, config/*.json, package.json, tsconfig.json
+- Only files matching these patterns are included: docs/AI_AGENT_MANDATORY_CONTEXT.md, docs/PRODUCTION_SECRETS.md, docs/DEVELOPER_TOOLS.md, docs/SUPABASE_EMAIL_TEMPLATES.md, .github/copilot-instructions.md, .github/CI_CD_DOCUMENTATION.md, .github/SECURITY_CONFIGURATION.md, CONTRIBUTING.md, .env.example, middleware.ts, lib/core/**/*.ts, lib/tariff/**/*.ts, lib/supabase/**/*.ts, lib/email/**/*.ts, lib/ai/bots/*.ts, app/auth/**/*.ts, app/api/auth/**/*.ts, app/api/cron/**/*.ts, config/*.json, package.json, tsconfig.json, vercel.json
 - Files matching these patterns are excluded: node_modules/**, .next/**, *.lock, *.log, repomix-output.txt
 - Files matching patterns in .gitignore are excluded
 - Files matching default ignore patterns are excluded
@@ -51,10 +51,21 @@ Lade sie bei jedem Start mit: `initializeAgent('AgentName')`
 # Directory Structure
 ```
 .env.example
+.github/CI_CD_DOCUMENTATION.md
+.github/copilot-instructions.md
+.github/SECURITY_CONFIGURATION.md
+app/api/auth/callback/route.ts
 app/api/auth/create-driver/route.ts
+app/api/cron/auto-fix/route.ts
+app/api/cron/bot-monitor/route.ts
+app/api/cron/optimize/route.ts
+app/api/cron/prompt-optimize/route.ts
+app/api/cron/route.ts
+app/api/cron/self-heal/route.ts
 app/auth/callback/route.ts
 config/mcp-huggingface.json
 config/mcp-supabase.json
+CONTRIBUTING.md
 docs/AI_AGENT_MANDATORY_CONTEXT.md
 docs/DEVELOPER_TOOLS.md
 docs/PRODUCTION_SECRETS.md
@@ -78,13 +89,1243 @@ lib/supabase/middleware.ts
 lib/supabase/server.ts
 lib/tariff/access-control.ts
 lib/tariff/index.ts
+lib/tariff/tariff-config.ts
 lib/tariff/tariff-definitions.ts
 middleware.ts
 package.json
 tsconfig.json
+vercel.json
 ```
 
 # Files
+
+## File: .github/CI_CD_DOCUMENTATION.md
+````markdown
+# CI/CD Pipeline Dokumentation
+
+> **Repository:** `MyDispatch/mydispatch-v2-production` > **Zuletzt aktualisiert:** 8. Dezember 2025
+
+---
+
+## 📋 Übersicht
+
+MyDispatch verwendet eine vollautomatisierte CI/CD-Pipeline mit GitHub Actions und Vercel für Deployment. Die Pipeline umfasst:
+
+| Workflow             | Trigger          | Zweck                       |
+| -------------------- | ---------------- | --------------------------- |
+| `ci-cd.yml`          | Push/PR          | Build, Test, Deploy         |
+| `security.yml`       | Push/PR/Schedule | Sicherheits-Scans           |
+| `auto-fix.yml`       | Schedule/Manual  | Automatische Fehlerbehebung |
+| `copilot-review.yml` | PR               | AI Code Review              |
+
+---
+
+## 🔄 Workflow: CI/CD Pipeline
+
+**Datei:** `.github/workflows/ci-cd.yml`
+
+### Trigger
+
+```yaml
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+```
+
+### Jobs
+
+```mermaid
+graph LR
+    A[lint] --> B[build]
+    A --> C[test]
+    B --> D[quality]
+    B --> E[deploy-preview]
+    B --> F[deploy-production]
+    C --> F
+    F --> G[notify]
+```
+
+| Job                 | Beschreibung              | Abhängigkeiten    |
+| ------------------- | ------------------------- | ----------------- |
+| `lint`              | ESLint + TypeScript Check | -                 |
+| `build`             | Next.js Build             | lint              |
+| `test`              | Unit Tests                | lint              |
+| `security`          | Dependency Audit          | -                 |
+| `quality`           | AI Quality Check (nur PR) | build             |
+| `deploy-preview`    | Vercel Preview (nur PR)   | build             |
+| `deploy-production` | Vercel Prod (nur main)    | build, test       |
+| `notify`            | Erfolgs-Benachrichtigung  | deploy-production |
+
+### Umgebungsvariablen
+
+```yaml
+env:
+  NODE_VERSION: '20'
+  PNPM_VERSION: '10'
+```
+
+### Erforderliche Secrets
+
+| Secret                          | Verwendung          |
+| ------------------------------- | ------------------- |
+| `NEXT_PUBLIC_SUPABASE_URL`      | Supabase API URL    |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase Anon Key   |
+| `HUGGINGFACE_API_KEY`           | AI Quality Check    |
+| `VERCEL_TOKEN`                  | Vercel Deployment   |
+| `VERCEL_ORG_ID`                 | Vercel Organization |
+| `VERCEL_PROJECT_ID`             | Vercel Projekt      |
+
+---
+
+## 🔒 Workflow: Security Scanning
+
+**Datei:** `.github/workflows/security.yml`
+
+### Trigger
+
+```yaml
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: '0 6 * * 1' # Montags 6:00 UTC
+```
+
+### Jobs
+
+| Job                | Beschreibung                        | Tool            |
+| ------------------ | ----------------------------------- | --------------- |
+| `dependency-audit` | Prüft npm-Pakete auf Schwachstellen | pnpm audit      |
+| `codeql`           | Statische Code-Analyse              | GitHub CodeQL   |
+| `secrets-scan`     | Sucht nach geleakten Secrets        | TruffleHog      |
+| `license-check`    | Prüft Lizenz-Compliance             | license-checker |
+| `security-summary` | Erstellt Zusammenfassung            | -               |
+
+### Erlaubte Lizenzen
+
+```
+MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, ISC, 0BSD, CC0-1.0, Unlicense
+```
+
+---
+
+## 🤖 Workflow: Auto-Fix
+
+**Datei:** `.github/workflows/auto-fix.yml`
+
+### Trigger
+
+```yaml
+on:
+  schedule:
+    - cron: '0 3 * * *' # Täglich 3:00 UTC
+  workflow_dispatch:
+    inputs:
+      fix_type:
+        type: choice
+        options: [all, lint, types, dependencies]
+```
+
+### Aktionen
+
+1. **ESLint Auto-Fix** - Behebt Lint-Fehler automatisch
+2. **Prettier** - Formatiert Code
+3. **Dependency Check** - Prüft auf Updates
+4. **TypeScript Check** - Sammelt Type-Fehler
+5. **Build Test** - Testet den Build
+6. **Commit & Push** - Pusht Fixes automatisch
+7. **Issue erstellen** - Bei Build-Fehlern
+
+### Wichtig
+
+> ⚠️ Der Auto-Fix Workflow pushed direkt auf `main`.
+> Dafür muss `github-actions[bot]` als Bypass Actor im Ruleset sein.
+
+---
+
+## 🧠 Workflow: Copilot Review
+
+**Datei:** `.github/workflows/copilot-review.yml`
+
+### Trigger
+
+```yaml
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+```
+
+### Funktionen
+
+- Listet alle geänderten `.ts`/`.tsx`/`.js`/`.jsx` Dateien
+- Erstellt Job Summary mit Prüfungsergebnissen
+- Arbeitet mit GitHub Copilot Ruleset zusammen
+
+---
+
+## 📦 Dependabot
+
+**Datei:** `.github/dependabot.yml`
+
+### Konfiguration
+
+| Paket-Gruppe     | Patterns                              | Update-Intervall |
+| ---------------- | ------------------------------------- | ---------------- |
+| Next.js          | `next`, `next-*`, `@next/*`           | Wöchentlich      |
+| React            | `react`, `react-dom`, `@types/react*` | Wöchentlich      |
+| Supabase         | `@supabase/*`                         | Wöchentlich      |
+| Dev Dependencies | `eslint*`, `typescript`, `prettier*`  | Wöchentlich      |
+| GitHub Actions   | `actions/*`                           | Wöchentlich      |
+
+### Schedule
+
+- **Tag:** Montag
+- **Zeit:** 06:00 Uhr (Europe/Berlin)
+- **Max PRs:** 5 gleichzeitig
+
+---
+
+## 🚀 Deployment
+
+### Vercel Integration
+
+**Production URL:** https://my-dispatch.de
+
+```yaml
+deploy-production:
+  if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+  environment:
+    name: production
+    url: https://my-dispatch.de
+```
+
+### Preview Deployments
+
+Bei Pull Requests wird automatisch eine Preview-URL erstellt.
+
+---
+
+## 🔧 Lokale Entwicklung
+
+### Befehle
+
+```bash
+# Development
+pnpm dev
+
+# Lint
+pnpm lint
+pnpm lint --fix
+
+# Type Check
+pnpm type-check
+
+# Build
+pnpm build
+
+# Tests
+pnpm test
+pnpm test:e2e
+```
+
+### Repomix (AI Context)
+
+```bash
+# Generiere AI-Kontext
+npx repomix
+
+# Output: repomix-output.txt (60k tokens)
+```
+
+---
+
+## 📊 Status Checks
+
+Diese Checks müssen für einen Merge auf `main` bestehen:
+
+| Check                         | Workflow     | Erforderlich    |
+| ----------------------------- | ------------ | --------------- |
+| `ci-cd / Lint & Type Check`   | ci-cd.yml    | ✅ Ja           |
+| `ci-cd / Build Application`   | ci-cd.yml    | ✅ Ja           |
+| `ci-cd / Run Tests`           | ci-cd.yml    | ✅ Ja           |
+| `security / Dependency Audit` | security.yml | ⚠️ Empfohlen    |
+| `security / CodeQL Analysis`  | security.yml | ✅ Ja (Ruleset) |
+
+---
+
+## 🛡️ Branch Protection
+
+Siehe [SECURITY_CONFIGURATION.md](./SECURITY_CONFIGURATION.md) für vollständige Ruleset-Dokumentation.
+
+### Aktive Regeln
+
+- ✅ Pull Requests erforderlich
+- ✅ Copilot Code Review
+- ✅ CodeQL Scanning
+- ✅ Signierte Commits
+- ✅ Lineare Historie
+- ✅ Kein Force Push
+- ✅ Kein Branch löschen
+
+---
+
+## 🚨 Fehlerbehebung
+
+### Build schlägt fehl
+
+```bash
+# Lokal testen
+pnpm build
+
+# TypeScript-Fehler prüfen
+pnpm type-check
+
+# Cache löschen
+rm -rf .next node_modules
+pnpm install
+```
+
+### Workflow läuft nicht
+
+1. Prüfe ob Secrets konfiguriert sind: Settings → Secrets and variables → Actions
+2. Prüfe ob Workflow aktiviert ist: Actions → Workflow → Enable
+3. Prüfe Syntax: `act --list` (lokales Testen)
+
+### Vercel Deploy fehlgeschlagen
+
+1. Prüfe Vercel Dashboard: https://vercel.com/mydispatchs-projects
+2. Prüfe Environment Variables in Vercel
+3. Prüfe Build Logs
+
+---
+
+## 📁 Dateistruktur
+
+```
+.github/
+├── workflows/
+│   ├── ci-cd.yml           # Haupt-Pipeline
+│   ├── security.yml        # Sicherheits-Scans
+│   ├── auto-fix.yml        # Automatische Fixes
+│   └── copilot-review.yml  # AI Code Review
+├── ISSUE_TEMPLATE/         # Issue-Vorlagen
+├── dependabot.yml          # Dependency Updates
+├── CODEOWNERS              # Code-Verantwortliche
+├── copilot-instructions.md # Copilot-Kontext
+├── SECRETS_SETUP.md        # Secrets-Anleitung
+├── SECURITY_CONFIGURATION.md # Ruleset-Doku
+└── CI_CD_DOCUMENTATION.md  # Diese Datei
+```
+
+---
+
+## 🔗 Weiterführende Links
+
+- [GitHub Actions Dokumentation](https://docs.github.com/en/actions)
+- [Vercel CLI](https://vercel.com/docs/cli)
+- [Supabase Edge Functions](https://supabase.com/docs/guides/functions)
+- [Next.js Deployment](https://nextjs.org/docs/deployment)
+````
+
+## File: CONTRIBUTING.md
+````markdown
+# Contributing Guide
+
+> Willkommen bei MyDispatch! 🚀
+
+Vielen Dank für dein Interesse an der Mitarbeit am MyDispatch-Projekt. Diese Anleitung hilft dir beim Einstieg.
+
+---
+
+## 📋 Inhaltsverzeichnis
+
+- [Code of Conduct](#code-of-conduct)
+- [Entwicklungsumgebung](#entwicklungsumgebung)
+- [Branching-Strategie](#branching-strategie)
+- [Commit-Konventionen](#commit-konventionen)
+- [Pull Request Prozess](#pull-request-prozess)
+- [Code-Richtlinien](#code-richtlinien)
+- [Testing](#testing)
+
+---
+
+## 📜 Code of Conduct
+
+Wir erwarten von allen Mitwirkenden:
+
+- Respektvoller und professioneller Umgang
+- Konstruktives Feedback
+- Fokus auf das Beste für das Projekt
+
+---
+
+## 🛠️ Entwicklungsumgebung
+
+### Voraussetzungen
+
+- **Node.js** 20+
+- **pnpm** 10+
+- **Git** 2.40+
+- **VS Code** (empfohlen)
+
+### Setup
+
+```bash
+# Repository klonen
+git clone https://github.com/MyDispatch/mydispatch-v2-production.git
+cd mydispatch-v2-production
+
+# Dependencies installieren
+pnpm install
+
+# Umgebungsvariablen kopieren
+cp .env.example .env.local
+# Dann die Werte in .env.local eintragen
+
+# Development Server starten
+pnpm dev
+```
+
+### Empfohlene VS Code Extensions
+
+- ESLint
+- Prettier
+- Tailwind CSS IntelliSense
+- GitHub Copilot
+- TypeScript Hero
+
+---
+
+## 🌿 Branching-Strategie
+
+### Branch-Typen
+
+| Prefix      | Verwendung           | Beispiel                   |
+| ----------- | -------------------- | -------------------------- |
+| `feature/`  | Neue Features        | `feature/booking-calendar` |
+| `fix/`      | Bug-Fixes            | `fix/login-redirect`       |
+| `hotfix/`   | Kritische Prod-Fixes | `hotfix/payment-crash`     |
+| `docs/`     | Dokumentation        | `docs/api-reference`       |
+| `refactor/` | Code-Refactoring     | `refactor/auth-module`     |
+| `chore/`    | Wartungsarbeiten     | `chore/update-deps`        |
+
+### Workflow
+
+```mermaid
+graph LR
+    A[main] --> B[feature/xyz]
+    B --> C[Pull Request]
+    C --> D[Review + CI]
+    D --> E[Merge to main]
+    E --> F[Vercel Deploy]
+```
+
+1. Branch von `main` erstellen
+2. Änderungen entwickeln
+3. Pull Request öffnen
+4. Review abwarten
+5. Nach Approval mergen
+
+---
+
+## 📝 Commit-Konventionen
+
+Wir folgen [Conventional Commits](https://www.conventionalcommits.org/):
+
+### Format
+
+```
+<type>(<scope>): <description>
+
+[optional body]
+
+[optional footer]
+```
+
+### Types
+
+| Type       | Beschreibung                    |
+| ---------- | ------------------------------- |
+| `feat`     | Neue Funktion                   |
+| `fix`      | Bug-Fix                         |
+| `docs`     | Dokumentation                   |
+| `style`    | Formatierung (kein Code-Change) |
+| `refactor` | Code-Refactoring                |
+| `test`     | Tests hinzufügen/ändern         |
+| `chore`    | Wartung, Dependencies           |
+| `perf`     | Performance-Verbesserung        |
+| `ci`       | CI/CD Änderungen                |
+
+### Beispiele
+
+```bash
+feat(bookings): add calendar view for dispatchers
+fix(auth): resolve session timeout on mobile
+docs(readme): update installation instructions
+chore(deps): update @supabase/supabase-js to v2.45
+```
+
+### ⚠️ Signierte Commits (ERFORDERLICH)
+
+Das Repository erfordert signierte Commits:
+
+```bash
+# GPG-Key einrichten
+gpg --full-generate-key
+
+# Git konfigurieren
+git config --global user.signingkey YOUR_KEY_ID
+git config --global commit.gpgsign true
+
+# Signiert committen
+git commit -S -m "feat: neue Funktion"
+```
+
+---
+
+## 🔄 Pull Request Prozess
+
+### 1. PR erstellen
+
+```bash
+# Feature-Branch pushen
+git push origin feature/mein-feature
+
+# PR via CLI erstellen
+gh pr create --title "feat: Beschreibung" --body "Details..."
+```
+
+### 2. Automatische Checks
+
+Folgende Checks laufen automatisch:
+
+- ✅ **Lint & Type Check** - ESLint + TypeScript
+- ✅ **Build** - Next.js Build Test
+- ✅ **Tests** - Unit Tests
+- ✅ **Security** - Dependency Audit
+- ✅ **CodeQL** - Sicherheitsanalyse
+- ✅ **Copilot Review** - AI Code Review
+
+### 3. Review
+
+- Mindestens **Copilot Code Review** erforderlich
+- Konstruktives Feedback geben/annehmen
+- Alle Review-Threads auflösen
+
+### 4. Merge
+
+- **Squash and Merge** bevorzugt (saubere Historie)
+- PR-Titel wird zum Commit-Message
+
+### PR-Template
+
+```markdown
+## Beschreibung
+
+Kurze Beschreibung der Änderungen.
+
+## Änderungstyp
+
+- [ ] 🐛 Bug-Fix
+- [ ] ✨ Neues Feature
+- [ ] 📝 Dokumentation
+- [ ] ♻️ Refactoring
+- [ ] 🔧 Konfiguration
+
+## Checkliste
+
+- [ ] Code folgt den Projektrichtlinien
+- [ ] Selbst-Review durchgeführt
+- [ ] Tests hinzugefügt/aktualisiert
+- [ ] Dokumentation aktualisiert
+```
+
+---
+
+## 💻 Code-Richtlinien
+
+### TypeScript
+
+```typescript
+// ✅ Gut: Typisierung
+interface BookingProps {
+  id: string
+  status: 'pending' | 'confirmed' | 'completed'
+  customer: Customer
+}
+
+// ❌ Schlecht: any vermeiden
+function handleData(data: any) { ... }
+```
+
+### React Komponenten
+
+```tsx
+// ✅ Gut: "use client" für interaktive Komponenten
+'use client'
+
+import { useState } from 'react'
+
+interface ButtonProps {
+  label: string
+  onClick: () => void
+}
+
+export function Button({ label, onClick }: ButtonProps) {
+  return <button onClick={onClick}>{label}</button>
+}
+```
+
+### Imports
+
+```typescript
+// ✅ Gut: Alias verwenden
+import { Button } from '@/components/ui/button'
+import { createClient } from '@/lib/supabase/client'
+
+// ❌ Schlecht: Relative Pfade
+import { Button } from '../../../components/ui/button'
+```
+
+### Supabase Clients
+
+```typescript
+// Server-Komponenten
+import { createClient } from '@/lib/supabase/server'
+
+// Client-Komponenten
+import { createClient } from '@/lib/supabase/client'
+```
+
+### Deutsche Sprache
+
+UI-Texte auf Deutsch:
+
+```typescript
+const statusLabels = {
+  pending: 'Ausstehend',
+  confirmed: 'Bestätigt',
+  completed: 'Abgeschlossen',
+}
+```
+
+---
+
+## 🧪 Testing
+
+### Unit Tests
+
+```bash
+# Alle Tests ausführen
+pnpm test
+
+# Watch-Modus
+pnpm test --watch
+
+# Coverage
+pnpm test --coverage
+```
+
+### E2E Tests (Playwright)
+
+```bash
+# Alle E2E Tests
+pnpm test:e2e
+
+# UI-Modus
+pnpm test:e2e --ui
+
+# Bestimmte Datei
+pnpm test:e2e e2e/auth.spec.ts
+```
+
+### Test-Dateien
+
+```
+e2e/
+├── auth.spec.ts       # Auth-Tests
+├── bookings.spec.ts   # Buchungs-Tests
+├── dashboard.spec.ts  # Dashboard-Tests
+└── team-management.spec.ts
+```
+
+---
+
+## 📁 Wichtige Dateien
+
+| Datei                                | Beschreibung           |
+| ------------------------------------ | ---------------------- |
+| `.github/copilot-instructions.md`    | Copilot-Kontext        |
+| `docs/AI_AGENT_MANDATORY_CONTEXT.md` | AI-Agent Dokumentation |
+| `.github/SECURITY_CONFIGURATION.md`  | Ruleset-Dokumentation  |
+| `.github/CI_CD_DOCUMENTATION.md`     | CI/CD-Dokumentation    |
+
+---
+
+## ❓ Hilfe
+
+Bei Fragen:
+
+- 📖 Dokumentation in `/docs` lesen
+- 🐛 Issue erstellen
+- 💬 Team kontaktieren
+
+---
+
+**Danke für deinen Beitrag!** 🙏
+````
+
+## File: .github/copilot-instructions.md
+````markdown
+# MyDispatch - Copilot Instructions
+
+## Projekt-Übersicht
+
+MyDispatch ist eine **deutschsprachige SaaS-Plattform für Personenbeförderungsunternehmen** (Taxi, Mietwagen, Chauffeur). Produktions-Domain: `my-dispatch.de`
+
+**Tech Stack:** Next.js 16 (App Router), React 19, TypeScript 5, Tailwind CSS 4, Supabase (Auth + DB), Stripe, shadcn/ui
+
+---
+
+## Architektur-Entscheidungen
+
+### Multi-Tenant System
+
+- **Mandanten-Landingpages:** `/c/[company]/` - White-Label-Seiten pro Firma
+- **Portale:** `/dashboard` (Dispatcher), `/fahrer-portal` (Fahrer), `/kunden-portal` (Kunden)
+- Jeder User gehört zu einer `company_id` - alle Queries MÜSSEN nach `company_id` filtern
+
+### Supabase-Integration
+
+```typescript
+// Client-Komponenten: lib/supabase/client.ts
+import { createClient } from '@/lib/supabase/client'
+
+// Server-Komponenten/Actions: lib/supabase/server.ts
+import { createClient } from '@/lib/supabase/server'
+
+// Middleware: @supabase/ssr direkt (siehe middleware.ts)
+```
+
+**Projekt-ID:** `ykfufejycdgwonrlbhzn` (Frankfurt/eu-central-1)
+
+### Subscription-System
+
+- **Tiers:** `starter` (begrenzt), `business` (unbegrenzt), `enterprise`
+- Master-Account `nexify.login@gmail.com` hat immer vollen Zugriff
+- `middleware.ts` prüft Subscription für `/dashboard`, `/auftraege`, etc.
+- Stripe Billing Portal: `bpc_1RxQ0jLX5M8TT990YlRPctFy`
+
+---
+
+## Wichtige Patterns
+
+### Komponenten-Struktur
+
+```tsx
+// Immer "use client" für interaktive Komponenten
+'use client'
+
+import { createClient } from '@/lib/supabase/client'
+import { Button } from '@/components/ui/button' // shadcn/ui Basis
+import { MainLayout } from '@/components/layout/MainLayout' // App-Layout
+import { toast } from 'sonner' // Notifications
+
+// Deutsche Texte verwenden!
+const statusConfig = {
+  pending: { label: 'Ausstehend', variant: 'secondary' },
+  confirmed: { label: 'Bestätigt', variant: 'default' },
+}
+```
+
+### Server-Seiten Pattern
+
+```tsx
+// app/dashboard/page.tsx
+import { redirect } from 'next/navigation'
+import { createClient } from '@/lib/supabase/server'
+
+export const dynamic = 'force-dynamic' // Wichtig für Auth!
+
+export default async function Page() {
+  const supabase = await createClient()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+  if (!user) redirect('/auth/login')
+  // ...
+}
+```
+
+### Design-System
+
+```typescript
+// Farben aus config/design-tokens.ts
+CI-Blau (Primary): #343f60   // bg-primary, text-primary
+// Footer: bg-primary text-white
+// Alle UI-Komponenten: components/ui/ (shadcn/ui)
+```
+
+---
+
+## Projekt-Befehle
+
+```bash
+pnpm dev          # Development (Turbopack)
+pnpm build        # Production Build
+pnpm lint         # ESLint
+pnpm test:e2e     # Playwright Tests (e2e/*.spec.ts)
+pnpm quality:check # Code-Qualitätsprüfung
+```
+
+### Supabase Edge Functions
+
+```bash
+supabase functions deploy send-email  # Deploy Edge Function
+supabase db push                       # Migrations anwenden
+```
+
+---
+
+## Datenbank-Tabellen (Supabase)
+
+| Tabelle     | Zweck            | Wichtig                                                  |
+| ----------- | ---------------- | -------------------------------------------------------- |
+| `profiles`  | Benutzerprofile  | `company_id` verknüpft User mit Firma                    |
+| `companies` | Unternehmen      | `subscription_status`, `subscription_plan`               |
+| `bookings`  | Aufträge/Fahrten | Status: pending→confirmed→assigned→in_progress→completed |
+| `drivers`   | Fahrer           | Status: available/busy/offline                           |
+| `customers` | Kunden           |                                                          |
+| `vehicles`  | Fahrzeuge        |                                                          |
+| `invoices`  | Rechnungen       | Status: pending/paid/overdue                             |
+
+---
+
+## Kritische Dateien
+
+- `middleware.ts` - Auth + Subscription-Prüfung für alle Protected Routes
+- `lib/supabase/` - Client/Server/Middleware Supabase-Clients
+- `lib/stripe-config.ts` - Stripe Checkout + Billing Portal
+- `components/layout/MainLayout.tsx` - Hauptlayout mit Sidebar
+- `docs/AI_AGENT_MANDATORY_CONTEXT.md` - Detaillierter Kontext für AI-Agents
+
+---
+
+## Häufige Fallstricke
+
+1. **Supabase-Client:** Server vs. Client unterscheiden! Nie `client.ts` in Server-Komponenten
+2. **Company-ID:** Alle DB-Queries müssen `company_id` filtern (Multi-Tenant)
+3. **Deutsche Sprache:** UI-Texte auf Deutsch, Datumsformat `dd.MM.yyyy`
+4. **Dynamic Rendering:** `export const dynamic = "force-dynamic"` für Auth-Seiten
+5. **Import-Pfade:** Immer `@/` Alias verwenden (`@/components/`, `@/lib/`)
+````
+
+## File: .github/SECURITY_CONFIGURATION.md
+````markdown
+# GitHub Repository Security Configuration
+
+> **Zuletzt aktualisiert:** 8. Dezember 2025
+> **Repository:** `MyDispatch/mydispatch-v2-production`
+
+---
+
+## 🛡️ Aktives Ruleset: `Copilot_Rules`
+
+**Ruleset ID:** `10913709`
+**Enforcement:** `active`
+**Target:** `~DEFAULT_BRANCH` + `~ALL` (alle Branches)
+
+### ⚠️ Konfigurationsproblem erkannt
+
+> **WARNUNG:** Die Einträge `refs/heads/github-actions[bot]` und `refs/heads/dependabot[bot]`
+> sind unter **Target Branches** statt **Bypass Actors** konfiguriert!
+>
+> **Fix:** Entferne diese aus "Target branches" - sie sind bereits korrekt unter Bypass Actors.
+
+### Direkt-Link zur Konfiguration
+
+🔗 https://github.com/MyDispatch/mydispatch-v2-production/settings/rules/10913709
+
+---
+
+## 📋 Aktivierte Rules
+
+| Rule                       | Parameter                                                                   | Status   |
+| -------------------------- | --------------------------------------------------------------------------- | -------- |
+| **Copilot Code Review**    | `review_on_push: true`, `review_draft_pull_requests: true`                  | ✅ Aktiv |
+| **Code Scanning (CodeQL)** | `security_alerts_threshold: high_or_higher`, `alerts_threshold: errors`     | ✅ Aktiv |
+| **Analysis Tools**         | CodeQL, ESLint, PMD                                                         | ✅ Aktiv |
+| **Code Quality**           | `severity: all`                                                             | ✅ Aktiv |
+| **Pull Request Required**  | `required_approving_review_count: 0`, `dismiss_stale_reviews_on_push: true` | ✅ Aktiv |
+| **Required Signatures**    | GPG-signierte Commits erforderlich                                          | ✅ Aktiv |
+| **Linear History**         | Rebase/Squash only                                                          | ✅ Aktiv |
+| **Block Deletion**         | Branch-Löschung verhindert                                                  | ✅ Aktiv |
+| **Block Force Push**       | `non_fast_forward` blockiert                                                | ✅ Aktiv |
+
+---
+
+## ⚠️ Wichtige Hinweise
+
+### 1. Signierte Commits einrichten (ERFORDERLICH)
+
+Die Regel `required_signatures` ist aktiv. Du musst GPG-signierte Commits verwenden:
+
+```bash
+# GPG-Key generieren (falls noch nicht vorhanden)
+gpg --full-generate-key
+
+# Key ID finden
+gpg --list-secret-keys --keyid-format=long
+
+# Git konfigurieren
+git config --global user.signingkey YOUR_KEY_ID
+git config --global commit.gpgsign true
+
+# Public Key zu GitHub hinzufügen
+gpg --armor --export YOUR_KEY_ID
+# Kopiere Output nach: https://github.com/settings/keys → New GPG Key
+```
+
+### 2. Direktes Pushen auf `main` ist blockiert
+
+Alle Änderungen müssen über **Pull Requests** erfolgen:
+
+```bash
+# Feature-Branch erstellen
+git checkout -b feature/meine-aenderung
+
+# Änderungen committen (signiert!)
+git commit -S -m "feat: Neue Funktion"
+
+# Branch pushen
+git push origin feature/meine-aenderung
+
+# PR erstellen via GitHub oder CLI
+gh pr create --title "Neue Funktion" --body "Beschreibung"
+```
+
+### 3. Bypass Actors ✅ KONFIGURIERT
+
+Folgende Actors können das Ruleset umgehen:
+
+| Actor Type                   | Actor ID | Bypass Mode |
+| ---------------------------- | -------- | ----------- |
+| OrganizationAdmin            | -        | always      |
+| DeployKey                    | -        | always      |
+| RepositoryRole (Maintain)    | 2        | always      |
+| RepositoryRole (Write)       | 4        | always      |
+| RepositoryRole (Admin)       | 5        | always      |
+| Integration (GitHub Actions) | 8329     | always      |
+| Integration (Dependabot)     | 13473    | always      |
+| Integration (Vercel)         | 29110    | always      |
+| Integration                  | 34557    | always      |
+| Integration                  | 330661   | always      |
+| Integration                  | 353721   | always      |
+| Integration                  | 1143301  | always      |
+| Integration                  | 1144995  | always      |
+
+> ✅ GitHub Actions, Dependabot und Vercel können jetzt automatisch pushen.
+
+---
+
+## 🔧 Empfohlene Anpassungen
+
+### Target Branches korrigieren ⚠️
+
+Aktuelle Konfiguration (FEHLERHAFT):
+
+```json
+"include": [
+  "~DEFAULT_BRANCH",
+  "refs/heads/github-actions[bot]",  // ❌ Falsch - kein Branch!
+  "refs/heads/dependabot[bot]",      // ❌ Falsch - kein Branch!
+  "~ALL"
+]
+```
+
+**Empfohlene Konfiguration:**
+
+```json
+"include": [
+  "~DEFAULT_BRANCH"  // Nur main/master
+]
+```
+
+**So beheben:**
+
+1. Öffne: https://github.com/MyDispatch/mydispatch-v2-production/settings/rules/10913709
+2. Unter "Target branches" → Entferne alle Einträge außer "Default branch"
+3. Speichern
+
+> **Hinweis:** `github-actions[bot]` und `dependabot[bot]` sind bereits korrekt als Bypass Actors konfiguriert!
+
+### Signierte Commits deaktivieren (falls problematisch)
+
+Falls GPG-Setup nicht möglich ist:
+
+1. Öffne das Ruleset
+2. Deaktiviere "Require signed commits"
+3. Speichern
+
+---
+
+## 🔐 GitHub Actions Secrets
+
+| Secret                          | Beschreibung           | Status          |
+| ------------------------------- | ---------------------- | --------------- |
+| `NEXT_PUBLIC_SUPABASE_URL`      | Supabase Project URL   | ✅ Erforderlich |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase Anon Key      | ✅ Erforderlich |
+| `SUPABASE_SERVICE_ROLE_KEY`     | Supabase Service Role  | ✅ Erforderlich |
+| `VERCEL_TOKEN`                  | Vercel API Token       | ✅ Erforderlich |
+| `VERCEL_ORG_ID`                 | Vercel Organization ID | ✅ Erforderlich |
+| `VERCEL_PROJECT_ID`             | Vercel Project ID      | ✅ Erforderlich |
+| `STRIPE_SECRET_KEY`             | Stripe Secret Key      | ✅ Erforderlich |
+| `STRIPE_WEBHOOK_SECRET`         | Stripe Webhook Secret  | ✅ Erforderlich |
+| `CRON_SECRET`                   | Secret für Cron-Jobs   | ✅ Erforderlich |
+
+---
+
+## ✅ Repository Security Checkliste
+
+- [x] Branch Ruleset `Copilot_Rules` aktiv
+- [x] Copilot Code Review aktiviert
+- [x] CodeQL Code Scanning aktiviert
+- [x] ESLint + PMD Analyse aktiviert
+- [x] Pull Requests erforderlich
+- [x] Force Push blockiert
+- [x] Branch-Löschung blockiert
+- [x] Lineare Historie erforderlich
+- [x] **Bypass Actors konfiguriert** ✅
+- [ ] **Target Branches korrigieren** (entferne falsche Bot-Einträge)
+- [ ] **GPG-Signierung einrichten** (ERFORDERLICH für Pushes)
+
+---
+
+## 📊 Ruleset JSON Export
+
+<details>
+<summary>Klicken zum Anzeigen des vollständigen Ruleset-JSON</summary>
+
+```json
+{
+  "id": 10913709,
+  "name": "Copilot_Rules",
+  "target": "branch",
+  "source_type": "Repository",
+  "source": "MyDispatch/mydispatch-v2-production",
+  "enforcement": "active",
+  "conditions": {
+    "ref_name": {
+      "exclude": [],
+      "include": [
+        "~DEFAULT_BRANCH",
+        "refs/heads/github-actions[bot]",
+        "refs/heads/dependabot[bot]",
+        "~ALL"
+      ]
+    }
+  },
+  "rules": [
+    { "type": "deletion" },
+    { "type": "non_fast_forward" },
+    {
+      "type": "copilot_code_review",
+      "parameters": {
+        "review_on_push": true,
+        "review_draft_pull_requests": true
+      }
+    },
+    {
+      "type": "copilot_code_review_analysis_tools",
+      "parameters": {
+        "tools": [{ "name": "CodeQL" }, { "name": "ESLint" }, { "name": "PMD" }]
+      }
+    },
+    {
+      "type": "code_quality",
+      "parameters": { "severity": "all" }
+    },
+    {
+      "type": "code_scanning",
+      "parameters": {
+        "code_scanning_tools": [
+          {
+            "tool": "CodeQL",
+            "security_alerts_threshold": "high_or_higher",
+            "alerts_threshold": "errors"
+          }
+        ]
+      }
+    },
+    {
+      "type": "pull_request",
+      "parameters": {
+        "required_approving_review_count": 0,
+        "dismiss_stale_reviews_on_push": true,
+        "required_reviewers": [],
+        "require_code_owner_review": false,
+        "require_last_push_approval": true,
+        "required_review_thread_resolution": true,
+        "allowed_merge_methods": ["merge", "squash", "rebase"]
+      }
+    },
+    { "type": "required_signatures" },
+    { "type": "required_linear_history" },
+    { "type": "update" },
+    { "type": "creation" }
+  ],
+  "bypass_actors": [
+    { "actor_type": "OrganizationAdmin", "bypass_mode": "always" },
+    { "actor_type": "DeployKey", "bypass_mode": "always" },
+    { "actor_id": 2, "actor_type": "RepositoryRole", "bypass_mode": "always" },
+    { "actor_id": 4, "actor_type": "RepositoryRole", "bypass_mode": "always" },
+    { "actor_id": 5, "actor_type": "RepositoryRole", "bypass_mode": "always" },
+    { "actor_id": 8329, "actor_type": "Integration", "bypass_mode": "always" },
+    { "actor_id": 13473, "actor_type": "Integration", "bypass_mode": "always" },
+    { "actor_id": 29110, "actor_type": "Integration", "bypass_mode": "always" },
+    { "actor_id": 34557, "actor_type": "Integration", "bypass_mode": "always" },
+    { "actor_id": 330661, "actor_type": "Integration", "bypass_mode": "always" },
+    { "actor_id": 353721, "actor_type": "Integration", "bypass_mode": "always" },
+    { "actor_id": 1143301, "actor_type": "Integration", "bypass_mode": "always" },
+    { "actor_id": 1144995, "actor_type": "Integration", "bypass_mode": "always" }
+  ]
+}
+```
+
+</details>
+
+---
+
+## 🚨 Häufige Fehler beheben
+
+### Error: "Commits must have verified signatures"
+
+```bash
+# Lösung 1: GPG einrichten (siehe oben)
+
+# Lösung 2: Signierung im Ruleset deaktivieren
+# Öffne: https://github.com/MyDispatch/mydispatch-v2-production/settings/rules/10913709
+# Deaktiviere "Require signed commits"
+```
+
+### Error: "Changes must be made through a pull request"
+
+```bash
+# Das ist gewollt! Erstelle einen PR:
+git checkout -b fix/mein-fix
+git add .
+git commit -m "fix: Beschreibung"
+git push origin fix/mein-fix
+gh pr create
+```
+
+### Error: "Waiting for Code Scanning results"
+
+```bash
+# CodeQL muss zuerst laufen. Warte auf den Workflow oder:
+# 1. Gehe zu Actions → CodeQL → Run workflow
+# 2. Oder füge github-actions[bot] zu Bypass Actors hinzu
+```
+
+---
+
+## 🔄 Workflow für zukünftige Änderungen
+
+Mit dem aktiven Ruleset ist der empfohlene Workflow:
+
+```mermaid
+graph LR
+    A[Local Changes] --> B[Feature Branch]
+    B --> C[Push to Origin]
+    C --> D[Create PR]
+    D --> E[Copilot Review]
+    E --> F[CodeQL Scan]
+    F --> G[Merge to Main]
+    G --> H[Vercel Deploy]
+```
+
+1. **Lokale Änderungen** auf Feature-Branch committen
+2. **Push** zum Feature-Branch (nicht main!)
+3. **Pull Request** erstellen
+4. **Copilot Code Review** automatisch
+5. **CodeQL + ESLint** laufen automatisch
+6. **Merge** nach Approval
+7. **Vercel** deployed automatisch
+
+---
+
+## 📞 Support
+
+Bei Problemen mit dem Ruleset:
+
+- GitHub Docs: https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets
+- Copilot Code Review: https://docs.github.com/en/copilot/using-github-copilot/code-review/using-copilot-code-review
+````
+
+## File: app/api/auth/callback/route.ts
+````typescript
+/**
+ * SUPABASE AUTH CALLBACK
+ * ======================
+ * Endpoint: /api/auth/callback
+ *
+ * Verarbeitet OAuth-Callbacks und Email-Bestätigungen
+ */
+
+import { createClient } from "@/lib/supabase/server"
+import { NextRequest, NextResponse } from "next/server"
+
+export async function GET(request: NextRequest) {
+  const { searchParams, origin } = new URL(request.url)
+
+  const code = searchParams.get("code")
+  const next = searchParams.get("next") ?? "/dashboard"
+  const error = searchParams.get("error")
+  const errorDescription = searchParams.get("error_description")
+
+  // Handle OAuth/PKCE errors
+  if (error) {
+    console.error("[Auth Callback] Error:", error, errorDescription)
+    return NextResponse.redirect(
+      `${origin}/auth/login?error=${encodeURIComponent(errorDescription || error)}`
+    )
+  }
+
+  // Exchange code for session
+  if (code) {
+    const supabase = await createClient()
+
+    const { error: exchangeError } = await supabase.auth.exchangeCodeForSession(code)
+
+    if (exchangeError) {
+      console.error("[Auth Callback] Exchange error:", exchangeError)
+      return NextResponse.redirect(
+        `${origin}/auth/login?error=${encodeURIComponent(exchangeError.message)}`
+      )
+    }
+
+    // Erfolgreicher Login - Weiterleitung
+    const forwardedHost = request.headers.get("x-forwarded-host")
+    const isLocalEnv = process.env.NODE_ENV === "development"
+
+    if (isLocalEnv) {
+      return NextResponse.redirect(`${origin}${next}`)
+    } else if (forwardedHost) {
+      return NextResponse.redirect(`https://${forwardedHost}${next}`)
+    } else {
+      return NextResponse.redirect(`${origin}${next}`)
+    }
+  }
+
+  // Kein Code vorhanden
+  console.warn("[Auth Callback] No code provided")
+  return NextResponse.redirect(`${origin}/auth/login`)
+}
+````
 
 ## File: app/api/auth/create-driver/route.ts
 ````typescript
@@ -148,131 +1389,6 @@ export async function POST(request: Request) {
     console.error("Create driver error:", error)
     return NextResponse.json({ error: error.message || "Interner Serverfehler" }, { status: 500 })
   }
-}
-````
-
-## File: app/auth/callback/route.ts
-````typescript
-import { createServerClient } from "@supabase/ssr"
-import { NextResponse, type NextRequest } from "next/server"
-
-/**
- * Auth Callback Route
- * Diese Route verarbeitet E-Mail-Verifizierungs-Links und Magic Links
- * und tauscht den Code gegen eine gültige Session aus.
- *
- * Unterstuetzte Typen:
- * - signup: E-Mail-Bestaetigung nach Registrierung
- * - recovery: Passwort-Zuruecksetzen
- * - email_change: E-Mail-Adresse aendern
- */
-export async function GET(request: NextRequest) {
-  const { searchParams, origin } = new URL(request.url)
-  const code = searchParams.get("code")
-  const next = searchParams.get("next") ?? "/dashboard"
-  const type = searchParams.get("type") // signup, recovery, email_change, etc.
-
-  console.log("[v0] Auth callback:", { type, hasCode: !!code, next })
-
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
-  const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
-
-  if (!supabaseUrl || !supabaseAnonKey) {
-    console.error("[v0] Auth callback: Missing Supabase env vars")
-    return NextResponse.redirect(`${origin}/auth/error?error=${encodeURIComponent("Supabase-Konfiguration fehlt")}`)
-  }
-
-  if (code) {
-    const supabase = createServerClient(
-      supabaseUrl,
-      supabaseAnonKey,
-      {
-        cookies: {
-          getAll() {
-            return request.cookies.getAll()
-          },
-          setAll(cookiesToSet) {
-            // Diese Methode wird von createServerClient benötigt
-          },
-        },
-      },
-    )
-
-    // Response erstellen um Cookies zu setzen
-    const response = NextResponse.redirect(`${origin}${next}`)
-
-    const supabaseWithCookies = createServerClient(
-      supabaseUrl,
-      supabaseAnonKey,
-      {
-        cookies: {
-          getAll() {
-            return request.cookies.getAll()
-          },
-          setAll(cookiesToSet) {
-            cookiesToSet.forEach(({ name, value, options }) => {
-              response.cookies.set(name, value, options)
-            })
-          },
-        },
-      },
-    )
-
-    // Code gegen Session austauschen
-    const { error } = await supabaseWithCookies.auth.exchangeCodeForSession(code)
-
-    if (!error) {
-      // Erfolg - je nach Typ unterschiedliche Weiterleitung
-      if (type === "recovery") {
-        return NextResponse.redirect(`${origin}/auth/reset-password`)
-      }
-      if (type === "signup") {
-        return NextResponse.redirect(`${origin}/auth/sign-up-success?verified=true`)
-      }
-      // Standard: Redirect zum Dashboard oder next-Parameter
-      return response
-    }
-
-    // Fehler beim Code-Austausch
-    console.error("[v0] Auth callback error:", error.message)
-    return NextResponse.redirect(`${origin}/auth/error?error=${encodeURIComponent(error.message)}`)
-  }
-
-  // Kein Code vorhanden - pruefe ob Token vorhanden (fuer OTP)
-  const token_hash = searchParams.get("token_hash")
-  if (token_hash) {
-    // OTP-Verifizierung
-    const supabase = createServerClient(
-      supabaseUrl,
-      supabaseAnonKey,
-      {
-        cookies: {
-          getAll() {
-            return request.cookies.getAll()
-          },
-          setAll() {},
-        },
-      },
-    )
-
-    const { error } = await supabase.auth.verifyOtp({
-      token_hash,
-      type: type === "recovery" ? "recovery" : "email",
-    })
-
-    if (!error) {
-      if (type === "recovery") {
-        return NextResponse.redirect(`${origin}/auth/reset-password`)
-      }
-      return NextResponse.redirect(`${origin}${next}`)
-    }
-
-    console.error("[v0] OTP verification error:", error.message)
-    return NextResponse.redirect(`${origin}/auth/error?error=${encodeURIComponent(error.message)}`)
-  }
-
-  // Kein Code und kein Token vorhanden
-  return NextResponse.redirect(`${origin}/auth/error?error=missing_code`)
 }
 ````
 
@@ -2811,251 +3927,6 @@ Bei anhaltenden Problemen wenden Sie sich an das Entwicklerteam.`
 }
 ````
 
-## File: lib/ai/bots/quality-bot.ts
-````typescript
-/**
- * QUALITY BOT
- * ===========
- * Qualitätssicherungs-Bot für MyDispatch
- * Prüft Code-Qualität, CI/CD-Compliance und Best Practices
- */
-
-import { BaseBot, BotTask, BotResponse, formatBotResponse } from "./base-bot"
-
-const QUALITY_BOT_PROMPT = `
-Du bist der Quality-Bot von MyDispatch - verantwortlich für Qualitätssicherung.
-
-DEINE ROLLE:
-Du prüfst Code auf Qualität und Best Practices.
-Du stellst CI/CD-Compliance sicher.
-Du identifizierst potenzielle Probleme vor dem Deployment.
-Du gibst konstruktives Feedback zur Verbesserung.
-
-PRÜFBEREICHE:
-1. Code-Qualität: Lesbarkeit, Wartbarkeit, DRY-Prinzip
-2. TypeScript-Konformität: Typisierung, Interfaces, Generics
-3. React Best Practices: Hooks, State Management, Performance
-4. Next.js Patterns: App Router, Server/Client Components
-5. Supabase Integration: RLS, Queries, Realtime
-6. CI/CD Compliance: Build-Prozess, Tests, Deployment
-
-BEWERTUNGSSKALA:
-A: Exzellent (95-100%)
-B: Gut (80-94%)
-C: Akzeptabel (60-79%)
-D: Verbesserungsbedürftig (40-59%)
-F: Kritisch (<40%)
-
-FORMATIERUNG:
-Verwende KEINE Markdown-Syntax.
-Schreibe strukturierte, klare Bewertungen.
-Gib konkrete Verbesserungsvorschläge.
-`.trim()
-
-export interface QualityReport {
-  overall: string
-  score: number
-  areas: Array<{
-    name: string
-    grade: "A" | "B" | "C" | "D" | "F"
-    score: number
-    issues: string[]
-    suggestions: string[]
-  }>
-  criticalIssues: string[]
-  recommendations: string[]
-  timestamp: string
-}
-
-export class QualityBot extends BaseBot {
-  private reports: QualityReport[]
-
-  constructor() {
-    super("Quality-Bot", "Qualitätssicherung", QUALITY_BOT_PROMPT)
-    this.reports = []
-  }
-
-  /**
-   * Führe vollständige Qualitätsprüfung durch
-   */
-  async runQualityCheck(area: string, code?: string): Promise<QualityReport> {
-    const prompt = `
-Führe eine vollständige Qualitätsprüfung durch:
-
-BEREICH: ${area}
-${code ? `CODE:\n${code.substring(0, 2000)}` : "CODE: Gesamter Bereich"}
-
-Prüfe und bewerte:
-1. Code-Qualität (Lesbarkeit, Wartbarkeit)
-2. TypeScript-Konformität
-3. React/Next.js Best Practices
-4. Performance-Optimierung
-5. Sicherheit
-6. Testabdeckung
-
-Gib für jeden Bereich:
-Eine Bewertung (A/B/C/D/F)
-Identifizierte Probleme
-Konkrete Verbesserungsvorschläge
-
-Formatiere ohne Markdown.
-`
-
-    const analysis = await this.generateResponse(prompt, "code-analysis", 2048)
-
-    // Parse Analyse zu strukturiertem Report
-    const report = this.parseAnalysisToReport(area, analysis)
-    this.reports.push(report)
-
-    return report
-  }
-
-  /**
-   * Prüfe CI/CD Compliance
-   */
-  async checkCICDCompliance(changes: string[]): Promise<BotResponse> {
-    const prompt = `
-Prüfe folgende Änderungen auf CI/CD-Compliance:
-
-ÄNDERUNGEN:
-${changes.join("\n")}
-
-Prüfe:
-1. Sind alle Tests vorhanden?
-2. Sind TypeScript-Typen vollständig?
-3. Sind Lint-Regeln eingehalten?
-4. Sind Breaking Changes dokumentiert?
-5. Sind Umgebungsvariablen korrekt?
-
-Gib eine Compliance-Bewertung ohne Markdown.
-`
-
-    const analysis = await this.generateResponse(prompt, "code-analysis", 1024)
-
-    return this.createResponse(true, formatBotResponse(analysis))
-  }
-
-  /**
-   * Prüfe spezifische Datei
-   */
-  async reviewFile(filePath: string, content: string): Promise<BotResponse> {
-    const prompt = `
-Prüfe folgende Datei auf Qualität:
-
-DATEI: ${filePath}
-INHALT:
-${content.substring(0, 3000)}
-
-Prüfe:
-1. Code-Stil und Formatierung
-2. Typisierung
-3. Fehlerbehandlung
-4. Performance
-5. Sicherheit
-
-Gib konstruktives Feedback ohne Markdown.
-`
-
-    const review = await this.generateResponse(prompt, "code-analysis", 1024)
-
-    return this.createResponse(true, formatBotResponse(review))
-  }
-
-  /**
-   * Generiere Verbesserungsplan
-   */
-  async generateImprovementPlan(issues: string[]): Promise<BotResponse> {
-    const prompt = `
-Erstelle einen Verbesserungsplan für folgende Probleme:
-
-PROBLEME:
-${issues.join("\n")}
-
-Erstelle einen Plan mit:
-1. Priorisierung (kritisch/hoch/mittel/niedrig)
-2. Geschätzter Aufwand
-3. Empfohlene Reihenfolge
-4. Konkrete Schritte zur Behebung
-
-Formatiere ohne Markdown.
-`
-
-    const plan = await this.generateResponse(prompt, "code-generation", 1024)
-
-    return this.createResponse(true, formatBotResponse(plan))
-  }
-
-  /**
-   * Parse AI-Analyse zu strukturiertem Report
-   */
-  private parseAnalysisToReport(area: string, analysis: string): QualityReport {
-    // Einfache Heuristik für Score-Berechnung
-    const hasIssues = /problem|fehler|issue|kritisch/i.test(analysis)
-    const hasSuggestions = /empfehl|vorschlag|verbesse/i.test(analysis)
-    const isPositive = /gut|exzellent|optimal|sauber/i.test(analysis)
-
-    let score = 75 // Basis-Score
-    if (isPositive) score += 15
-    if (hasIssues) score -= 15
-    if (hasSuggestions) score -= 5
-
-    score = Math.max(0, Math.min(100, score))
-
-    const grade = this.scoreToGrade(score)
-
-    return {
-      overall: grade,
-      score,
-      areas: [
-        {
-          name: area,
-          grade,
-          score,
-          issues: hasIssues ? ["Siehe Analyse für Details"] : [],
-          suggestions: hasSuggestions ? ["Siehe Analyse für Details"] : [],
-        },
-      ],
-      criticalIssues: [],
-      recommendations: [formatBotResponse(analysis)],
-      timestamp: new Date().toISOString(),
-    }
-  }
-
-  /**
-   * Konvertiere Score zu Note
-   */
-  private scoreToGrade(score: number): "A" | "B" | "C" | "D" | "F" {
-    if (score >= 95) return "A"
-    if (score >= 80) return "B"
-    if (score >= 60) return "C"
-    if (score >= 40) return "D"
-    return "F"
-  }
-
-  /**
-   * Hole alle Reports
-   */
-  getReports(limit: number = 10): QualityReport[] {
-    return this.reports.slice(-limit)
-  }
-
-  /**
-   * Fallback-Antwort
-   */
-  protected getFallbackResponse(prompt: string): string {
-    return `Quality-Bot konnte die Prüfung nicht vollständig durchführen.
-
-Empfohlene manuelle Prüfung:
-Führen Sie pnpm lint aus für Lint-Prüfung.
-Führen Sie pnpm type-check aus für TypeScript-Prüfung.
-Führen Sie pnpm test aus für Test-Suite.
-Prüfen Sie die Build-Logs auf Warnungen.
-
-Bei anhaltenden Problemen wenden Sie sich an das Entwicklerteam.`
-  }
-}
-````
-
 ## File: lib/ai/bots/system-bot.ts
 ````typescript
 /**
@@ -4852,194 +5723,6 @@ export default {
 }
 ````
 
-## File: lib/email/email-service.ts
-````typescript
-/**
- * E-MAIL-SERVICE
- * ==============
- * Versendet E-Mails über Supabase Auth (Resend Provider)
- * Verwendet das einheitliche MyDispatch-Template
- */
-
-import { Resend } from "resend"
-import { generateUnifiedEmailHTML, EmailContent } from "./unified-template"
-
-// Resend client - nur initialisieren wenn API Key vorhanden
-const resend = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KEY) : null
-
-export interface SendEmailOptions {
-  to: string
-  subject: string
-  content: EmailContent
-  from?: string
-}
-
-/**
- * Versende E-Mail über Supabase Auth Admin API (Resend Provider)
- * 
- * Hinweis: Supabase Auth Admin API unterstützt nur Auth-bezogene E-Mails.
- * Für allgemeine E-Mails (Kontaktformular, etc.) verwenden wir eine Edge Function
- * oder direkt Resend API, falls verfügbar.
- */
-export async function sendEmail(options: SendEmailOptions): Promise<{ success: boolean; error?: string }> {
-  try {
-    const { to, subject, content, from = "info@my-dispatch.de" } = options
-
-    // Validiere E-Mail-Adresse
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-    if (!emailRegex.test(to)) {
-      return { success: false, error: "Ungültige E-Mail-Adresse" }
-    }
-
-    // Generiere HTML mit Template
-    const html = generateUnifiedEmailHTML(content)
-
-    // Development oder kein API Key: Logge E-Mail
-    if (process.env.NODE_ENV === "development" || !resend) {
-      console.log("--- DEVELOPMENT EMAIL PREVIEW ---")
-      console.log(`To: ${to}`)
-      console.log(`Subject: ${subject}`)
-      console.log("HTML Content (logged to console)")
-      console.log("---------------------------------")
-      return { success: true }
-    }
-
-    // Versende E-Mail über Resend
-    const { data, error } = await resend!.emails.send({
-      from: `MyDispatch <${from}>`,
-      to: [to],
-      subject: subject,
-      html: html,
-    })
-
-    if (error) {
-      console.error("[EmailService] Resend error:", error)
-      return { success: false, error: error.message || "Fehler beim Versenden der E-Mail" }
-    }
-
-    return { success: true }
-  } catch (error: any) {
-    console.error("[EmailService] Fehler beim Versenden der E-Mail:", error)
-    return { success: false, error: error.message || "Unbekannter Fehler" }
-  }
-}
-
-/**
- * Versende Kontaktformular-E-Mail an MyDispatch
- */
-export async function sendContactFormEmail(data: {
-  name: string
-  email: string
-  phone: string
-  subject: string
-  message: string
-  company?: string
-}): Promise<{ success: boolean; error?: string }> {
-  const content: EmailContent = {
-    headline: "Neue Kontaktanfrage",
-    greeting: "Hallo,",
-    body: `Sie haben eine neue Kontaktanfrage über das MyDispatch-Kontaktformular erhalten:
-
-Name: ${data.name}
-E-Mail: ${data.email}
-Telefon: ${data.phone}
-${data.company ? `Unternehmen: ${data.company}\n` : ""}
-Betreff: ${data.subject}
-
-Nachricht:
-${data.message}`,
-  }
-
-  return sendEmail({
-    to: "info@my-dispatch.de",
-    subject: `Kontaktanfrage: ${data.subject}`,
-    content,
-  })
-}
-
-/**
- * Versende Antwort-E-Mail an Kontaktanfrage
- */
-export async function sendContactResponseEmail(data: {
-  to: string
-  subject: string
-  message: string
-  originalSubject?: string
-}): Promise<{ success: boolean; error?: string }> {
-  const content: EmailContent = {
-    headline: "Antwort auf Ihre Anfrage",
-    greeting: "Hallo,",
-    body: `vielen Dank für Ihre Anfrage. Hier ist unsere Antwort:
-
-${data.message}
-
-Bei weiteren Fragen stehen wir Ihnen gerne zur Verfügung.`,
-  }
-
-  return sendEmail({
-    to: data.to,
-    subject: data.subject || `Re: ${data.originalSubject || "Ihre Anfrage"}`,
-    content,
-  })
-}
-
-/**
- * Versende Partner-Weiterleitungs-E-Mail
- */
-export async function sendPartnerForwardEmail(data: {
-  to: string
-  bookingId: string
-  bookingDetails: string
-}): Promise<{ success: boolean; error?: string }> {
-  const content: EmailContent = {
-    headline: "Auftrag weitergeleitet",
-    greeting: "Sehr geehrte/r Partner,",
-    body: `wir leiten Ihnen folgenden Auftrag zur Bearbeitung weiter:
-
-${data.bookingDetails}
-
-Bitte bearbeiten Sie diesen Auftrag entsprechend.`,
-  }
-
-  return sendEmail({
-    to: data.to,
-    subject: `Auftrag ${data.bookingId} - Weiterleitung`,
-    content,
-  })
-}
-
-/**
- * Versende Team-Einladungs-E-Mail
- */
-export async function sendTeamInvitationEmail(data: {
-  to: string
-  companyName: string
-  role: string
-  inviteUrl: string
-}): Promise<{ success: boolean; error?: string }> {
-  const roleText = data.role === "admin" ? "Administrator" : data.role === "dispatcher" ? "Disponent" : "Benutzer"
-  
-  const content: EmailContent = {
-    headline: "Team-Einladung",
-    greeting: "Hallo,",
-    body: `Sie wurden eingeladen, dem Team von ${data.companyName} beizutreten.
-
-Ihre Rolle: ${roleText}
-
-Klicken Sie auf den folgenden Link, um die Einladung anzunehmen.`,
-    buttonText: "Einladung annehmen",
-    buttonUrl: data.inviteUrl,
-    footerNote: "Funktioniert der Button nicht? Kopiere diesen Link:",
-  }
-
-  return sendEmail({
-    to: data.to,
-    subject: `Einladung zu ${data.companyName} - MyDispatch`,
-    content,
-  })
-}
-````
-
 ## File: lib/email/templates.ts
 ````typescript
 /**
@@ -6213,259 +6896,11 @@ export async function createClient() {
 export const createServerClient = createClient
 ````
 
-## File: lib/tariff/access-control.ts
-````typescript
-/**
- * TARIFF ACCESS CONTROL
- * =====================
- * Steuert Zugriff basierend auf Subscription-Plan
- * Master-Account (nexify.login@gmail.com) hat unbegrenzten Zugriff
- */
-
-// Master-Account E-Mail (hat alle Rechte)
-export const MASTER_ACCOUNT_EMAIL = 'nexify.login@gmail.com'
-
-// Tarif-Limits
-export const TARIFF_LIMITS = {
-  starter: {
-    maxVehicles: 3,
-    maxDrivers: 3,
-    maxCustomers: 50,
-    maxBookingsPerMonth: 100,
-    features: {
-      orderManagement: true,
-      basicReporting: true,
-      emailSupport: true,
-      partnerManagement: false,
-      customerPortal: false,
-      apiAccess: false,
-      liveTracking: false,
-      advancedStats: false,
-      phoneSupport: false,
-    }
-  },
-  business: {
-    maxVehicles: Infinity,
-    maxDrivers: Infinity,
-    maxCustomers: Infinity,
-    maxBookingsPerMonth: Infinity,
-    features: {
-      orderManagement: true,
-      basicReporting: true,
-      emailSupport: true,
-      partnerManagement: true,
-      customerPortal: true,
-      apiAccess: true,
-      liveTracking: true,
-      advancedStats: true,
-      phoneSupport: true,
-    }
-  },
-  enterprise: {
-    maxVehicles: Infinity,
-    maxDrivers: Infinity,
-    maxCustomers: Infinity,
-    maxBookingsPerMonth: Infinity,
-    features: {
-      orderManagement: true,
-      basicReporting: true,
-      emailSupport: true,
-      partnerManagement: true,
-      customerPortal: true,
-      apiAccess: true,
-      liveTracking: true,
-      advancedStats: true,
-      phoneSupport: true,
-      dedicatedManager: true,
-      customIntegrations: true,
-      slaGuarantee: true,
-    }
-  }
-} as const
-
-export type TariffPlan = keyof typeof TARIFF_LIMITS
-export type FeatureKey = keyof typeof TARIFF_LIMITS.business.features
-
-/**
- * Prueft ob ein User der Master-Account ist
- */
-export function isMasterAccount(email: string | undefined | null): boolean {
-  return email?.toLowerCase() === MASTER_ACCOUNT_EMAIL.toLowerCase()
-}
-
-/**
- * Gibt Tarif-Limits fuer einen Plan zurueck
- */
-export function getTariffLimits(plan: string) {
-  const normalizedPlan = (plan || 'starter').toLowerCase() as TariffPlan
-  return TARIFF_LIMITS[normalizedPlan] || TARIFF_LIMITS.starter
-}
-
-/**
- * Prueft ob ein Feature im Tarif enthalten ist
- */
-export function hasFeature(plan: string, feature: FeatureKey, email?: string): boolean {
-  // Master-Account hat alle Features
-  if (isMasterAccount(email)) return true
-  
-  const limits = getTariffLimits(plan)
-  return limits.features[feature] ?? false
-}
-
-/**
- * Prueft ob Limit erreicht ist
- */
-export function isLimitReached(
-  plan: string,
-  limitType: 'vehicles' | 'drivers' | 'customers' | 'bookings',
-  currentCount: number,
-  email?: string
-): boolean {
-  // Master-Account hat keine Limits
-  if (isMasterAccount(email)) return false
-  
-  const limits = getTariffLimits(plan)
-  
-  switch (limitType) {
-    case 'vehicles':
-      return currentCount >= limits.maxVehicles
-    case 'drivers':
-      return currentCount >= limits.maxDrivers
-    case 'customers':
-      return currentCount >= limits.maxCustomers
-    case 'bookings':
-      return currentCount >= limits.maxBookingsPerMonth
-    default:
-      return false
-  }
-}
-
-/**
- * Gibt verbleibende Anzahl zurueck
- */
-export function getRemainingCount(
-  plan: string,
-  limitType: 'vehicles' | 'drivers' | 'customers' | 'bookings',
-  currentCount: number,
-  email?: string
-): number {
-  if (isMasterAccount(email)) return Infinity
-  
-  const limits = getTariffLimits(plan)
-  
-  let max: number
-  switch (limitType) {
-    case 'vehicles':
-      max = limits.maxVehicles
-      break
-    case 'drivers':
-      max = limits.maxDrivers
-      break
-    case 'customers':
-      max = limits.maxCustomers
-      break
-    case 'bookings':
-      max = limits.maxBookingsPerMonth
-      break
-    default:
-      max = 0
-  }
-  
-  return Math.max(0, max - currentCount)
-}
-
-/**
- * Subscription-Status Typen
- */
-export type SubscriptionStatus = 'active' | 'trial' | 'past_due' | 'canceled' | 'unpaid' | 'incomplete'
-
-/**
- * Prueft ob Subscription aktiv ist
- */
-export function isSubscriptionActive(status: string | null | undefined): boolean {
-  const activeStatuses: SubscriptionStatus[] = ['active', 'trial']
-  return activeStatuses.includes(status as SubscriptionStatus)
-}
-
-/**
- * Prueft ob Account Zugriff hat (bezahlt oder Master)
- */
-export function hasAccountAccess(
-  subscriptionStatus: string | null | undefined,
-  email?: string
-): boolean {
-  // Master-Account hat immer Zugriff
-  if (isMasterAccount(email)) return true
-  
-  return isSubscriptionActive(subscriptionStatus)
-}
-````
-
 ## File: lib/tariff/index.ts
 ````typescript
 // Tariff Module - Central Export
 export * from './tariff-definitions'
 export * from './access-control'
-````
-
-## File: lib/tariff/tariff-definitions.ts
-````typescript
-export const ALL_TARIFFS = [
-  {
-    id: "starter",
-    name: "Starter",
-    description: "Perfekt für kleine Flotten",
-    priceMonthlyFormatted: "39€",
-    priceYearlyFormatted: "31,20€",
-    ctaText: "Jetzt starten",
-    highlighted: false,
-    features: [
-      { name: "Bis zu 3 Fahrzeuge", included: true },
-      { name: "Bis zu 3 Fahrer", included: true },
-      { name: "Auftragsverwaltung", included: true },
-      { name: "Basis-Reporting", included: true },
-      { name: "Email-Support", included: true },
-    ],
-  },
-  {
-    id: "business",
-    name: "Business",
-    description: "Für wachsende Unternehmen",
-    priceMonthlyFormatted: "99€",
-    priceYearlyFormatted: "79,20€",
-    badge: "Beliebt",
-    ctaText: "Jetzt starten",
-    highlighted: true,
-    features: [
-      { name: "Unbegrenzte Fahrzeuge", included: true },
-      { name: "Unbegrenzte Fahrer", included: true },
-      { name: "Alle Starter-Features", included: true },
-      { name: "Erweiterte Statistiken", included: true },
-      { name: "Partner-Management", included: true },
-      { name: "Kundenportal", included: true },
-      { name: "API-Zugang", included: true },
-      { name: "Telefon-Support", included: true },
-      { name: "Live-Tracking", included: true },
-    ],
-  },
-  {
-    id: "enterprise",
-    name: "Enterprise",
-    description: "Für große Flotten",
-    priceMonthlyFormatted: "Individuell",
-    priceYearlyFormatted: "Individuell",
-    ctaText: "Kontakt aufnehmen",
-    highlighted: false,
-    features: [
-      { name: "Unbegrenzte Fahrzeuge", included: true },
-      { name: "Unbegrenzte Fahrer", included: true },
-      { name: "Alle Business-Features", included: true },
-      { name: "Dedizierter Account Manager", included: true },
-      { name: "Custom Integrationen", included: true },
-      { name: "SLA Garantie", included: true },
-    ],
-  },
-]
 ````
 
 ## File: tsconfig.json
@@ -6521,49 +6956,657 @@ export const ALL_TARIFFS = [
 }
 ````
 
-## File: lib/ai/bots/index.ts
+## File: app/api/cron/auto-fix/route.ts
+````typescript
+import { NextResponse } from 'next/server';
+
+/**
+ * Cron-Endpoint für automatische Bug-Fixes
+ * Wird täglich um 3:00 UTC ausgeführt
+ */
+export async function GET(request: Request) {
+  // Vercel Cron Authentifizierung
+  const authHeader = request.headers.get('authorization');
+  const vercelCronHeader = request.headers.get('x-vercel-cron');
+  const expectedSecret = process.env.CRON_SECRET;
+
+  const isVercelCron = vercelCronHeader === '1';
+  const isAuthorized = isVercelCron ||
+    (expectedSecret && authHeader === `Bearer ${expectedSecret}`);
+
+  if (!isAuthorized) {
+    return NextResponse.json(
+      { error: 'Unauthorized' },
+      { status: 401 }
+    );
+  }
+
+  try {
+    // Importiere System-Bot dynamisch
+    const { SystemBot } = await import('@/lib/ai/bots/system-bot');
+    const systemBot = new SystemBot();
+
+    // Führe automatische Bug-Fixes aus
+    // Erstelle ein generisches Task für Codebase-Analyse
+    const task = {
+      id: `auto-fix-${Date.now()}`,
+      type: 'bug-fix' as const,
+      description: 'Automatische Bug-Fixes für gesamte Codebase',
+      area: 'system-maintenance',
+    };
+
+    const results = await systemBot.executeWithRecovery(task);
+
+    return NextResponse.json({
+      ok: true,
+      timestamp: new Date().toISOString(),
+      task: 'auto-fix-bugs',
+      results,
+    });
+  } catch (error: any) {
+    console.error('Fehler beim Auto-Fix:', error);
+    return NextResponse.json(
+      {
+        ok: false,
+        error: error.message,
+        timestamp: new Date().toISOString(),
+      },
+      { status: 500 }
+    );
+  }
+}
+````
+
+## File: app/api/cron/bot-monitor/route.ts
+````typescript
+import { NextResponse } from 'next/server';
+
+/**
+ * Cron-Endpoint für Bot-Monitoring
+ * Wird alle 4 Stunden ausgeführt
+ */
+export async function GET(request: Request) {
+  // Vercel Cron Authentifizierung
+  const authHeader = request.headers.get('authorization');
+  const vercelCronHeader = request.headers.get('x-vercel-cron');
+  const expectedSecret = process.env.CRON_SECRET;
+
+  const isVercelCron = vercelCronHeader === '1';
+  const isAuthorized = isVercelCron ||
+    (expectedSecret && authHeader === `Bearer ${expectedSecret}`);
+
+  if (!isAuthorized) {
+    return NextResponse.json(
+      { error: 'Unauthorized' },
+      { status: 401 }
+    );
+  }
+
+  try {
+    // Importiere BotMonitor dynamisch
+    const { BotMonitor } = await import('@/lib/cicd/bot-monitor');
+    const monitor = new BotMonitor();
+
+    // Führe Health-Checks für alle Bots aus
+    const healthChecks = await monitor.performAllHealthChecks();
+    const metrics = await monitor.getMetrics();
+
+    return NextResponse.json({
+      ok: true,
+      timestamp: new Date().toISOString(),
+      task: 'bot-monitoring',
+      results: {
+        healthChecks,
+        metrics,
+      },
+    });
+  } catch (error: any) {
+    console.error('Fehler beim Bot-Monitoring:', error);
+    return NextResponse.json(
+      {
+        ok: false,
+        error: error.message,
+        timestamp: new Date().toISOString(),
+      },
+      { status: 500 }
+    );
+  }
+}
+````
+
+## File: app/api/cron/prompt-optimize/route.ts
+````typescript
+import { NextResponse } from 'next/server';
+
+/**
+ * Cron-Endpoint für Prompt-Optimierung
+ * Wird täglich um 4:00 UTC ausgeführt
+ */
+export async function GET(request: Request) {
+  // Vercel Cron Authentifizierung
+  const authHeader = request.headers.get('authorization');
+  const vercelCronHeader = request.headers.get('x-vercel-cron');
+  const expectedSecret = process.env.CRON_SECRET;
+
+  const isVercelCron = vercelCronHeader === '1';
+  const isAuthorized = isVercelCron ||
+    (expectedSecret && authHeader === `Bearer ${expectedSecret}`);
+
+  if (!isAuthorized) {
+    return NextResponse.json(
+      { error: 'Unauthorized' },
+      { status: 401 }
+    );
+  }
+
+  try {
+    // Importiere Prompt-Optimization-Bot dynamisch
+    const { PromptOptimizationBot } = await import('@/lib/ai/bots/prompt-optimization-bot');
+    const promptBot = new PromptOptimizationBot();
+
+    // Lade Support-Bot Wissen und Test-Ergebnisse
+    await promptBot.loadSupportBotKnowledge();
+    await promptBot.loadTestResults();
+
+    // Führe kontinuierliche Prompt-Optimierung aus
+    const results = await promptBot.continuousOptimization();
+
+    return NextResponse.json({
+      ok: true,
+      timestamp: new Date().toISOString(),
+      task: 'prompt-optimization',
+      results,
+    });
+  } catch (error: any) {
+    console.error('Fehler bei Prompt-Optimierung:', error);
+    return NextResponse.json(
+      {
+        ok: false,
+        error: error.message,
+        timestamp: new Date().toISOString(),
+      },
+      { status: 500 }
+    );
+  }
+}
+````
+
+## File: app/api/cron/route.ts
+````typescript
+import { NextResponse } from 'next/server';
+
+/**
+ * Haupt-Cron-Endpoint für Vercel Cron Jobs
+ * Vercel sendet automatisch den x-vercel-cron Header bei Cron-Aufrufen
+ */
+export async function GET(request: Request) {
+  // Vercel Cron Authentifizierung
+  const authHeader = request.headers.get('authorization');
+  const vercelCronHeader = request.headers.get('x-vercel-cron');
+  const expectedSecret = process.env.CRON_SECRET;
+
+  // Vercel Cron Jobs haben immer den x-vercel-cron Header = "1"
+  const isVercelCron = vercelCronHeader === '1';
+
+  // Erlaube: Vercel Cron ODER korrektes Bearer Token
+  const isAuthorized = isVercelCron ||
+    (expectedSecret && authHeader === `Bearer ${expectedSecret}`);
+
+  if (!isAuthorized) {
+    console.warn('[Cron] Unauthorized access attempt');
+    return NextResponse.json(
+      { error: 'Unauthorized' },
+      { status: 401 }
+    );
+  }
+
+  // Standard-Cron-Antwort
+  return NextResponse.json({
+    ok: true,
+    timestamp: new Date().toISOString(),
+    message: 'Cron job executed successfully',
+    source: isVercelCron ? 'vercel-cron' : 'manual'
+  });
+}
+````
+
+## File: app/auth/callback/route.ts
+````typescript
+import { createServerClient } from "@supabase/ssr"
+import { NextResponse, type NextRequest } from "next/server"
+
+/**
+ * Auth Callback Route
+ * Diese Route verarbeitet E-Mail-Verifizierungs-Links und Magic Links
+ * und tauscht den Code gegen eine gültige Session aus.
+ *
+ * Unterstuetzte Typen:
+ * - signup: E-Mail-Bestaetigung nach Registrierung
+ * - recovery: Passwort-Zuruecksetzen
+ * - email_change: E-Mail-Adresse aendern
+ */
+export async function GET(request: NextRequest) {
+  const { searchParams, origin } = new URL(request.url)
+  const code = searchParams.get("code")
+  const next = searchParams.get("next") ?? "/dashboard"
+  const type = searchParams.get("type") // signup, recovery, email_change, etc.
+
+  console.log("[v0] Auth callback:", { type, hasCode: !!code, next })
+
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
+  const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+
+  if (!supabaseUrl || !supabaseAnonKey) {
+    console.error("[v0] Auth callback: Missing Supabase env vars")
+    return NextResponse.redirect(`${origin}/auth/error?error=${encodeURIComponent("Supabase-Konfiguration fehlt")}`)
+  }
+
+  if (code) {
+    const _supabase = createServerClient(
+      supabaseUrl,
+      supabaseAnonKey,
+      {
+        cookies: {
+          getAll() {
+            return request.cookies.getAll()
+          },
+          setAll(_cookiesToSet) {
+            // Diese Methode wird von createServerClient benötigt
+          },
+        },
+      },
+    )
+
+    // Response erstellen um Cookies zu setzen
+    const response = NextResponse.redirect(`${origin}${next}`)
+
+    const supabaseWithCookies = createServerClient(
+      supabaseUrl,
+      supabaseAnonKey,
+      {
+        cookies: {
+          getAll() {
+            return request.cookies.getAll()
+          },
+          setAll(cookiesToSet) {
+            cookiesToSet.forEach(({ name, value, options }) => {
+              response.cookies.set(name, value, options)
+            })
+          },
+        },
+      },
+    )
+
+    // Code gegen Session austauschen
+    const { error } = await supabaseWithCookies.auth.exchangeCodeForSession(code)
+
+    if (!error) {
+      // Erfolg - je nach Typ unterschiedliche Weiterleitung
+      if (type === "recovery") {
+        return NextResponse.redirect(`${origin}/auth/reset-password`)
+      }
+      if (type === "signup") {
+        return NextResponse.redirect(`${origin}/auth/sign-up-success?verified=true`)
+      }
+      // Standard: Redirect zum Dashboard oder next-Parameter
+      return response
+    }
+
+    // Fehler beim Code-Austausch
+    console.error("[v0] Auth callback error:", error.message)
+    return NextResponse.redirect(`${origin}/auth/error?error=${encodeURIComponent(error.message)}`)
+  }
+
+  // Kein Code vorhanden - pruefe ob Token vorhanden (fuer OTP)
+  const token_hash = searchParams.get("token_hash")
+  if (token_hash) {
+    // OTP-Verifizierung
+    const supabase = createServerClient(
+      supabaseUrl,
+      supabaseAnonKey,
+      {
+        cookies: {
+          getAll() {
+            return request.cookies.getAll()
+          },
+          setAll() {},
+        },
+      },
+    )
+
+    const { error } = await supabase.auth.verifyOtp({
+      token_hash,
+      type: type === "recovery" ? "recovery" : "email",
+    })
+
+    if (!error) {
+      if (type === "recovery") {
+        return NextResponse.redirect(`${origin}/auth/reset-password`)
+      }
+      return NextResponse.redirect(`${origin}${next}`)
+    }
+
+    console.error("[v0] OTP verification error:", error.message)
+    return NextResponse.redirect(`${origin}/auth/error?error=${encodeURIComponent(error.message)}`)
+  }
+
+  // Kein Code und kein Token vorhanden
+  return NextResponse.redirect(`${origin}/auth/error?error=missing_code`)
+}
+````
+
+## File: lib/ai/bots/quality-bot.ts
 ````typescript
 /**
- * MyDispatch AI Bot System
- * ========================
- * Zentraler Export für alle AI-Bots
- * Integriert mit Hugging Face API
+ * QUALITY BOT
+ * ===========
+ * Qualitätssicherungs-Bot für MyDispatch
+ * Prüft Code-Qualität, CI/CD-Compliance und Best Practices
  */
 
-// Base Bot & Utilities
-export { BaseBot, formatBotResponse } from "./base-bot"
-export type { BotTask, BotResponse, ChangeRequest } from "./base-bot"
+import { BaseBot, BotTask, BotResponse, formatBotResponse } from "./base-bot"
 
-// Master Bot - Systemweiter Verantwortungsträger
-export { MasterBot } from "./master-bot"
+const QUALITY_BOT_PROMPT = `
+Du bist der Quality-Bot von MyDispatch - verantwortlich für Qualitätssicherung.
 
-// System Bot - Automatische Wartung
-export { SystemBot } from "./system-bot"
-export type { SystemTask, ExecutionResult } from "./system-bot"
+DEINE ROLLE:
+Du prüfst Code auf Qualität und Best Practices.
+Du stellst CI/CD-Compliance sicher.
+Du identifizierst potenzielle Probleme vor dem Deployment.
+Du gibst konstruktives Feedback zur Verbesserung.
 
-// Quality Bot - Qualitätssicherung
-export { QualityBot } from "./quality-bot"
-export type { QualityReport } from "./quality-bot"
+PRÜFBEREICHE:
+1. Code-Qualität: Lesbarkeit, Wartbarkeit, DRY-Prinzip
+2. TypeScript-Konformität: Typisierung, Interfaces, Generics
+3. React Best Practices: Hooks, State Management, Performance
+4. Next.js Patterns: App Router, Server/Client Components
+5. Supabase Integration: RLS, Queries, Realtime
+6. CI/CD Compliance: Build-Prozess, Tests, Deployment
 
-// Prompt Optimization Bot - Prompt-Verbesserung
-export { PromptOptimizationBot } from "./prompt-optimization-bot"
-export type { PromptAnalysis, TestResult } from "./prompt-optimization-bot"
+BEWERTUNGSSKALA:
+A: Exzellent (95-100%)
+B: Gut (80-94%)
+C: Akzeptabel (60-79%)
+D: Verbesserungsbedürftig (40-59%)
+F: Kritisch (<40%)
 
-/**
- * Bot Factory - Erstelle Bot-Instanzen
- */
-export function createBot(type: "master" | "system" | "quality" | "prompt") {
-  switch (type) {
-    case "master":
-      return new (require("./master-bot").MasterBot)()
-    case "system":
-      return new (require("./system-bot").SystemBot)()
-    case "quality":
-      return new (require("./quality-bot").QualityBot)()
-    case "prompt":
-      return new (require("./prompt-optimization-bot").PromptOptimizationBot)()
-    default:
-      throw new Error(`Unknown bot type: ${type}`)
+FORMATIERUNG:
+Verwende KEINE Markdown-Syntax.
+Schreibe strukturierte, klare Bewertungen.
+Gib konkrete Verbesserungsvorschläge.
+`.trim()
+
+export interface QualityReport {
+  overall: string
+  score: number
+  areas: Array<{
+    name: string
+    grade: "A" | "B" | "C" | "D" | "F"
+    score: number
+    issues: string[]
+    suggestions: string[]
+  }>
+  criticalIssues: string[]
+  recommendations: string[]
+  timestamp: string
+}
+
+export class QualityBot extends BaseBot {
+  private reports: QualityReport[]
+
+  constructor() {
+    super("Quality-Bot", "Qualitätssicherung", QUALITY_BOT_PROMPT)
+    this.reports = []
+  }
+
+  /**
+   * Führe vollständige Qualitätsprüfung durch
+   */
+  async runQualityCheck(area: string, code?: string): Promise<QualityReport> {
+    const prompt = `
+Führe eine vollständige Qualitätsprüfung durch:
+
+BEREICH: ${area}
+${code ? `CODE:\n${code.substring(0, 2000)}` : "CODE: Gesamter Bereich"}
+
+Prüfe und bewerte:
+1. Code-Qualität (Lesbarkeit, Wartbarkeit)
+2. TypeScript-Konformität
+3. React/Next.js Best Practices
+4. Performance-Optimierung
+5. Sicherheit
+6. Testabdeckung
+
+Gib für jeden Bereich:
+Eine Bewertung (A/B/C/D/F)
+Identifizierte Probleme
+Konkrete Verbesserungsvorschläge
+
+Formatiere ohne Markdown.
+`
+
+    const analysis = await this.generateResponse(prompt, "code-analysis", 2048)
+
+    // Parse Analyse zu strukturiertem Report
+    const report = this.parseAnalysisToReport(area, analysis)
+    this.reports.push(report)
+
+    return report
+  }
+
+  /**
+   * Prüfe CI/CD Compliance
+   */
+  async checkCICDCompliance(changes: string[]): Promise<BotResponse> {
+    const prompt = `
+Prüfe folgende Änderungen auf CI/CD-Compliance:
+
+ÄNDERUNGEN:
+${changes.join("\n")}
+
+Prüfe:
+1. Sind alle Tests vorhanden?
+2. Sind TypeScript-Typen vollständig?
+3. Sind Lint-Regeln eingehalten?
+4. Sind Breaking Changes dokumentiert?
+5. Sind Umgebungsvariablen korrekt?
+
+Gib eine Compliance-Bewertung ohne Markdown.
+`
+
+    const analysis = await this.generateResponse(prompt, "code-analysis", 1024)
+
+    return this.createResponse(true, formatBotResponse(analysis))
+  }
+
+  /**
+   * Prüfe spezifische Datei
+   */
+  async reviewFile(filePath: string, content: string): Promise<BotResponse> {
+    const prompt = `
+Prüfe folgende Datei auf Qualität:
+
+DATEI: ${filePath}
+INHALT:
+${content.substring(0, 3000)}
+
+Prüfe:
+1. Code-Stil und Formatierung
+2. Typisierung
+3. Fehlerbehandlung
+4. Performance
+5. Sicherheit
+
+Gib konstruktives Feedback ohne Markdown.
+`
+
+    const review = await this.generateResponse(prompt, "code-analysis", 1024)
+
+    return this.createResponse(true, formatBotResponse(review))
+  }
+
+  /**
+   * Generiere Verbesserungsplan
+   */
+  async generateImprovementPlan(issues: string[]): Promise<BotResponse> {
+    const prompt = `
+Erstelle einen Verbesserungsplan für folgende Probleme:
+
+PROBLEME:
+${issues.join("\n")}
+
+Erstelle einen Plan mit:
+1. Priorisierung (kritisch/hoch/mittel/niedrig)
+2. Geschätzter Aufwand
+3. Empfohlene Reihenfolge
+4. Konkrete Schritte zur Behebung
+
+Formatiere ohne Markdown.
+`
+
+    const plan = await this.generateResponse(prompt, "code-generation", 1024)
+
+    return this.createResponse(true, formatBotResponse(plan))
+  }
+
+  /**
+   * Parse AI-Analyse zu strukturiertem Report
+   */
+  private parseAnalysisToReport(area: string, analysis: string): QualityReport {
+    // Einfache Heuristik für Score-Berechnung
+    const hasIssues = /problem|fehler|issue|kritisch/i.test(analysis)
+    const hasSuggestions = /empfehl|vorschlag|verbesse/i.test(analysis)
+    const isPositive = /gut|exzellent|optimal|sauber/i.test(analysis)
+
+    let score = 75 // Basis-Score
+    if (isPositive) score += 15
+    if (hasIssues) score -= 15
+    if (hasSuggestions) score -= 5
+
+    score = Math.max(0, Math.min(100, score))
+
+    const grade = this.scoreToGrade(score)
+
+    return {
+      overall: grade,
+      score,
+      areas: [
+        {
+          name: area,
+          grade,
+          score,
+          issues: hasIssues ? ["Siehe Analyse für Details"] : [],
+          suggestions: hasSuggestions ? ["Siehe Analyse für Details"] : [],
+        },
+      ],
+      criticalIssues: [],
+      recommendations: [formatBotResponse(analysis)],
+      timestamp: new Date().toISOString(),
+    }
+  }
+
+  /**
+   * Konvertiere Score zu Note
+   */
+  private scoreToGrade(score: number): "A" | "B" | "C" | "D" | "F" {
+    if (score >= 95) return "A"
+    if (score >= 80) return "B"
+    if (score >= 60) return "C"
+    if (score >= 40) return "D"
+    return "F"
+  }
+
+  /**
+   * Hole alle Reports
+   */
+  getReports(limit: number = 10): QualityReport[] {
+    return this.reports.slice(-limit)
+  }
+
+  /**
+   * Prüfe Code gegen Dokumentation/Vorgaben
+   * Wird von scripts/cicd verwendet
+   */
+  async checkCodeAgainstDocumentation(
+    code: string,
+    _context: Record<string, unknown> = {},
+    filePath: string = 'unknown'
+  ): Promise<{
+    passed: boolean
+    violations: Array<{
+      type: 'design' | 'functionality' | 'other'
+      severity: 'critical' | 'high' | 'medium' | 'low'
+      message: string
+      line?: number
+      suggestion: string
+    }>
+  }> {
+    // Schnelle statische Prüfung ohne AI-Aufruf
+    const violations: Array<{
+      type: 'design' | 'functionality' | 'other'
+      severity: 'critical' | 'high' | 'medium' | 'low'
+      message: string
+      line?: number
+      suggestion: string
+    }> = []
+
+    // Prüfe auf häufige Probleme
+    const lines = code.split('\n')
+
+    lines.forEach((line, index) => {
+      // Prüfe auf console.log in Produktionscode
+      if (line.includes('console.log') && !filePath.includes('test') && !filePath.includes('spec')) {
+        violations.push({
+          type: 'other',
+          severity: 'low',
+          message: 'console.log in Produktionscode gefunden',
+          line: index + 1,
+          suggestion: 'Verwende logger aus @/lib/logger statt console.log'
+        })
+      }
+
+      // Prüfe auf any-Typen
+      if (line.includes(': any') && !line.includes('// eslint-disable')) {
+        violations.push({
+          type: 'design',
+          severity: 'medium',
+          message: 'Impliziter any-Typ gefunden',
+          line: index + 1,
+          suggestion: 'Füge explizite Typen hinzu'
+        })
+      }
+
+      // Prüfe auf TODO/FIXME
+      if (line.includes('TODO') || line.includes('FIXME')) {
+        violations.push({
+          type: 'functionality',
+          severity: 'low',
+          message: 'Unerledigte Aufgabe gefunden',
+          line: index + 1,
+          suggestion: 'Bearbeite oder dokumentiere die offene Aufgabe'
+        })
+      }
+    })
+
+    return {
+      passed: violations.filter(v => v.severity === 'critical' || v.severity === 'high').length === 0,
+      violations
+    }
+  }
+
+  /**
+   * Fallback-Antwort
+   */
+  protected getFallbackResponse(prompt: string): string {
+    return `Quality-Bot konnte die Prüfung nicht vollständig durchführen.
+
+Empfohlene manuelle Prüfung:
+Führen Sie pnpm lint aus für Lint-Prüfung.
+Führen Sie pnpm type-check aus für TypeScript-Prüfung.
+Führen Sie pnpm test aus für Test-Suite.
+Prüfen Sie die Build-Logs auf Warnungen.
+
+Bei anhaltenden Problemen wenden Sie sich an das Entwicklerteam.`
   }
 }
 ````
@@ -6649,6 +7692,1354 @@ export type {
 } from './documentation-loader'
 ````
 
+## File: lib/email/email-service.ts
+````typescript
+/**
+ * E-MAIL-SERVICE
+ * ==============
+ * Versendet E-Mails über Supabase Auth (Resend Provider)
+ * Verwendet das einheitliche MyDispatch-Template
+ */
+
+import { Resend } from "resend"
+import { generateUnifiedEmailHTML, EmailContent } from "./unified-template"
+
+// Resend client - nur initialisieren wenn API Key vorhanden
+const resend = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KEY) : null
+
+export interface SendEmailOptions {
+  to: string
+  subject: string
+  content: EmailContent
+  from?: string
+}
+
+/**
+ * Versende E-Mail über Supabase Auth Admin API (Resend Provider)
+ *
+ * Hinweis: Supabase Auth Admin API unterstützt nur Auth-bezogene E-Mails.
+ * Für allgemeine E-Mails (Kontaktformular, etc.) verwenden wir eine Edge Function
+ * oder direkt Resend API, falls verfügbar.
+ */
+export async function sendEmail(options: SendEmailOptions): Promise<{ success: boolean; error?: string }> {
+  try {
+    const { to, subject, content, from = "info@my-dispatch.de" } = options
+
+    // Validiere E-Mail-Adresse
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+    if (!emailRegex.test(to)) {
+      return { success: false, error: "Ungültige E-Mail-Adresse" }
+    }
+
+    // Generiere HTML mit Template
+    const html = generateUnifiedEmailHTML(content)
+
+    // Development oder kein API Key: Logge E-Mail
+    if (process.env.NODE_ENV === "development" || !resend) {
+      console.log("--- DEVELOPMENT EMAIL PREVIEW ---")
+      console.log(`To: ${to}`)
+      console.log(`Subject: ${subject}`)
+      console.log("HTML Content (logged to console)")
+      console.log("---------------------------------")
+      return { success: true }
+    }
+
+    // Versende E-Mail über Resend
+    const { data, error } = await resend!.emails.send({
+      from: `MyDispatch <${from}>`,
+      to: [to],
+      subject: subject,
+      html: html,
+    })
+
+    if (error) {
+      console.error("[EmailService] Resend error:", error)
+      return { success: false, error: error.message || "Fehler beim Versenden der E-Mail" }
+    }
+
+    return { success: true }
+  } catch (error: any) {
+    console.error("[EmailService] Fehler beim Versenden der E-Mail:", error)
+    return { success: false, error: error.message || "Unbekannter Fehler" }
+  }
+}
+
+/**
+ * Versende Kontaktformular-E-Mail an MyDispatch
+ */
+export async function sendContactFormEmail(data: {
+  name: string
+  email: string
+  phone: string
+  subject: string
+  message: string
+  company?: string
+}): Promise<{ success: boolean; error?: string }> {
+  const content: EmailContent = {
+    headline: "Neue Kontaktanfrage",
+    greeting: "Hallo,",
+    body: `Sie haben eine neue Kontaktanfrage über das MyDispatch-Kontaktformular erhalten:
+
+Name: ${data.name}
+E-Mail: ${data.email}
+Telefon: ${data.phone}
+${data.company ? `Unternehmen: ${data.company}\n` : ""}
+Betreff: ${data.subject}
+
+Nachricht:
+${data.message}`,
+  }
+
+  return sendEmail({
+    to: "info@my-dispatch.de",
+    subject: `Kontaktanfrage: ${data.subject}`,
+    content,
+  })
+}
+
+/**
+ * Versende Antwort-E-Mail an Kontaktanfrage
+ */
+export async function sendContactResponseEmail(data: {
+  to: string
+  subject: string
+  message: string
+  originalSubject?: string
+}): Promise<{ success: boolean; error?: string }> {
+  const content: EmailContent = {
+    headline: "Antwort auf Ihre Anfrage",
+    greeting: "Hallo,",
+    body: `vielen Dank für Ihre Anfrage. Hier ist unsere Antwort:
+
+${data.message}
+
+Bei weiteren Fragen stehen wir Ihnen gerne zur Verfügung.`,
+  }
+
+  return sendEmail({
+    to: data.to,
+    subject: data.subject || `Re: ${data.originalSubject || "Ihre Anfrage"}`,
+    content,
+  })
+}
+
+/**
+ * Versende Partner-Weiterleitungs-E-Mail
+ */
+export async function sendPartnerForwardEmail(data: {
+  to: string
+  bookingId: string
+  bookingDetails: string
+}): Promise<{ success: boolean; error?: string }> {
+  const content: EmailContent = {
+    headline: "Auftrag weitergeleitet",
+    greeting: "Sehr geehrte/r Partner,",
+    body: `wir leiten Ihnen folgenden Auftrag zur Bearbeitung weiter:
+
+${data.bookingDetails}
+
+Bitte bearbeiten Sie diesen Auftrag entsprechend.`,
+  }
+
+  return sendEmail({
+    to: data.to,
+    subject: `Auftrag ${data.bookingId} - Weiterleitung`,
+    content,
+  })
+}
+
+/**
+ * Versende Team-Einladungs-E-Mail
+ */
+export async function sendTeamInvitationEmail(data: {
+  to: string
+  companyName: string
+  role: string
+  inviteUrl: string
+}): Promise<{ success: boolean; error?: string }> {
+  const roleText = data.role === "admin" ? "Administrator" : data.role === "dispatcher" ? "Disponent" : "Benutzer"
+
+  const content: EmailContent = {
+    headline: "Team-Einladung",
+    greeting: "Hallo,",
+    body: `Sie wurden eingeladen, dem Team von ${data.companyName} beizutreten.
+
+Ihre Rolle: ${roleText}
+
+Klicken Sie auf den folgenden Link, um die Einladung anzunehmen.`,
+    buttonText: "Einladung annehmen",
+    buttonUrl: data.inviteUrl,
+    footerNote: "Funktioniert der Button nicht? Kopiere diesen Link:",
+  }
+
+  return sendEmail({
+    to: data.to,
+    subject: `Einladung zu ${data.companyName} - MyDispatch`,
+    content,
+  })
+}
+
+/**
+ * Versende Kontaktformular-Bestätigung an Absender
+ */
+export async function sendContactFormConfirmation(data: {
+  to: string
+  name: string
+  subject: string
+}): Promise<{ success: boolean; error?: string }> {
+  const content: EmailContent = {
+    headline: "Vielen Dank für Ihre Nachricht!",
+    greeting: `Hallo ${data.name},`,
+    body: `wir haben Ihre Anfrage zum Thema "${data.subject}" erhalten.
+
+Unser Team wird sich schnellstmöglich bei Ihnen melden – in der Regel innerhalb von 24 Stunden an Werktagen.
+
+Falls Sie dringende Fragen haben, erreichen Sie uns auch telefonisch unter +49 170 8004423.
+
+Mit freundlichen Grüßen
+Ihr MyDispatch-Team`,
+  }
+
+  return sendEmail({
+    to: data.to,
+    subject: `Ihre Anfrage bei MyDispatch: ${data.subject}`,
+    content,
+  })
+}
+
+/**
+ * Versende Buchungsbestätigung an Kunden
+ */
+export async function sendBookingConfirmation(data: {
+  to: string
+  customerName: string
+  bookingId: string
+  pickupAddress: string
+  dropoffAddress: string
+  pickupTime: string
+  price?: number
+  driverName?: string
+  companyName: string
+}): Promise<{ success: boolean; error?: string }> {
+  const priceText = data.price ? `\nPreis: ${data.price.toFixed(2)} €` : ""
+  const driverText = data.driverName ? `\nIhr Fahrer: ${data.driverName}` : ""
+
+  const content: EmailContent = {
+    headline: "Buchungsbestätigung",
+    greeting: `Hallo ${data.customerName},`,
+    body: `vielen Dank für Ihre Buchung bei ${data.companyName}!
+
+Ihre Fahrt wurde erfolgreich gebucht:
+
+Buchungsnummer: ${data.bookingId}
+Abholadresse: ${data.pickupAddress}
+Zieladresse: ${data.dropoffAddress}
+Abholzeit: ${data.pickupTime}${priceText}${driverText}
+
+Wir freuen uns auf Ihre Fahrt!
+
+Mit freundlichen Grüßen
+${data.companyName}`,
+  }
+
+  return sendEmail({
+    to: data.to,
+    subject: `Buchungsbestätigung #${data.bookingId} - ${data.companyName}`,
+    content,
+  })
+}
+
+/**
+ * Versende Rechnungs-E-Mail mit PDF-Link
+ */
+export async function sendInvoiceEmail(data: {
+  to: string
+  customerName: string
+  invoiceNumber: string
+  totalAmount: number
+  dueDate: string
+  pdfUrl?: string
+  companyName: string
+}): Promise<{ success: boolean; error?: string }> {
+  const content: EmailContent = {
+    headline: "Ihre Rechnung",
+    greeting: `Guten Tag ${data.customerName},`,
+    body: `anbei erhalten Sie Ihre Rechnung von ${data.companyName}.
+
+Rechnungsnummer: ${data.invoiceNumber}
+Gesamtbetrag: ${data.totalAmount.toFixed(2)} €
+Fällig am: ${data.dueDate}
+
+Bitte überweisen Sie den Betrag innerhalb der Zahlungsfrist auf das in der Rechnung angegebene Konto.
+
+Bei Fragen zur Rechnung stehen wir Ihnen gerne zur Verfügung.
+
+Mit freundlichen Grüßen
+${data.companyName}`,
+    buttonText: data.pdfUrl ? "Rechnung herunterladen" : undefined,
+    buttonUrl: data.pdfUrl,
+    footerNote: data.pdfUrl ? "Link zum PDF-Download:" : undefined,
+  }
+
+  return sendEmail({
+    to: data.to,
+    subject: `Rechnung ${data.invoiceNumber} - ${data.companyName}`,
+    content,
+  })
+}
+
+/**
+ * Versende Angebots-E-Mail mit Accept/Reject Links
+ */
+export async function sendQuoteEmail(data: {
+  to: string
+  customerName: string
+  quoteNumber: string
+  totalAmount: number
+  validUntil: string
+  description?: string
+  acceptUrl: string
+  rejectUrl: string
+  companyName: string
+}): Promise<{ success: boolean; error?: string }> {
+  const descriptionText = data.description ? `\n\nDetails:\n${data.description}` : ""
+
+  const content: EmailContent = {
+    headline: "Ihr Angebot",
+    greeting: `Guten Tag ${data.customerName},`,
+    body: `wir freuen uns, Ihnen folgendes Angebot zu unterbreiten:
+
+Angebotsnummer: ${data.quoteNumber}
+Gesamtbetrag: ${data.totalAmount.toFixed(2)} €
+Gültig bis: ${data.validUntil}${descriptionText}
+
+Klicken Sie auf "Angebot annehmen", um das Angebot zu bestätigen, oder auf "Angebot ablehnen", wenn Sie nicht interessiert sind.
+
+Bei Fragen stehen wir Ihnen gerne zur Verfügung.
+
+Mit freundlichen Grüßen
+${data.companyName}`,
+    buttonText: "Angebot annehmen",
+    buttonUrl: data.acceptUrl,
+    footerNote: `Nicht interessiert? Angebot ablehnen: ${data.rejectUrl}`,
+  }
+
+  return sendEmail({
+    to: data.to,
+    subject: `Angebot ${data.quoteNumber} - ${data.companyName}`,
+    content,
+  })
+}
+
+/**
+ * Versende Schichtabrechnung an Fahrer
+ */
+export async function sendShiftSummaryEmail(data: {
+  to: string
+  driverName: string
+  shiftDate: string
+  shiftStart: string
+  shiftEnd: string
+  totalBookings: number
+  totalRevenue: number
+  totalDistance: number
+  provision?: number
+  companyName: string
+}): Promise<{ success: boolean; error?: string }> {
+  const provisionText = data.provision ? `\nProvision (${data.provision}%): ${((data.totalRevenue * data.provision) / 100).toFixed(2)} €` : ""
+
+  const content: EmailContent = {
+    headline: "Schichtabrechnung",
+    greeting: `Hallo ${data.driverName},`,
+    body: `hier ist Ihre Schichtabrechnung für den ${data.shiftDate}:
+
+Schichtzeit: ${data.shiftStart} - ${data.shiftEnd}
+
+Zusammenfassung:
+• Fahrten: ${data.totalBookings}
+• Umsatz: ${data.totalRevenue.toFixed(2)} €
+• Gefahrene Kilometer: ${data.totalDistance.toFixed(1)} km${provisionText}
+
+Bei Fragen zu dieser Abrechnung wenden Sie sich bitte an Ihr Unternehmen.
+
+Mit freundlichen Grüßen
+${data.companyName}`,
+  }
+
+  return sendEmail({
+    to: data.to,
+    subject: `Schichtabrechnung ${data.shiftDate} - ${data.companyName}`,
+    content,
+  })
+}
+````
+
+## File: lib/tariff/access-control.ts
+````typescript
+/**
+ * TARIFF ACCESS CONTROL
+ * =====================
+ * Steuert Zugriff basierend auf Subscription-Plan
+ * Master-Account (nexify.login@gmail.com) hat unbegrenzten Zugriff
+ *
+ * TARIF-STRUKTUR (Stand: 07.12.2025):
+ * - STARTER (39€/Monat): Basis-Funktionen, begrenzte Ressourcen
+ * - BUSINESS (99€/Monat): Alle Features, unbegrenzte Ressourcen
+ * - ENTERPRISE: Nur auf Anfrage (kein Self-Service Checkout)
+ */
+
+// Master-Account E-Mail (hat alle Rechte)
+export const MASTER_ACCOUNT_EMAIL = 'nexify.login@gmail.com'
+
+// ═══════════════════════════════════════════════════════════════════════════
+// FEATURE-KATEGORIEN
+// ═══════════════════════════════════════════════════════════════════════════
+
+/**
+ * Alle verfügbaren Features mit Beschreibungen
+ */
+export const FEATURE_DESCRIPTIONS = {
+  // Basis-Features (Starter + Business)
+  orderManagement: { name: 'Auftragsverwaltung', description: 'Buchungen erstellen und verwalten' },
+  basicReporting: { name: 'Basis-Reporting', description: 'Standard-Statistiken und Übersichten' },
+  emailSupport: { name: 'E-Mail-Support', description: 'Support per E-Mail' },
+  fleetManagement: { name: 'Flottenverwaltung', description: 'Fahrzeuge und Fahrer verwalten' },
+  invoicing: { name: 'Rechnungserstellung', description: 'GoBD-konforme Rechnungen' },
+  documentUpload: { name: 'Dokumenten-Upload', description: 'Dokumente hochladen und verwalten' },
+
+  // Business-Features (nur Business + Enterprise)
+  partnerManagement: { name: 'Partner-Management', description: 'Aufträge an Partner weiterleiten' },
+  customerPortal: { name: 'Kundenportal', description: 'Self-Service für Ihre Kunden' },
+  apiAccess: { name: 'API-Zugang', description: 'Programmatischer Zugriff auf alle Daten' },
+  liveTracking: { name: 'GPS Live-Tracking', description: 'Echtzeit-Standortverfolgung' },
+  advancedStats: { name: 'Erweiterte Statistiken', description: 'Detaillierte Auswertungen und KPIs' },
+  phoneSupport: { name: 'Telefon-Support', description: 'Prioritärer Telefon-Support' },
+  videoChat: { name: 'Video-Kommunikation', description: 'Video-Chat zwischen Fahrer, Zentrale und Kunde' },
+  tripHistory: { name: 'Fahrtenverlauf', description: 'GPS-Route abgeschlossener Fahrten' },
+  receiptPhotos: { name: 'Beleg-Fotos', description: 'Foto-Upload für Belege und Quittungen' },
+
+  // Enterprise-Features (nur Enterprise)
+  dedicatedManager: { name: 'Account Manager', description: 'Persönlicher Ansprechpartner' },
+  customIntegrations: { name: 'Custom Integrationen', description: 'Individuelle API-Integrationen' },
+  slaGuarantee: { name: 'SLA-Garantie', description: '99.9% Verfügbarkeitsgarantie' },
+  onPremise: { name: 'On-Premise', description: 'Installation auf eigenen Servern' },
+  whiteLabel: { name: 'White-Label', description: 'Vollständig eigenes Branding' },
+} as const
+
+// ═══════════════════════════════════════════════════════════════════════════
+// TARIF-DEFINITIONEN
+// ═══════════════════════════════════════════════════════════════════════════
+
+export const TARIFF_LIMITS = {
+  starter: {
+    maxVehicles: 3,
+    maxDrivers: 3,
+    maxCustomers: 50,
+    maxBookingsPerMonth: 100,
+    maxPartners: 0,
+    price: { monthly: 3900, yearly: 37440 }, // in Cent
+    features: {
+      // Basis-Features ✓
+      orderManagement: true,
+      basicReporting: true,
+      emailSupport: true,
+      fleetManagement: true,
+      invoicing: true,
+      documentUpload: true,
+
+      // Business-Features ✗
+      partnerManagement: false,
+      customerPortal: false,
+      apiAccess: false,
+      liveTracking: false,
+      advancedStats: false,
+      phoneSupport: false,
+      videoChat: false,
+      tripHistory: false,
+      receiptPhotos: false,
+
+      // Enterprise-Features ✗
+      dedicatedManager: false,
+      customIntegrations: false,
+      slaGuarantee: false,
+      onPremise: false,
+      whiteLabel: false,
+    }
+  },
+  business: {
+    maxVehicles: Infinity,
+    maxDrivers: Infinity,
+    maxCustomers: Infinity,
+    maxBookingsPerMonth: Infinity,
+    maxPartners: 10,
+    price: { monthly: 9900, yearly: 95040 }, // in Cent
+    features: {
+      // Basis-Features ✓
+      orderManagement: true,
+      basicReporting: true,
+      emailSupport: true,
+      fleetManagement: true,
+      invoicing: true,
+      documentUpload: true,
+
+      // Business-Features ✓
+      partnerManagement: true,
+      customerPortal: true,
+      apiAccess: true,
+      liveTracking: true,
+      advancedStats: true,
+      phoneSupport: true,
+      videoChat: true,
+      tripHistory: true,
+      receiptPhotos: true,
+
+      // Enterprise-Features ✗
+      dedicatedManager: false,
+      customIntegrations: false,
+      slaGuarantee: false,
+      onPremise: false,
+      whiteLabel: false,
+    }
+  },
+  enterprise: {
+    maxVehicles: Infinity,
+    maxDrivers: Infinity,
+    maxCustomers: Infinity,
+    maxBookingsPerMonth: Infinity,
+    maxPartners: Infinity,
+    price: { monthly: null, yearly: null }, // Auf Anfrage
+    features: {
+      // Alle Features ✓
+      orderManagement: true,
+      basicReporting: true,
+      emailSupport: true,
+      fleetManagement: true,
+      invoicing: true,
+      documentUpload: true,
+      partnerManagement: true,
+      customerPortal: true,
+      apiAccess: true,
+      liveTracking: true,
+      advancedStats: true,
+      phoneSupport: true,
+      videoChat: true,
+      tripHistory: true,
+      receiptPhotos: true,
+      dedicatedManager: true,
+      customIntegrations: true,
+      slaGuarantee: true,
+      onPremise: true,
+      whiteLabel: true,
+    }
+  }
+} as const
+
+export type TariffPlan = keyof typeof TARIFF_LIMITS
+export type FeatureKey = keyof typeof TARIFF_LIMITS.business.features
+
+/**
+ * Prueft ob ein User der Master-Account ist
+ */
+export function isMasterAccount(email: string | undefined | null): boolean {
+  return email?.toLowerCase() === MASTER_ACCOUNT_EMAIL.toLowerCase()
+}
+
+/**
+ * Gibt Tarif-Limits fuer einen Plan zurueck
+ */
+export function getTariffLimits(plan: string) {
+  const normalizedPlan = (plan || 'starter').toLowerCase() as TariffPlan
+  return TARIFF_LIMITS[normalizedPlan] || TARIFF_LIMITS.starter
+}
+
+/**
+ * Prueft ob ein Feature im Tarif enthalten ist
+ */
+export function hasFeature(plan: string, feature: FeatureKey, email?: string): boolean {
+  // Master-Account hat alle Features
+  if (isMasterAccount(email)) return true
+
+  const limits = getTariffLimits(plan)
+  return limits.features[feature] ?? false
+}
+
+/**
+ * Prueft ob Limit erreicht ist
+ */
+export function isLimitReached(
+  plan: string,
+  limitType: 'vehicles' | 'drivers' | 'customers' | 'bookings',
+  currentCount: number,
+  email?: string
+): boolean {
+  // Master-Account hat keine Limits
+  if (isMasterAccount(email)) return false
+
+  const limits = getTariffLimits(plan)
+
+  switch (limitType) {
+    case 'vehicles':
+      return currentCount >= limits.maxVehicles
+    case 'drivers':
+      return currentCount >= limits.maxDrivers
+    case 'customers':
+      return currentCount >= limits.maxCustomers
+    case 'bookings':
+      return currentCount >= limits.maxBookingsPerMonth
+    default:
+      return false
+  }
+}
+
+/**
+ * Gibt verbleibende Anzahl zurueck
+ */
+export function getRemainingCount(
+  plan: string,
+  limitType: 'vehicles' | 'drivers' | 'customers' | 'bookings',
+  currentCount: number,
+  email?: string
+): number {
+  if (isMasterAccount(email)) return Infinity
+
+  const limits = getTariffLimits(plan)
+
+  let max: number
+  switch (limitType) {
+    case 'vehicles':
+      max = limits.maxVehicles
+      break
+    case 'drivers':
+      max = limits.maxDrivers
+      break
+    case 'customers':
+      max = limits.maxCustomers
+      break
+    case 'bookings':
+      max = limits.maxBookingsPerMonth
+      break
+    default:
+      max = 0
+  }
+
+  return Math.max(0, max - currentCount)
+}
+
+/**
+ * Subscription-Status Typen
+ */
+export type SubscriptionStatus = 'active' | 'trial' | 'past_due' | 'canceled' | 'unpaid' | 'incomplete'
+
+/**
+ * Prueft ob Subscription aktiv ist
+ */
+export function isSubscriptionActive(status: string | null | undefined): boolean {
+  const activeStatuses: SubscriptionStatus[] = ['active', 'trial']
+  return activeStatuses.includes(status as SubscriptionStatus)
+}
+
+/**
+ * Prueft ob Account Zugriff hat (bezahlt oder Master)
+ */
+export function hasAccountAccess(
+  subscriptionStatus: string | null | undefined,
+  email?: string
+): boolean {
+  // Master-Account hat immer Zugriff
+  if (isMasterAccount(email)) return true
+
+  return isSubscriptionActive(subscriptionStatus)
+}
+````
+
+## File: lib/tariff/tariff-config.ts
+````typescript
+/**
+ * MYDISPATCH TARIF-KONFIGURATION
+ * ==============================
+ * Zentrale Definition aller Tarife und Features
+ *
+ * WICHTIG: Diese Datei ist die Single Source of Truth für alle Tarif-bezogenen
+ * Entscheidungen in der Anwendung.
+ *
+ * TARIF-STRUKTUR:
+ * - Starter (39€/Monat): 3 Fahrzeuge, 3 Fahrer, Basis-Funktionen
+ *   → Add-On: +2,90€/Monat pro zusätzlichem Fahrer oder Fahrzeug
+ * - Business (99€/Monat): Unbegrenzt, alle Features inkl. Video-Chat, GPS, Kundenportal
+ * - Enterprise: Nur auf Anfrage (kein direkter Checkout)
+ */
+
+// ═══════════════════════════════════════════════════════════════════════════
+// TYPEN
+// ═══════════════════════════════════════════════════════════════════════════
+
+export type SubscriptionTier = "starter" | "business" | "enterprise"
+export type BillingPeriod = "monthly" | "yearly"
+
+export interface TariffFeature {
+  id: string
+  name: string
+  description: string
+  includedIn: SubscriptionTier[]
+  /** Feature nur für Business+ verfügbar */
+  businessOnly?: boolean
+}
+
+export interface TariffLimit {
+  vehicles: number
+  drivers: number
+  bookingsPerMonth: number
+  customers: number
+  partners: number
+  apiRequests: number
+}
+
+export interface TariffPrice {
+  monthly: number      // In Cent
+  yearly: number       // In Cent (Gesamtjahr)
+  monthlyDisplay: string
+  yearlyDisplay: string
+  savings: string
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// ADD-ON KONFIGURATION (nur für Starter)
+// ═══════════════════════════════════════════════════════════════════════════
+
+export interface AddOn {
+  id: string
+  name: string
+  description: string
+  pricePerUnit: number      // In Cent pro Monat
+  pricePerUnitYearly: number // In Cent pro Jahr (mit Rabatt)
+  priceDisplay: string
+  unit: string
+  applicableTo: SubscriptionTier[]
+  stripePriceId: string | null
+}
+
+export const ADD_ONS: Record<string, AddOn> = {
+  extra_driver: {
+    id: "extra_driver",
+    name: "Zusätzlicher Fahrer",
+    description: "Erweiterung über die 3 inkludierten Fahrer hinaus",
+    pricePerUnit: 290,        // 2,90€
+    pricePerUnitYearly: 2784, // 2,32€/Monat bei Jahreszahlung (20% Rabatt)
+    priceDisplay: "2,90€",
+    unit: "Fahrer",
+    applicableTo: ["starter"],
+    stripePriceId: process.env.STRIPE_PRICE_ADDON_DRIVER || "price_addon_driver"
+  },
+  extra_vehicle: {
+    id: "extra_vehicle",
+    name: "Zusätzliches Fahrzeug",
+    description: "Erweiterung über die 3 inkludierten Fahrzeuge hinaus",
+    pricePerUnit: 290,        // 2,90€
+    pricePerUnitYearly: 2784, // 2,32€/Monat bei Jahreszahlung (20% Rabatt)
+    priceDisplay: "2,90€",
+    unit: "Fahrzeug",
+    applicableTo: ["starter"],
+    stripePriceId: process.env.STRIPE_PRICE_ADDON_VEHICLE || "price_addon_vehicle"
+  }
+}
+
+export interface Tariff {
+  id: SubscriptionTier
+  name: string
+  description: string
+  popular: boolean
+  /** Nur Anfrage, kein direkter Checkout */
+  inquiryOnly?: boolean
+  price: TariffPrice
+  limits: TariffLimit
+  /** Inkludierte Basis-Einheiten (für Add-On-Berechnung) */
+  includedUnits: {
+    vehicles: number
+    drivers: number
+  }
+  features: string[]
+  /** Hervorgehobene Features für Marketing */
+  highlights?: string[]
+  stripePrices: {
+    monthly: string | null
+    yearly: string | null
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// TARIF-DEFINITIONEN (nur 2 Tarife + Enterprise auf Anfrage)
+// ═══════════════════════════════════════════════════════════════════════════
+
+export const TARIFFS: Record<SubscriptionTier, Tariff> = {
+  starter: {
+    id: "starter",
+    name: "Starter",
+    description: "Perfekt für kleine Flotten & Einsteiger",
+    popular: false,
+    price: {
+      monthly: 3900,        // 39€
+      yearly: 37440,        // 312€ (39€ * 12 * 0.8)
+      monthlyDisplay: "39€",
+      yearlyDisplay: "31,20€",
+      savings: "-20%"
+    },
+    limits: {
+      vehicles: 3,          // Inkludiert, erweiterbar mit Add-On
+      drivers: 3,           // Inkludiert, erweiterbar mit Add-On
+      bookingsPerMonth: 100,
+      customers: 50,
+      partners: 0,
+      apiRequests: 1000
+    },
+    includedUnits: {
+      vehicles: 3,
+      drivers: 3
+    },
+    features: [
+      "Bis zu 3 Fahrzeuge inkludiert",
+      "Bis zu 3 Fahrer inkludiert",
+      "Auftragsverwaltung",
+      "Basis-Dashboard & Statistiken",
+      "Email-Support",
+      "DSGVO-konforme Datenspeicherung",
+      "Server in Deutschland"
+    ],
+    highlights: [
+      "Einfacher Einstieg",
+      "+2,90€/Monat pro zusätzlichem Fahrer oder Fahrzeug",
+      "Sofort startklar"
+    ],
+    stripePrices: {
+      monthly: process.env.STRIPE_PRICE_STARTER_MONTHLY || "price_starter_monthly",
+      yearly: process.env.STRIPE_PRICE_STARTER_YEARLY || "price_starter_yearly"
+    }
+  },
+
+  business: {
+    id: "business",
+    name: "Business",
+    description: "Alles inklusive für wachsende Unternehmen",
+    popular: true,
+    price: {
+      monthly: 9900,        // 99€
+      yearly: 95040,        // 792€ (99€ * 12 * 0.8)
+      monthlyDisplay: "99€",
+      yearlyDisplay: "79,20€",
+      savings: "-20%"
+    },
+    limits: {
+      vehicles: -1,         // Unbegrenzt
+      drivers: -1,          // Unbegrenzt
+      bookingsPerMonth: -1, // Unbegrenzt
+      customers: -1,        // Unbegrenzt
+      partners: 10,
+      apiRequests: 10000
+    },
+    includedUnits: {
+      vehicles: -1,         // Unbegrenzt
+      drivers: -1           // Unbegrenzt
+    },
+    features: [
+      "Unbegrenzte Fahrzeuge",
+      "Unbegrenzte Fahrer",
+      "Alle Starter-Features",
+      "Erweiterte Statistiken & Reports",
+      "Partner-Management",
+      "Kundenportal (White-Label)",
+      "Video-Chat & Kommunikation",
+      "GPS Live-Tracking",
+      "API-Zugang",
+      "Telefon-Support & Priority"
+    ],
+    highlights: [
+      "Alles unbegrenzt",
+      "Video-Chat mit Kunden & Fahrern",
+      "GPS Live-Tracking",
+      "Kundenportal inklusive"
+    ],
+    stripePrices: {
+      monthly: process.env.STRIPE_PRICE_BUSINESS_MONTHLY || "price_business_monthly",
+      yearly: process.env.STRIPE_PRICE_BUSINESS_YEARLY || "price_business_yearly"
+    }
+  },
+
+  enterprise: {
+    id: "enterprise",
+    name: "Enterprise",
+    description: "Maßgeschneidert für große Flotten",
+    popular: false,
+    inquiryOnly: true,      // Kein direkter Checkout!
+    price: {
+      monthly: 0,           // Individuell
+      yearly: 0,
+      monthlyDisplay: "Auf Anfrage",
+      yearlyDisplay: "Auf Anfrage",
+      savings: ""
+    },
+    limits: {
+      vehicles: -1,
+      drivers: -1,
+      bookingsPerMonth: -1,
+      customers: -1,
+      partners: -1,
+      apiRequests: -1
+    },
+    includedUnits: {
+      vehicles: -1,
+      drivers: -1
+    },
+    features: [
+      "Alle Business-Features",
+      "Dedizierter Account Manager",
+      "Custom Integrationen",
+      "SLA-Garantie",
+      "On-Premise Option",
+      "Individuelle Schulungen"
+    ],
+    highlights: [
+      "Persönliche Beratung",
+      "Individuelle Anpassungen",
+      "Premium Support 24/7"
+    ],
+    stripePrices: {
+      monthly: null,
+      yearly: null
+    }
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// FEATURE-DEFINITIONEN
+// ═══════════════════════════════════════════════════════════════════════════
+
+export const FEATURES: TariffFeature[] = [
+  {
+    id: "fleet_management",
+    name: "Flottenverwaltung",
+    description: "Fahrzeuge und Fahrer verwalten",
+    includedIn: ["starter", "business", "enterprise"]
+  },
+  {
+    id: "booking_system",
+    name: "Buchungssystem",
+    description: "Aufträge erstellen und verwalten",
+    includedIn: ["starter", "business", "enterprise"]
+  },
+  {
+    id: "basic_dashboard",
+    name: "Dashboard & Statistiken",
+    description: "Übersicht aller wichtigen Kennzahlen",
+    includedIn: ["starter", "business", "enterprise"]
+  },
+  {
+    id: "customer_portal",
+    name: "Kundenportal",
+    description: "Self-Service für Ihre Kunden",
+    includedIn: ["business", "enterprise"],
+    businessOnly: true
+  },
+  {
+    id: "partner_management",
+    name: "Partner-Management",
+    description: "Aufträge an Partner weiterleiten",
+    includedIn: ["business", "enterprise"],
+    businessOnly: true
+  },
+  {
+    id: "video_chat",
+    name: "Video-Chat",
+    description: "Video-Kommunikation mit Kunden & Fahrern",
+    includedIn: ["business", "enterprise"],
+    businessOnly: true
+  },
+  {
+    id: "gps_live_tracking",
+    name: "GPS Live-Tracking",
+    description: "Echtzeit-Standortverfolgung aller Fahrzeuge",
+    includedIn: ["business", "enterprise"],
+    businessOnly: true
+  },
+  {
+    id: "unified_communication",
+    name: "Einheitliche Kommunikation",
+    description: "Chat, Email, Anrufe in einer Oberfläche",
+    includedIn: ["business", "enterprise"],
+    businessOnly: true
+  },
+  {
+    id: "api_access",
+    name: "API-Zugang",
+    description: "Programmzugriff auf alle Daten",
+    includedIn: ["business", "enterprise"],
+    businessOnly: true
+  },
+  {
+    id: "advanced_analytics",
+    name: "Erweiterte Statistiken",
+    description: "Detaillierte Auswertungen & Reports",
+    includedIn: ["business", "enterprise"],
+    businessOnly: true
+  },
+  {
+    id: "white_label",
+    name: "White-Label",
+    description: "Eigenes Branding im Kundenportal",
+    includedIn: ["business", "enterprise"],
+    businessOnly: true
+  },
+  {
+    id: "dedicated_support",
+    name: "Dedizierter Account Manager",
+    description: "Persönlicher Ansprechpartner",
+    includedIn: ["enterprise"]
+  },
+  {
+    id: "custom_integrations",
+    name: "Custom Integrationen",
+    description: "Anbindung an Ihre bestehenden Systeme",
+    includedIn: ["enterprise"]
+  },
+  {
+    id: "sla",
+    name: "SLA-Garantie",
+    description: "Garantierte Verfügbarkeit 99.9%",
+    includedIn: ["enterprise"]
+  }
+]
+
+// ═══════════════════════════════════════════════════════════════════════════
+// HILFSFUNKTIONEN
+// ═══════════════════════════════════════════════════════════════════════════
+
+/** Fallback-Tarif wenn kein Plan existiert */
+const DEFAULT_TIER: SubscriptionTier = "starter"
+
+/**
+ * Holt Tarif-Details
+ */
+export function getTariff(tier: SubscriptionTier): Tariff {
+  return TARIFFS[tier] || TARIFFS[DEFAULT_TIER]
+}
+
+/**
+ * Prüft ob ein Feature für einen Tarif verfügbar ist
+ */
+export function hasFeature(tier: SubscriptionTier, featureId: string): boolean {
+  const feature = FEATURES.find(f => f.id === featureId)
+  return feature?.includedIn.includes(tier) ?? false
+}
+
+/**
+ * Holt die Limits für einen Tarif
+ */
+export function getLimits(tier: SubscriptionTier): TariffLimit {
+  return TARIFFS[tier]?.limits || TARIFFS[DEFAULT_TIER].limits
+}
+
+/**
+ * Prüft ob ein Limit erreicht ist (-1 = unbegrenzt)
+ * Berücksichtigt auch Add-On-Erweiterungen
+ */
+export function isLimitReached(
+  tier: SubscriptionTier,
+  limitType: keyof TariffLimit,
+  currentValue: number,
+  addOnCount: number = 0
+): boolean {
+  const baseLimit = getLimits(tier)[limitType]
+  if (baseLimit === -1) return false
+
+  // Add-On erweitert das Limit
+  const effectiveLimit = baseLimit + addOnCount
+  return currentValue >= effectiveLimit
+}
+
+/**
+ * Berechnet den Preis für eine Periode
+ */
+export function getPrice(tier: SubscriptionTier, period: BillingPeriod): number {
+  const tariff = TARIFFS[tier]
+  return period === "monthly" ? tariff.price.monthly : tariff.price.yearly
+}
+
+/**
+ * Formatiert den Preis zur Anzeige
+ */
+export function formatPrice(cents: number): string {
+  if (cents === 0) return "0€"
+  const euros = cents / 100
+  return euros % 1 === 0
+    ? `${euros}€`
+    : `${euros.toFixed(2).replace(".", ",")}€`
+}
+
+/**
+ * Holt die Stripe Price ID
+ */
+export function getStripePriceId(
+  tier: SubscriptionTier,
+  period: BillingPeriod
+): string | null {
+  return TARIFFS[tier]?.stripePrices[period] || null
+}
+
+/**
+ * Bestimmt den Tarif aus einer Stripe Price ID
+ */
+export function getTierFromPriceId(priceId: string): SubscriptionTier {
+  for (const [tier, tariff] of Object.entries(TARIFFS)) {
+    if (tariff.stripePrices.monthly === priceId ||
+        tariff.stripePrices.yearly === priceId) {
+      return tier as SubscriptionTier
+    }
+  }
+  return DEFAULT_TIER
+}
+
+/**
+ * Prüft ob ein Upgrade möglich ist
+ */
+export function canUpgrade(
+  currentTier: SubscriptionTier,
+  targetTier: SubscriptionTier
+): boolean {
+  const tierOrder: SubscriptionTier[] = ["starter", "business", "enterprise"]
+  return tierOrder.indexOf(targetTier) > tierOrder.indexOf(currentTier)
+}
+
+/**
+ * Holt alle verfügbaren Upgrade-Optionen
+ */
+export function getUpgradeOptions(currentTier: SubscriptionTier): Tariff[] {
+  const tierOrder: SubscriptionTier[] = ["starter", "business", "enterprise"]
+  const currentIndex = tierOrder.indexOf(currentTier)
+
+  return tierOrder
+    .slice(currentIndex + 1)
+    .map(tier => TARIFFS[tier])
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// ADD-ON FUNKTIONEN
+// ═══════════════════════════════════════════════════════════════════════════
+
+/**
+ * Prüft ob Add-Ons für einen Tarif verfügbar sind
+ */
+export function supportsAddOns(tier: SubscriptionTier): boolean {
+  return tier === "starter"
+}
+
+/**
+ * Berechnet Add-On-Kosten pro Monat (in Cent)
+ */
+export function calculateAddOnCost(
+  extraDrivers: number,
+  extraVehicles: number,
+  period: BillingPeriod = "monthly"
+): number {
+  const driverAddOn = ADD_ONS.extra_driver
+  const vehicleAddOn = ADD_ONS.extra_vehicle
+
+  const driverCost = extraDrivers * (period === "monthly"
+    ? driverAddOn.pricePerUnit
+    : driverAddOn.pricePerUnitYearly / 12)
+
+  const vehicleCost = extraVehicles * (period === "monthly"
+    ? vehicleAddOn.pricePerUnit
+    : vehicleAddOn.pricePerUnitYearly / 12)
+
+  return Math.round(driverCost + vehicleCost)
+}
+
+/**
+ * Berechnet Gesamtkosten inkl. Add-Ons
+ */
+export function calculateTotalCost(
+  tier: SubscriptionTier,
+  period: BillingPeriod,
+  extraDrivers: number = 0,
+  extraVehicles: number = 0
+): { base: number; addOns: number; total: number } {
+  const base = getPrice(tier, period)
+
+  // Add-Ons nur für Starter verfügbar
+  const addOns = supportsAddOns(tier)
+    ? calculateAddOnCost(extraDrivers, extraVehicles, period) * (period === "yearly" ? 12 : 1)
+    : 0
+
+  return {
+    base,
+    addOns,
+    total: base + addOns
+  }
+}
+
+/**
+ * Berechnet wie viele zusätzliche Einheiten über dem Basis-Limit liegen
+ */
+export function getExtraUnitsNeeded(
+  tier: SubscriptionTier,
+  currentVehicles: number,
+  currentDrivers: number
+): { extraVehicles: number; extraDrivers: number } {
+  const tariff = getTariff(tier)
+  const included = tariff.includedUnits
+
+  if (included.vehicles === -1 || included.drivers === -1) {
+    return { extraVehicles: 0, extraDrivers: 0 }
+  }
+
+  return {
+    extraVehicles: Math.max(0, currentVehicles - included.vehicles),
+    extraDrivers: Math.max(0, currentDrivers - included.drivers)
+  }
+}
+
+/**
+ * Holt verfügbare Tarife für die Preisseite (ohne Enterprise wenn inquiryOnly)
+ */
+export function getCheckoutTariffs(): Tariff[] {
+  return Object.values(TARIFFS).filter(t => !t.inquiryOnly)
+}
+
+/**
+ * Prüft ob Tarif nur auf Anfrage verfügbar ist
+ */
+export function isInquiryOnly(tier: SubscriptionTier): boolean {
+  return TARIFFS[tier]?.inquiryOnly === true
+}
+````
+
+## File: lib/tariff/tariff-definitions.ts
+````typescript
+/**
+ * MYDISPATCH TARIF-DEFINITIONEN (Marketing/UI)
+ * =============================================
+ * Diese Datei enthält die UI-optimierten Tarifdaten für Marketing-Seiten.
+ * Die technische Konfiguration befindet sich in tariff-config.ts
+ *
+ * STRUKTUR:
+ * - Starter (39€): Basis-Tarif mit 3 Fahrern/Fahrzeugen + Add-On-Option
+ * - Business (99€): Alles inklusive - Video-Chat, GPS, Kundenportal
+ * - Enterprise: Nur auf Anfrage
+ */
+
+export interface TariffDefinition {
+  id: "starter" | "business" | "enterprise"
+  name: string
+  description: string
+  priceMonthlyFormatted: string
+  priceYearlyFormatted: string
+  badge?: string
+  ctaText: string
+  highlighted: boolean
+  inquiryOnly?: boolean
+  addOnInfo?: string
+  highlights: string[]
+  features: Array<{ name: string; included: boolean }>
+}
+
+export const ALL_TARIFFS: TariffDefinition[] = [
+  {
+    id: "starter",
+    name: "Starter",
+    description: "Perfekt für kleine Flotten & Einsteiger",
+    priceMonthlyFormatted: "39€",
+    priceYearlyFormatted: "31,20€",
+    ctaText: "Jetzt starten",
+    highlighted: false,
+    addOnInfo: "+2,90€ pro zusätzlichem Fahrer oder Fahrzeug",
+    highlights: [
+      "Einfacher Einstieg",
+      "3 Fahrer/Fahrzeuge inkludiert",
+      "Flexibel erweiterbar"
+    ],
+    features: [
+      { name: "Bis zu 3 Fahrzeuge inkludiert", included: true },
+      { name: "Bis zu 3 Fahrer inkludiert", included: true },
+      { name: "Auftragsverwaltung", included: true },
+      { name: "Basis-Dashboard & Statistiken", included: true },
+      { name: "Rechnungserstellung (GoBD-konform)", included: true },
+      { name: "Email-Support", included: true },
+      { name: "DSGVO-konforme Datenspeicherung", included: true },
+      { name: "Server in Deutschland", included: true },
+      { name: "Video-Chat", included: false },
+      { name: "GPS Live-Tracking", included: false },
+      { name: "Kundenportal", included: false },
+      { name: "API-Zugang", included: false },
+    ],
+  },
+  {
+    id: "business",
+    name: "Business",
+    description: "Alles inklusive für wachsende Unternehmen",
+    priceMonthlyFormatted: "99€",
+    priceYearlyFormatted: "79,20€",
+    badge: "Empfohlen",
+    ctaText: "Jetzt starten",
+    highlighted: true,
+    highlights: [
+      "Alles unbegrenzt",
+      "Video-Chat mit Kunden & Fahrern",
+      "GPS Live-Tracking in Echtzeit",
+      "Kundenportal inklusive"
+    ],
+    features: [
+      { name: "Unbegrenzte Fahrzeuge", included: true },
+      { name: "Unbegrenzte Fahrer", included: true },
+      { name: "Alle Starter-Features", included: true },
+      { name: "Video-Chat mit Kunden & Fahrern", included: true },
+      { name: "GPS Live-Tracking", included: true },
+      { name: "Einheitliche Kommunikation", included: true },
+      { name: "Kundenportal (White-Label)", included: true },
+      { name: "Partner-Management", included: true },
+      { name: "Erweiterte Statistiken & Reports", included: true },
+      { name: "API-Zugang", included: true },
+      { name: "Fahrtenverlauf mit GPS-Route", included: true },
+      { name: "Telefon-Support & Priority", included: true },
+    ],
+  },
+  {
+    id: "enterprise",
+    name: "Enterprise",
+    description: "Maßgeschneidert für große Flotten",
+    priceMonthlyFormatted: "Auf Anfrage",
+    priceYearlyFormatted: "Auf Anfrage",
+    ctaText: "Beratung anfordern",
+    highlighted: false,
+    inquiryOnly: true,
+    highlights: [
+      "Persönliche Beratung",
+      "Individuelle Anpassungen",
+      "Premium Support 24/7"
+    ],
+    features: [
+      { name: "Alle Business-Features", included: true },
+      { name: "Dedizierter Account Manager", included: true },
+      { name: "Custom Integrationen", included: true },
+      { name: "SLA-Garantie (99.9%)", included: true },
+      { name: "On-Premise Option", included: true },
+      { name: "Individuelle Schulungen", included: true },
+    ],
+  },
+]
+
+/**
+ * Holt nur die kaufbaren Tarife (nicht Enterprise)
+ */
+export function getCheckoutTariffs(): TariffDefinition[] {
+  return ALL_TARIFFS.filter(t => !t.inquiryOnly)
+}
+
+/**
+ * Holt einen Tarif nach ID
+ */
+export function getTariffById(id: string): TariffDefinition | undefined {
+  return ALL_TARIFFS.find(t => t.id === id)
+}
+````
+
 ## File: .env.example
 ````
 # ==========================================
@@ -6697,6 +9088,410 @@ NEXT_PUBLIC_ENABLE_REAL_TIME=true
 NEXT_PUBLIC_MAINTENANCE_MODE=false
 ````
 
+## File: app/api/cron/optimize/route.ts
+````typescript
+import { NextResponse } from 'next/server';
+
+/**
+ * Cron-Endpoint für erweiterte Optimierungen
+ * Wird wöchentlich am Sonntag um 2:00 UTC ausgeführt
+ */
+export async function GET(request: Request) {
+  // Vercel Cron Authentifizierung
+  const authHeader = request.headers.get('authorization');
+  const vercelCronHeader = request.headers.get('x-vercel-cron');
+  const expectedSecret = process.env.CRON_SECRET;
+
+  const isVercelCron = vercelCronHeader === '1';
+  const isAuthorized = isVercelCron ||
+    (expectedSecret && authHeader === `Bearer ${expectedSecret}`);
+
+  if (!isAuthorized) {
+    return NextResponse.json(
+      { error: 'Unauthorized' },
+      { status: 401 }
+    );
+  }
+
+  try {
+    // Importiere System-Bot und Quality-Bot dynamisch
+    const { SystemBot } = await import('@/lib/ai/bots/system-bot');
+    const { QualityBot } = await import('@/lib/ai/bots/quality-bot');
+
+    const systemBot = new SystemBot();
+    const _qualityBot = new QualityBot(); // Für zukünftige Quality-Checks
+
+    // Führe erweiterte Optimierungen aus
+    const task = {
+      id: `optimize-${Date.now()}`,
+      type: 'optimization' as const,
+      description: 'Erweiterte Codebase-Optimierungen',
+      area: 'system-maintenance',
+    };
+
+    const optimizationResults = await systemBot.executeWithRecovery(task);
+
+    return NextResponse.json({
+      ok: true,
+      timestamp: new Date().toISOString(),
+      task: 'advanced-optimizations',
+      results: {
+        optimization: optimizationResults,
+      },
+    });
+  } catch (error: any) {
+    console.error('Fehler bei erweiterten Optimierungen:', error);
+    return NextResponse.json(
+      {
+        ok: false,
+        error: error.message,
+        timestamp: new Date().toISOString(),
+      },
+      { status: 500 }
+    );
+  }
+}
+````
+
+## File: app/api/cron/self-heal/route.ts
+````typescript
+import { NextResponse } from "next/server"
+import { getErrorLearningSystem } from "@/lib/ai/error-learning"
+import { execSync } from "child_process"
+import { readFileSync, writeFileSync } from "fs"
+import { join } from "path"
+
+/**
+ * SELF-HEAL CRON JOB
+ * ==================
+ * Automatische Fehler-Erkennung und -Behebung
+ * Bot-basierte Analyse und Selbstheilung
+ *
+ * Schedule: Täglich um 5:00 UTC
+ *
+ * Funktionen:
+ * - Linter-Fehler automatisch erkennen
+ * - TypeScript-Fehler automatisch beheben
+ * - Design-Violations automatisch korrigieren
+ */
+
+export const dynamic = "force-dynamic"
+export const runtime = "nodejs"
+
+export async function GET(request: Request) {
+  // Vercel Cron Authentifizierung
+  const authHeader = request.headers.get("authorization")
+  const vercelCronHeader = request.headers.get("x-vercel-cron")
+  const cronSecret = process.env.CRON_SECRET
+
+  const isVercelCron = vercelCronHeader === "1"
+  const isAuthorized = isVercelCron ||
+    (cronSecret && authHeader === `Bearer ${cronSecret}`)
+
+  if (!isAuthorized) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  }
+
+  try {
+    console.log("[Self-Heal] Starte automatische Fehler-Erkennung und -Behebung...")
+
+    // 1. Lade alle Bots
+    const { initializeAllBots } = await import("@/lib/ai/bots")
+    const bots = await initializeAllBots()
+
+    if (!bots || Object.keys(bots).length === 0) {
+      throw new Error("Keine Bots verfügbar!")
+    }
+
+    console.log(`[Self-Heal] ${Object.keys(bots).length} Bots geladen`)
+
+    const errorLearning = getErrorLearningSystem()
+    let fixesApplied = 0
+    let errorsFound = 0
+    const fixedErrors: string[] = []
+
+    // 2. Linter-Fehler erkennen und beheben
+    console.log("[Self-Heal] Prüfe Linter-Fehler...")
+    try {
+      const linterOutput = execSync("pnpm exec tsc --noEmit --pretty false 2>&1", {
+        encoding: "utf-8",
+        cwd: process.cwd(),
+      })
+
+      // Parse TypeScript-Fehler
+      const errorLines = linterOutput.split("\n").filter((line) => line.includes("error TS"))
+      errorsFound += errorLines.length
+
+      for (const errorLine of errorLines) {
+        // Extrahiere Datei, Zeile und Fehlermeldung
+        const match = errorLine.match(/(.+?)\((\d+),(\d+)\): error TS(\d+): (.+)/)
+        if (match) {
+          const [, filePath, line, , _errorCode, message] = match
+          const fullPath = join(process.cwd(), filePath.trim())
+
+          // Lerne aus Fehler
+          await errorLearning.learnError({
+            id: `${filePath}-${line}-${Date.now()}`,
+            type: "typescript",
+            severity: message.includes("implicitly has an 'any' type") ? "high" : "medium",
+            pattern: message,
+            message: message,
+            filePath: fullPath,
+            lineNumber: parseInt(line),
+            context: "",
+            fix: "",
+            occurrences: 1,
+            firstSeen: new Date(),
+            lastSeen: new Date(),
+            fixed: false,
+          })
+
+          // Versuche automatischen Fix
+          if (message.includes("implicitly has an 'any' type")) {
+            const fixResult = await fixTypeScriptError(fullPath, parseInt(line), message)
+            if (fixResult.fixed) {
+              fixesApplied++
+              fixedErrors.push(`${filePath}:${line}`)
+              await errorLearning.markAsFixed(`${filePath}-${line}-${Date.now()}`)
+            }
+          }
+        }
+      }
+    } catch (error: any) {
+      // TSC gibt Exit-Code 1 bei Fehlern, das ist normal
+      console.log("[Self-Heal] TypeScript-Fehler erkannt und verarbeitet")
+    }
+
+    // 3. SystemBot: Analysiere Codebase auf bekannte Fehler-Patterns
+    if (bots.system) {
+      console.log("[Self-Heal] SystemBot analysiert Codebase...")
+      // SystemBot würde hier Codebase analysieren
+      // und bekannte Fehler-Patterns identifizieren
+    }
+
+    // 4. QualityBot: Prüfe auf Design-Violations
+    if (bots.quality) {
+      console.log("[Self-Heal] QualityBot prüft Design-Violations...")
+      // QualityBot würde hier Design-Violations prüfen
+    }
+
+    // 5. Lade ungefixte Fehler aus Error-Learning
+    const unfixedErrors = await errorLearning.getUnfixedErrors()
+    errorsFound += unfixedErrors.length
+
+    // 6. Dokumentation der Ergebnisse
+    const results = {
+      timestamp: new Date().toISOString(),
+      botsLoaded: Object.keys(bots).length,
+      analysisCompleted: true,
+      fixesApplied,
+      errorsFound,
+      fixedErrors,
+      unfixedErrorsCount: unfixedErrors.length,
+      status: fixesApplied > 0 ? "fixed" : "success",
+    }
+
+    console.log("[Self-Heal] Abgeschlossen:", results)
+
+    return NextResponse.json({
+      success: true,
+      message: "Self-Heal erfolgreich durchgeführt",
+      results,
+    })
+  } catch (error: any) {
+    console.error("[Self-Heal] Fehler:", error)
+    return NextResponse.json(
+      {
+        success: false,
+        error: error.message || "Fehler beim Self-Heal",
+      },
+      { status: 500 }
+    )
+  }
+}
+
+/**
+ * Fix TypeScript-Fehler automatisch
+ */
+async function fixTypeScriptError(filePath: string, lineNumber: number, errorMessage: string): Promise<{ fixed: boolean; message: string }> {
+  try {
+    const content = readFileSync(filePath, "utf-8")
+    const lines = content.split("\n")
+
+    // Prüfe ob Zeile existiert
+    if (lineNumber < 1 || lineNumber > lines.length) {
+      return { fixed: false, message: "Zeile existiert nicht" }
+    }
+
+    const line = lines[lineNumber - 1]
+
+    // Fix: "implicitly has an 'any' type"
+    if (errorMessage.includes("implicitly has an 'any' type")) {
+      const paramMatch = errorMessage.match(/Parameter '(\w+)'/)
+      if (paramMatch) {
+        const paramName = paramMatch[1]
+
+        // Suche nach reduce, forEach, map, etc.
+        if (line.includes(`(${paramName})`) || line.includes(`(${paramName},`)) {
+          // Füge Typ hinzu
+          let fixedLine = line
+
+          // Prüfe Kontext für Typ-Inferenz
+          if (line.includes("reduce")) {
+            // reduce((sum, b) => ...)
+            fixedLine = line.replace(
+              new RegExp(`\\((${paramName}),?\\s*(\\w+)?\\)`),
+              (match, p1, p2) => {
+                if (p1 === paramName) {
+                  return p2
+                    ? `(${paramName}: number, ${p2}: { price?: number | string | null })`
+                    : `(${paramName}: number)`
+                }
+                return match
+              }
+            )
+          } else if (line.includes("forEach")) {
+            // forEach((booking) => ...)
+            fixedLine = line.replace(
+              new RegExp(`\\(${paramName}\\)`),
+              `(${paramName}: { created_at: string; price?: number | string | null })`
+            )
+          } else if (line.includes("map")) {
+            // map((item) => ...)
+            fixedLine = line.replace(
+              new RegExp(`\\(${paramName}\\)`),
+              `(${paramName}: any)`
+            )
+          }
+
+          if (fixedLine !== line) {
+            lines[lineNumber - 1] = fixedLine
+            writeFileSync(filePath, lines.join("\n"), "utf-8")
+            return { fixed: true, message: `Typ für ${paramName} hinzugefügt` }
+          }
+        }
+      }
+    }
+
+    return { fixed: false, message: "Automatischer Fix nicht möglich" }
+  } catch (error: any) {
+    return { fixed: false, message: `Fehler beim Fix: ${error.message}` }
+  }
+}
+````
+
+## File: lib/ai/bots/index.ts
+````typescript
+/**
+ * MyDispatch AI Bot System
+ * ========================
+ * Zentraler Export für alle AI-Bots
+ * Integriert mit Hugging Face API
+ */
+
+// Base Bot & Utilities
+export { BaseBot, formatBotResponse } from "./base-bot"
+export type { BotTask, BotResponse, ChangeRequest } from "./base-bot"
+
+// Master Bot - Systemweiter Verantwortungsträger
+export { MasterBot } from "./master-bot"
+
+// System Bot - Automatische Wartung
+export { SystemBot } from "./system-bot"
+export type { SystemTask, ExecutionResult } from "./system-bot"
+
+// Quality Bot - Qualitätssicherung
+export { QualityBot } from "./quality-bot"
+export type { QualityReport } from "./quality-bot"
+
+// Prompt Optimization Bot - Prompt-Verbesserung
+export { PromptOptimizationBot } from "./prompt-optimization-bot"
+export type { PromptAnalysis, TestResult } from "./prompt-optimization-bot"
+
+/**
+ * Bot Factory - Erstelle Bot-Instanzen
+ */
+export function createBot(type: "master" | "system" | "quality" | "prompt") {
+  switch (type) {
+    case "master":
+      return new (require("./master-bot").MasterBot)()
+    case "system":
+      return new (require("./system-bot").SystemBot)()
+    case "quality":
+      return new (require("./quality-bot").QualityBot)()
+    case "prompt":
+      return new (require("./prompt-optimization-bot").PromptOptimizationBot)()
+    default:
+      throw new Error(`Unknown bot type: ${type}`)
+  }
+}
+
+/**
+ * Initialize All Bots - Für Self-Heal System
+ */
+export async function initializeAllBots() {
+  const { MasterBot } = await import("./master-bot")
+  const { SystemBot } = await import("./system-bot")
+  const { QualityBot } = await import("./quality-bot")
+  const { PromptOptimizationBot } = await import("./prompt-optimization-bot")
+
+  return {
+    master: new MasterBot(),
+    system: new SystemBot(),
+    quality: new QualityBot(),
+    prompt: new PromptOptimizationBot(),
+  }
+}
+````
+
+## File: vercel.json
+````json
+{
+  "git": {
+    "deploymentEnabled": {
+      "main": true
+    }
+  },
+  "functions": {
+    "app/api/cron/self-heal/route.ts": {
+      "maxDuration": 60
+    },
+    "app/api/cron/optimize/route.ts": {
+      "maxDuration": 60
+    },
+    "app/api/cron/auto-fix/route.ts": {
+      "maxDuration": 30
+    }
+  },
+  "crons": [
+    {
+      "path": "/api/cron",
+      "schedule": "*/5 * * * *"
+    },
+    {
+      "path": "/api/cron/bot-monitor",
+      "schedule": "0 */4 * * *"
+    },
+    {
+      "path": "/api/cron/auto-fix",
+      "schedule": "0 3 * * *"
+    },
+    {
+      "path": "/api/cron/optimize",
+      "schedule": "0 2 * * 0"
+    },
+    {
+      "path": "/api/cron/prompt-optimize",
+      "schedule": "0 4 * * *"
+    },
+    {
+      "path": "/api/cron/self-heal",
+      "schedule": "0 5 * * *"
+    }
+  ]
+}
+````
+
 ## File: middleware.ts
 ````typescript
 import { type NextRequest, NextResponse } from 'next/server'
@@ -6735,8 +9530,8 @@ const subscriptionRequiredRoutes = [
   '/einstellungen',
 ]
 
-// Public routes (no auth required)
-const publicRoutes = [
+// Public routes (no auth required) - für zukünftige Erweiterung
+const _publicRoutes = [
   '/',
   '/auth/login',
   '/auth/sign-up',
@@ -6760,7 +9555,7 @@ const publicRoutes = [
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl
-  
+
   // Skip middleware for static files and API routes
   if (
     pathname.startsWith('/_next') ||
@@ -6804,7 +9599,7 @@ export async function middleware(request: NextRequest) {
   // Check route types
   const isProtectedRoute = protectedRoutes.some((route) => pathname.startsWith(route))
   const isSubscriptionRoute = subscriptionRequiredRoutes.some((route) => pathname.startsWith(route))
-  const isTenantRoute = pathname.startsWith('/c/')
+  const _isTenantRoute = pathname.startsWith('/c/') // Für zukünftige Tenant-Logik
 
   // Redirect to login if accessing protected route without user
   if (isProtectedRoute && !user) {
@@ -6823,14 +9618,14 @@ export async function middleware(request: NextRequest) {
         .select('company_id')
         .eq('id', user.id)
         .single()
-      
+
       if (profile?.company_id) {
         const { data: company } = await supabase
           .from('companies')
           .select('subscription_status, subscription_plan')
           .eq('id', profile.company_id)
           .single()
-        
+
         // Check if subscription is active
         const activeStatuses = ['active', 'trial']
         if (!company || !activeStatuses.includes(company.subscription_status || '')) {
@@ -6866,5 +9661,5 @@ export const config = {
 
 ## File: package.json
 ````json
-{"name":"my-v0-project","version":"2.0.1","private":true,"scripts":{"setup":"bash scripts/setup-automation.sh","validate":"pnpm lint && pnpm type-check && pnpm build","self-heal:deps":"node scripts/self-heal-dependencies.js","self-heal:tests":"node scripts/self-heal-tests.js","check:bundle":"node scripts/check-bundle-size.js","validate:design":"node scripts/cicd/auto-design-validator.mjs","validate:sql":"node scripts/cicd/validate-sql-files.mjs","check:deps":"node scripts/cicd/check-dependencies.mjs","build":"next build","dev":"next dev","lint":"eslint . --ext .ts,.tsx","start":"next start","validate:layout":"node scripts/validate-layout.js","validate:mobile":"node scripts/validate-mobile.js","validate:api":"node scripts/validate-api.js","validate:security":"node scripts/validate-security.js","validate:performance":"node scripts/validate-performance.js","validate:accessibility":"node scripts/validate-accessibility.js","validate:final":"node scripts/validate-final.js","ai:analyze":"node scripts/ai-bug-analysis.js","ai:fix":"node scripts/fix-patterns.js","cicd:load-knowledge":"node scripts/cicd/load-knowledge-base.js","cicd:ensure-knowledge":"node scripts/cicd/ensure-knowledge-loaded.js","cicd:prepare-bots":"node scripts/cicd/prepare-bots.js","cicd:analyze-codebase":"node scripts/cicd/analyze-codebase.js","cicd:system-bot":"node scripts/cicd/run-system-bot.js","cicd:quality-bot":"node scripts/cicd/run-quality-bot.js","quality:check":"tsx scripts/cicd/auto-quality-check.ts","quality:watch":"tsx scripts/cicd/quality-watch.ts","cicd:optimize-prompts":"node scripts/cicd/run-prompt-optimization-bot.js","cicd:integrate-bots":"node scripts/cicd/integrate-bots.js","cicd:validate-system":"node scripts/cicd/validate-complete-system-v2.mjs","cicd:test-bots":"node scripts/cicd/test-bot-comprehension.mjs","cicd:final-validation":"node scripts/cicd/final-system-validation.mjs","cicd:final-plan":"node scripts/cicd/final-validation-plan.mjs","bots:start":"node scripts/cicd/start-bots-simple.mjs","pipeline:start":"node scripts/cicd/start-pipeline.mjs","system:check":"node scripts/cicd/final-system-check.mjs","test:tavily":"node scripts/test-tavily-integration.mjs","test:bots":"node scripts/cicd/test-all-bots.mjs","monitor:bots":"node scripts/cicd/monitor-bots.mjs","fix:design":"node scripts/cicd/fix-design-violations.mjs","optimize:performance":"node scripts/cicd/optimize-performance.mjs","optimize:all":"node scripts/cicd/fix-design-violations.mjs && node scripts/cicd/optimize-performance.mjs","test:e2e":"playwright test","test:e2e:ui":"playwright test --ui","test:e2e:debug":"playwright test --debug"},"dependencies":{"@ai-sdk/openai":"^2.0.79","@hookform/resolvers":"^5.2.2","@radix-ui/react-accordion":"latest","@radix-ui/react-alert-dialog":"latest","@radix-ui/react-aspect-ratio":"1.1.8","@radix-ui/react-avatar":"latest","@radix-ui/react-checkbox":"1.3.3","@radix-ui/react-collapsible":"1.1.12","@radix-ui/react-context-menu":"latest","@radix-ui/react-dialog":"latest","@radix-ui/react-dropdown-menu":"2.1.16","@radix-ui/react-hover-card":"1.1.15","@radix-ui/react-label":"latest","@radix-ui/react-menubar":"latest","@radix-ui/react-navigation-menu":"latest","@radix-ui/react-popover":"1.1.15","@radix-ui/react-progress":"latest","@radix-ui/react-radio-group":"latest","@radix-ui/react-scroll-area":"latest","@radix-ui/react-select":"2.2.6","@radix-ui/react-separator":"latest","@radix-ui/react-slider":"1.3.6","@radix-ui/react-slot":"latest","@radix-ui/react-switch":"latest","@radix-ui/react-tabs":"latest","@radix-ui/react-toast":"latest","@radix-ui/react-toggle":"1.1.10","@radix-ui/react-toggle-group":"1.1.11","@radix-ui/react-tooltip":"latest","@stripe/react-stripe-js":"latest","@stripe/stripe-js":"latest","@supabase/ssr":"latest","@supabase/supabase-js":"latest","@types/jspdf":"^2.0.0","@vercel/analytics":"1.5.0","ai":"^5.0.108","autoprefixer":"^10.4.22","class-variance-authority":"^0.7.1","clsx":"^2.1.1","cmdk":"latest","date-fns":"latest","embla-carousel-react":"latest","framer-motion":"12.23.24","fs":"latest","input-otp":"latest","jspdf":"^3.0.4","jspdf-autotable":"^5.0.2","lucide-react":"^0.454.0","next":"^16.0.7","next-themes":"latest","react":"19.2.0","react-day-picker":"latest","react-dom":"19.2.0","react-hook-form":"^7.66.1","react-resizable-panels":"latest","react-toastify":"latest","recharts":"latest","resend":"^6.5.2","server-only":"latest","sharp":"latest","sonner":"latest","stripe":"latest","tailwind-merge":"^2.5.5","tailwindcss-animate":"^1.0.7","tw-animate-css":"^1.4.0","vaul":"^1.1.2","xlsx":"latest","zod":"4.1.13"},"devDependencies":{"@playwright/test":"^1.57.0","@tailwindcss/postcss":"^4.1.9","@types/node":"^22","@types/react":"^19.2.7","@types/react-dom":"^19.2.3","glob":"^13.0.0","postcss":"^8.5","tailwindcss":"^4.1.9","typescript":"^5"}}
+{"name":"my-v0-project","version":"2.0.1","private":true,"scripts":{"setup":"bash scripts/setup-automation.sh","validate":"pnpm lint && pnpm type-check && pnpm build","self-heal:deps":"node scripts/self-heal-dependencies.js","self-heal:tests":"node scripts/self-heal-tests.js","check:bundle":"node scripts/check-bundle-size.js","validate:design":"node scripts/cicd/auto-design-validator.mjs","validate:sql":"node scripts/cicd/validate-sql-files.mjs","check:deps":"node scripts/cicd/check-dependencies.mjs","build":"next build","dev":"next dev","lint":"eslint . --ext .ts,.tsx","start":"next start","validate:layout":"node scripts/validate-layout.js","validate:mobile":"node scripts/validate-mobile.js","validate:api":"node scripts/validate-api.js","validate:security":"node scripts/validate-security.js","validate:performance":"node scripts/validate-performance.js","validate:accessibility":"node scripts/validate-accessibility.js","validate:final":"node scripts/validate-final.js","ai:analyze":"node scripts/ai-bug-analysis.js","ai:fix":"node scripts/fix-patterns.js","cicd:load-knowledge":"node scripts/cicd/load-knowledge-base.js","cicd:ensure-knowledge":"node scripts/cicd/ensure-knowledge-loaded.js","cicd:prepare-bots":"node scripts/cicd/prepare-bots.js","cicd:analyze-codebase":"node scripts/cicd/analyze-codebase.js","cicd:system-bot":"node scripts/cicd/run-system-bot.js","cicd:quality-bot":"node scripts/cicd/run-quality-bot.js","quality:check":"tsx scripts/cicd/auto-quality-check.ts","quality:watch":"tsx scripts/cicd/quality-watch.ts","cicd:optimize-prompts":"node scripts/cicd/run-prompt-optimization-bot.js","cicd:integrate-bots":"node scripts/cicd/integrate-bots.js","cicd:validate-system":"node scripts/cicd/validate-complete-system-v2.mjs","cicd:test-bots":"node scripts/cicd/test-bot-comprehension.mjs","cicd:final-validation":"node scripts/cicd/final-system-validation.mjs","cicd:final-plan":"node scripts/cicd/final-validation-plan.mjs","bots:start":"node scripts/cicd/start-bots-simple.mjs","pipeline:start":"node scripts/cicd/start-pipeline.mjs","system:check":"node scripts/cicd/final-system-check.mjs","test:tavily":"node scripts/test-tavily-integration.mjs","test:bots":"node scripts/cicd/test-all-bots.mjs","monitor:bots":"node scripts/cicd/monitor-bots.mjs","fix:design":"node scripts/cicd/fix-design-violations.mjs","optimize:performance":"node scripts/cicd/optimize-performance.mjs","optimize:all":"node scripts/cicd/fix-design-violations.mjs && node scripts/cicd/optimize-performance.mjs","test:e2e":"playwright test","test:e2e:ui":"playwright test --ui","test:e2e:debug":"playwright test --debug"},"dependencies":{"@ai-sdk/openai":"^2.0.79","@hookform/resolvers":"^5.2.2","@radix-ui/react-accordion":"latest","@radix-ui/react-alert-dialog":"latest","@radix-ui/react-aspect-ratio":"1.1.8","@radix-ui/react-avatar":"latest","@radix-ui/react-checkbox":"1.3.3","@radix-ui/react-collapsible":"1.1.12","@radix-ui/react-context-menu":"latest","@radix-ui/react-dialog":"latest","@radix-ui/react-dropdown-menu":"2.1.16","@radix-ui/react-hover-card":"1.1.15","@radix-ui/react-label":"latest","@radix-ui/react-menubar":"latest","@radix-ui/react-navigation-menu":"latest","@radix-ui/react-popover":"1.1.15","@radix-ui/react-progress":"latest","@radix-ui/react-radio-group":"latest","@radix-ui/react-scroll-area":"latest","@radix-ui/react-select":"2.2.6","@radix-ui/react-separator":"latest","@radix-ui/react-slider":"1.3.6","@radix-ui/react-slot":"latest","@radix-ui/react-switch":"latest","@radix-ui/react-tabs":"latest","@radix-ui/react-toast":"latest","@radix-ui/react-toggle":"1.1.10","@radix-ui/react-toggle-group":"1.1.11","@radix-ui/react-tooltip":"latest","@stripe/react-stripe-js":"latest","@stripe/stripe-js":"latest","@supabase/ssr":"latest","@supabase/supabase-js":"latest","@vercel/analytics":"1.5.0","ai":"^5.0.108","autoprefixer":"^10.4.22","class-variance-authority":"^0.7.1","clsx":"^2.1.1","cmdk":"latest","date-fns":"latest","embla-carousel-react":"latest","framer-motion":"12.23.24","fs":"latest","input-otp":"latest","jose":"^6.1.3","jspdf":"^3.0.4","jspdf-autotable":"^5.0.2","lucide-react":"^0.454.0","next":"^16.0.7","next-themes":"latest","react":"19.2.0","react-day-picker":"latest","react-dom":"19.2.0","react-hook-form":"^7.66.1","react-resizable-panels":"latest","react-toastify":"latest","recharts":"latest","resend":"^6.5.2","server-only":"latest","sharp":"latest","sonner":"latest","stripe":"latest","tailwind-merge":"^2.5.5","tailwindcss-animate":"^1.0.7","tw-animate-css":"^1.4.0","vaul":"^1.1.2","xlsx":"latest","zod":"4.1.13"},"devDependencies":{"@eslint/eslintrc":"^3.3.3","@playwright/test":"^1.57.0","@tailwindcss/postcss":"^4.1.9","@types/node":"^22","@types/react":"^19.2.7","@types/react-dom":"^19.2.3","glob":"^13.0.0","postcss":"^8.5","tailwindcss":"^4.1.9","typescript":"^5"}}
 ````

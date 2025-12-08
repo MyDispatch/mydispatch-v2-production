@@ -85,9 +85,11 @@ export default async function DashboardPage() {
     redirect("/auth/login")
   }
 
-  // Kunden-Account: Weiterleitung ins Kunden-Portal
+  // Master-Account hat immer Zugriff (auch ohne Profil)
+  const MASTER_ACCOUNT_EMAIL = "nexify.login@gmail.com"
   const CUSTOMER_ACCOUNT_EMAIL = "courbois83@gmail.com"
   const userEmailNormalized = user.email?.toLowerCase().trim()
+  const isMasterAccount = userEmailNormalized === MASTER_ACCOUNT_EMAIL.toLowerCase()
   const isCustomerAccount = userEmailNormalized === CUSTOMER_ACCOUNT_EMAIL
 
   if (isCustomerAccount) {
@@ -136,46 +138,52 @@ export default async function DashboardPage() {
   }
 
   if (profileError || !profile) {
-    // Prüfe ob Fahrer
-    const { data: driver } = await supabase
-      .from("drivers")
-      .select("id, company_id, company:companies(company_slug)")
-      .eq("user_id", user.id)
-      .maybeSingle()
+    // Master-Account kann ohne Profil weitermachen
+    if (isMasterAccount) {
+      // Master-Account ohne Profil - zeige Dashboard mit leeren Daten
+      console.log("[Dashboard] Master-Account ohne Profil erkannt - Dashboard wird angezeigt")
+    } else {
+      // Prüfe ob Fahrer
+      const { data: driver } = await supabase
+        .from("drivers")
+        .select("id, company_id, company:companies(company_slug)")
+        .eq("user_id", user.id)
+        .maybeSingle()
 
-    if (driver) {
-      redirect("/fahrer-portal")
-    }
-
-    // Prüfe ob Kunde
-    const { data: customer } = await supabase
-      .from("customers")
-      .select("id, company_id, company:companies(company_slug)")
-      .eq("user_id", user.id)
-      .maybeSingle()
-
-    if (customer) {
-      const companySlug = (customer.company as any)?.company_slug
-      if (companySlug) {
-        redirect(`/c/${companySlug}/kunde/portal`)
+      if (driver) {
+        redirect("/fahrer-portal")
       }
-      redirect("/kunden-portal")
+
+      // Prüfe ob Kunde
+      const { data: customer } = await supabase
+        .from("customers")
+        .select("id, company_id, company:companies(company_slug)")
+        .eq("user_id", user.id)
+        .maybeSingle()
+
+      if (customer) {
+        const companySlug = (customer.company as any)?.company_slug
+        if (companySlug) {
+          redirect(`/c/${companySlug}/kunde/portal`)
+        }
+        redirect("/kunden-portal")
+      }
+
+      // Prüfe customer_accounts als Fallback
+      const { data: customerAccount } = await supabase
+        .from("customer_accounts")
+        .select("id, registered_companies")
+        .eq("user_id", user.id)
+        .maybeSingle()
+
+      if (customerAccount) {
+        redirect("/kunden-portal")
+      }
+
+      // Kein bekannter Nutzertyp - Logout und zur Startseite
+      await supabase.auth.signOut()
+      redirect("/")
     }
-
-    // Prüfe customer_accounts als Fallback
-    const { data: customerAccount } = await supabase
-      .from("customer_accounts")
-      .select("id, registered_companies")
-      .eq("user_id", user.id)
-      .maybeSingle()
-
-    if (customerAccount) {
-      redirect("/kunden-portal")
-    }
-
-    // Kein bekannter Nutzertyp - Logout und zur Startseite
-    await supabase.auth.signOut()
-    redirect("/")
   }
 
   // Company-ID aus Profil
@@ -217,7 +225,7 @@ export default async function DashboardPage() {
     // Fallback auf einzelne Queries wenn RPC nicht verfügbar
     // WICHTIG: Nur wenn companyId vorhanden ist (nicht null)
     let safeStats: any = {};
-    
+
     if (companyId) {
       try {
         const { data: rpcStats, error: rpcError } = await supabase.rpc('get_comprehensive_dashboard_stats', {
@@ -236,7 +244,7 @@ export default async function DashboardPage() {
         // Fallback auf einzelne Queries
         safeStats = await getDashboardStatsFallback(supabase, companyId, todayStr, yesterdayStr, thirtyDaysAgo);
       }
-      
+
       // Sicherstellen dass alle Stats-Werte vorhanden sind
       if (!safeStats || typeof safeStats !== 'object') {
         safeStats = await getDashboardStatsFallback(supabase, companyId, todayStr, yesterdayStr, thirtyDaysAgo);
@@ -289,7 +297,7 @@ export default async function DashboardPage() {
       stats.driversTotal = safeStats.drivers_total || 0;
       stats.customersTotal = safeStats.customers_total || 0;
       stats.pendingInvoices = safeStats.pending_invoices || 0;
-      
+
       recentBookings = recentBookingsRes.data || [];
       upcomingBookings = upcomingBookingsRes.data || [];
       customers = customersRes.data || [];

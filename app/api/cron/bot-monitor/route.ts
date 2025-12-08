@@ -1,53 +1,75 @@
-import { NextResponse } from 'next/server';
+import { NextResponse } from "next/server"
+import { BaseCronHandler, createCronResponse, createCronErrorResponse } from "@/lib/cron/base-cron-handler"
+import { globalHealthMonitor } from "@/lib/resilience/health-monitor"
+import { CircuitBreakerRegistry } from "@/lib/resilience/circuit-breaker"
 
 /**
- * Cron-Endpoint für Bot-Monitoring
- * Wird alle 4 Stunden ausgeführt
+ * Bot Monitor Cron Job - Alle 2 Stunden
+ * Health-Checks für alle Bots & MCP Services
  */
+class BotMonitorCronHandler extends BaseCronHandler {
+  protected async execute(): Promise<any> {
+    // 1. Health-Checks durchführen
+    const healthReport = globalHealthMonitor.getReport()
+
+    // 2. Circuit Breaker Status abrufen
+    const circuitStatus = CircuitBreakerRegistry.getAll()
+
+    // 3. BotMonitor Checks
+    const { BotMonitor } = await import("@/lib/cicd/bot-monitor")
+    const monitor = new BotMonitor()
+    const botHealthChecks = await monitor.performAllHealthChecks()
+    const botMetrics = await monitor.getMetrics()
+
+    return {
+      healthReport,
+      circuitStatus,
+      botHealthChecks,
+      botMetrics,
+      timestamp: new Date().toISOString(),
+    }
+  }
+}
+
+// Vercel Cron Auth Middleware
+function validateCronAuth(request: Request): boolean {
+  const authHeader = request.headers.get("authorization")
+  const vercelCronHeader = request.headers.get("x-vercel-cron")
+  const expectedSecret = process.env.CRON_SECRET
+
+  const isVercelCron = vercelCronHeader === "1"
+  return isVercelCron || (expectedSecret && authHeader === `Bearer ${expectedSecret}`)
+}
+
 export async function GET(request: Request) {
-  // Vercel Cron Authentifizierung
-  const authHeader = request.headers.get('authorization');
-  const vercelCronHeader = request.headers.get('x-vercel-cron');
-  const expectedSecret = process.env.CRON_SECRET;
-
-  const isVercelCron = vercelCronHeader === '1';
-  const isAuthorized = isVercelCron ||
-    (expectedSecret && authHeader === `Bearer ${expectedSecret}`);
-
-  if (!isAuthorized) {
+  // Auth Check
+  if (!validateCronAuth(request)) {
     return NextResponse.json(
-      { error: 'Unauthorized' },
+      { error: "Unauthorized" },
       { status: 401 }
-    );
+    )
   }
 
   try {
-    // Importiere BotMonitor dynamisch
-    const { BotMonitor } = await import('@/lib/cicd/bot-monitor');
-    const monitor = new BotMonitor();
+    const handler = new BotMonitorCronHandler({
+      name: "bot-monitor",
+      maxRetries: 2,
+      timeoutMs: 50000,
+      notifyOnError: true,
+      notifyOnSuccess: false,
+      criticalJob: false,
+    })
 
-    // Führe Health-Checks für alle Bots aus
-    const healthChecks = await monitor.performAllHealthChecks();
-    const metrics = await monitor.getMetrics();
+    const result = await handler.executeWithRecovery()
 
-    return NextResponse.json({
-      ok: true,
-      timestamp: new Date().toISOString(),
-      task: 'bot-monitoring',
-      results: {
-        healthChecks,
-        metrics,
-      },
-    });
-  } catch (error: any) {
-    console.error('Fehler beim Bot-Monitoring:', error);
     return NextResponse.json(
-      {
-        ok: false,
-        error: error.message,
-        timestamp: new Date().toISOString(),
-      },
+      createCronResponse(result),
+      { status: result.success ? 200 : 500 }
+    )
+  } catch (error) {
+    return NextResponse.json(
+      createCronErrorResponse("bot-monitor", error as Error, 500),
       { status: 500 }
-    );
+    )
   }
 }
