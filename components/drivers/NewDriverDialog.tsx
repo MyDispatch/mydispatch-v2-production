@@ -144,27 +144,6 @@ export function NewDriverDialog({ companyId, onSuccess }: NewDriverDialogProps) 
 
   const [errors, setErrors] = useState<Record<string, string>>({})
 
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const _uploadFile = async (file: File, path: string): Promise<string | null> => {
-    try {
-      const fileExt = file.name.split('.').pop()
-      const fileName = `${path}/${Date.now()}.${fileExt}`
-
-      const { error: uploadError } = await supabase.storage.from('documents').upload(fileName, file)
-
-      if (uploadError) throw uploadError
-
-      const {
-        data: { publicUrl },
-      } = supabase.storage.from('documents').getPublicUrl(fileName)
-
-      return publicUrl
-    } catch (error) {
-      console.error('File upload error:', error)
-      return null
-    }
-  }
-
   const FileUploadField = ({
     label,
     file,
@@ -231,8 +210,7 @@ export function NewDriverDialog({ companyId, onSuccess }: NewDriverDialogProps) 
     }
   }
 
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const _validateForm = (): boolean => {
+  const validateForm = (): boolean => {
     const newErrors: Record<string, string> = {}
 
     if (!formData.salutation) newErrors.salutation = 'Anrede ist erforderlich'

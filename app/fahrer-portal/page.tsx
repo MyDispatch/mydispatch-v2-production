@@ -629,13 +629,9 @@ export default function FahrerPortalPage() {
     )
   }
 
-  // Statistiken berechnen
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const _completedToday = pendingBookings.filter((b) => b.status === 'completed').length
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const _totalRevenue = pendingBookings
-    .filter((b) => b.status === 'completed')
-    .reduce((sum, b) => sum + (b.price || 0), 0)
+  // Statistiken können bei Bedarf später berechnet werden
+  // const completedToday = pendingBookings.filter((b) => b.status === 'completed').length
+  // const totalRevenue = pendingBookings.filter((b) => b.status === 'completed').reduce((sum, b) => sum + (b.price || 0), 0)
 
   return (
     <div className="min-h-screen bg-background">

@@ -212,14 +212,10 @@ function TechnicalDashboard({
   companies,
   stats,
   revenuePerCompany,
-  bookings,
-  drivers,
 }: {
   companies: Company[]
   stats: Stats
   revenuePerCompany: RevenuePerCompany[]
-  bookings: Booking[]
-  drivers: Driver[]
 }) {
   return (
     <div className="space-y-6">
@@ -374,20 +370,11 @@ function TechnicalDashboard({
 function OperatorDashboard({
   contactRequests,
   customers,
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  companies,
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  bookings,
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  invoices,
   stats,
   revenuePerCompany,
 }: {
   contactRequests: ContactRequest[]
   customers: Customer[]
-  companies: Company[]
-  bookings: Booking[]
-  invoices: Invoice[]
   stats: Stats
   revenuePerCompany: RevenuePerCompany[]
 }) {

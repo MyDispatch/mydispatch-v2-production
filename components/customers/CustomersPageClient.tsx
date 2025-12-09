@@ -43,28 +43,12 @@ import { toast } from 'react-toastify'
 interface CustomersPageClientProps {
   initialCustomers?: any[]
   bookings?: any[]
-  invoices?: any[]
   companyId?: string | null
-}
-
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-const _fetchCustomers = async (_companyId: string) => {
-  const supabase = createClient()
-  const { data, error } = await supabase
-    .from('customers')
-    .select('*')
-    .eq('company_id')
-    .order('created_at', { ascending: false })
-  if (error) throw error
-  return data || []
 }
 
 export function CustomersPageClient({
   initialCustomers = [],
   bookings = [],
-
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  invoices = [],
   companyId = null,
 }: CustomersPageClientProps) {
   const [searchTerm, setSearchTerm] = useState('')
@@ -89,8 +73,6 @@ export function CustomersPageClient({
   })
 
   const [customers, setCustomers] = useState(initialCustomers)
-
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [isRefreshing, setIsRefreshing] = useState(false)
 
   const fetchCustomersData = useCallback(async () => {
