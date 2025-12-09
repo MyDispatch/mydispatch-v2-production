@@ -1,0 +1,163 @@
+{
+  "mcpServers": {
+    "supabase": {
+      "name": "Supabase MCP Server",
+      "description": "Model Context Protocol server for Supabase database operations",
+      "projectId": "ykfufejycdgwonrlbhzn",
+      "region": "eu-central-1",
+      "environment": "production",
+      "capabilities": [
+        "database_migration",
+        "branch_management",
+        "edge_function_deployment",
+        "storage_configuration",
+        "project_management",
+        "database_schema_inspection"
+      ],
+      "authentication": {
+        "method": "environment_variables",
+        "requiredEnvVars": ["SUPABASE_PROJECT_ID", "SUPABASE_API_KEY", "SUPABASE_DB_PASSWORD"],
+        "optional": ["SUPABASE_ACCESS_TOKEN"]
+      },
+      "tools": {
+        "database": {
+          "apply_migration": {
+            "description": "Apply database migrations (DDL operations)",
+            "example": "apply_migration(migration_name, migration_sql)"
+          },
+          "execute_sql": {
+            "description": "Execute raw SQL commands directly",
+            "example": "execute_sql(sql_query)",
+            "warning": "Use apply_migration for DDL operations instead"
+          },
+          "list_migrations": {
+            "description": "List all applied migrations",
+            "example": "list_migrations()"
+          },
+          "list_tables": {
+            "description": "List all database tables",
+            "example": "list_tables()"
+          },
+          "list_extensions": {
+            "description": "List installed database extensions",
+            "example": "list_extensions()"
+          }
+        },
+        "branches": {
+          "create_branch": {
+            "description": "Create a new development branch",
+            "example": "create_branch(branch_name, base_branch)"
+          },
+          "list_branches": {
+            "description": "List all database branches",
+            "example": "list_branches()"
+          },
+          "merge_branch": {
+            "description": "Merge branch changes to main",
+            "example": "merge_branch(branch_name)"
+          },
+          "delete_branch": {
+            "description": "Delete a development branch",
+            "example": "delete_branch(branch_name)"
+          },
+          "reset_branch": {
+            "description": "Reset branch to clean state",
+            "example": "reset_branch(branch_name)"
+          },
+          "rebase_branch": {
+            "description": "Rebase branch with latest production",
+            "example": "rebase_branch(branch_name)"
+          }
+        },
+        "edge_functions": {
+          "deploy_edge_function": {
+            "description": "Deploy or update an Edge Function",
+            "example": "deploy_edge_function(function_name, function_code)"
+          },
+          "get_edge_function": {
+            "description": "Retrieve Edge Function source code",
+            "example": "get_edge_function(function_name)"
+          },
+          "list_edge_functions": {
+            "description": "List all deployed Edge Functions",
+            "example": "list_edge_functions()"
+          }
+        },
+        "storage": {
+          "get_storage_configuration": {
+            "description": "Get storage bucket configuration",
+            "example": "get_storage_configuration()"
+          },
+          "update_storage_configuration": {
+            "description": "Update storage bucket settings",
+            "example": "update_storage_configuration(config)"
+          }
+        },
+        "project": {
+          "get_project": {
+            "description": "Get project information",
+            "example": "get_project()"
+          },
+          "get_project_url": {
+            "description": "Get project API URL",
+            "example": "get_project_url()"
+          },
+          "get_logs": {
+            "description": "Get project logs by service",
+            "example": "get_logs(service_type)"
+          },
+          "get_advisors": {
+            "description": "Get security and performance advisors",
+            "example": "get_advisors(advisor_type)"
+          },
+          "generate_typescript_types": {
+            "description": "Generate TypeScript types for database schema",
+            "example": "generate_typescript_types()"
+          }
+        },
+        "organization": {
+          "get_organization": {
+            "description": "Get organization information",
+            "example": "get_organization(org_id)"
+          },
+          "list_organizations": {
+            "description": "List all organizations",
+            "example": "list_organizations()"
+          }
+        }
+      },
+      "configuration": {
+        "endpoints": {
+          "api": "https://ykfufejycdgwonrlbhzn.supabase.co",
+          "database": "postgres://postgres.ykfufejycdgwonrlbhzn:****@aws-1-eu-central-1.pooler.supabase.com:6543/postgres?sslmode=require",
+          "storage": "https://ykfufejycdgwonrlbhzn.supabase.co/storage/v1"
+        },
+        "rateLimit": {
+          "enabled": true,
+          "requestsPerMinute": 60,
+          "burstLimit": 120
+        },
+        "timeout": {
+          "migration": 300,
+          "query": 60,
+          "deployment": 600
+        }
+      },
+      "bestPractices": [
+        "Always use apply_migration for DDL changes",
+        "Test migrations on development branch first",
+        "Never hardcode secrets in function code",
+        "Use RLS policies for multi-tenant data isolation",
+        "Enable logging for all Edge Functions",
+        "Monitor performance with pg_stat_statements",
+        "Regular backups before major schema changes",
+        "Review advisors (security + performance) regularly"
+      ],
+      "relatedDocumentation": [
+        "docs/SUPABASE_RLS_POLICIES.md",
+        "docs/JWT_KEYS_MIGRATION_GUIDE.md",
+        "config/supabase-email-templates.ts"
+      ]
+    }
+  }
+}
