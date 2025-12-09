@@ -609,12 +609,7 @@ export function PartnerPageClient({
     })
   }
 
-  const getPartnerCompany = (connection: Connection) => {
-    if (connection.requester_company_id === company?.id) {
-      return connection.target_company
-    }
-    return connection.requester_company
-  }
+  // getPartnerCompany is already defined above with useCallback
 
   const copyMdId = () => {
     if (company?.mydispatch_id) {

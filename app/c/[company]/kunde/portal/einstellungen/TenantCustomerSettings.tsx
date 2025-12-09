@@ -71,7 +71,7 @@ export function TenantCustomerSettings({
   const [address, setAddress] = useState(customer.address || '')
 
   // Password State
-  const [_currentPassword, _setCurrentPassword] = useState('')
+  const [currentPassword, setCurrentPassword] = useState('')
   const [newPassword, setNewPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
   const [isPasswordLoading, setIsPasswordLoading] = useState(false)

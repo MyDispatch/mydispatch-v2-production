@@ -258,7 +258,7 @@ interface ChatContentProps {
   onQuickAction: (action: QuickAction) => void
   onClose?: () => void
   formatMessage: (content: string) => string
-  messagesEndRef: RefObject<HTMLDivElement>
+  messagesEndRef: RefObject<HTMLDivElement | null>
 }
 
 // =============================================================================

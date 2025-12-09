@@ -15,7 +15,7 @@ interface CustomerDriverChatProps {
   bookingPickupTime: string
   bookingStatus: string
   customerName?: string
-   
+
   driverName?: string
 }
 
@@ -35,11 +35,6 @@ export function CustomerDriverChat({
   const [timeWindow, setTimeWindow] = useState<{ before: number; after: number } | null>(null)
   const [loading, setLoading] = useState(true)
   const supabase = createClient()
-
-  useEffect(() => {
-    loadConversation()
-    checkTimeWindow()
-  }, [companyId, customerId, driverId, bookingId, bookingPickupTime, bookingStatus, checkTimeWindow, loadConversation])
 
   const loadConversation = async () => {
     try {
@@ -110,6 +105,12 @@ export function CustomerDriverChat({
     setCanChat(false)
     setTimeWindow(null)
   }
+
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    loadConversation()
+    checkTimeWindow()
+  }, [companyId, customerId, driverId, bookingId, bookingPickupTime, bookingStatus])
 
   if (loading) {
     return (

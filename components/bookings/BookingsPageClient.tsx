@@ -82,7 +82,7 @@ export function BookingsPageClient({
   const [deleteBookingId, setDeleteBookingId] = useState<string | null>(null)
 
   const [localBookings, setLocalBookings] = useState(bookings)
-  const [_isRefreshing, _setIsRefreshing] = useState(false)
+  const [isRefreshing, setIsRefreshing] = useState(false)
 
   const fetchBookingsData = useCallback(async () => {
     if (!companyId) return

@@ -57,7 +57,6 @@ export default async function CustomersPage() {
       <CustomersPageClient
         initialCustomers={customers}
         bookings={bookings}
-        invoices={invoices}
         companyId={profile?.company_id || null}
       />
     </MainLayout>
