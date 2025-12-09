@@ -140,7 +140,7 @@ export default function FahrerPortalPage() {
     if (!currentShift || currentShift.status === 'completed') return
 
     const interval = setInterval(() => {
-      const start = new Date(currentShift.shift)
+      const start = new Date(currentShift.shift_start)
       const now = new Date()
       const totalSeconds = Math.floor((now.getTime() - start.getTime()) / 1000)
 
@@ -927,7 +927,7 @@ export default function FahrerPortalPage() {
                 </div>
                 <div>
                   <p className="text-2xl font-bold">
-                    {safeNumber(currentShift?.total).toFixed(2)} EUR
+                    {safeNumber(currentShift?.total_revenue).toFixed(2)} EUR
                   </p>
                   <p className="text-sm text-muted-foreground">Heutiger Umsatz</p>
                 </div>
@@ -1031,13 +1031,13 @@ export default function FahrerPortalPage() {
                             <div className="flex items-center gap-2">
                               <Calendar className="h-4 w-4 text-muted-foreground" />
                               <span className="font-medium">
-                                {format(new Date(booking.pickup), 'dd. MMMM yyyy', {
+                                {format(new Date(booking.pickup_time), 'dd. MMMM yyyy', {
                                   locale: de,
                                 })}
                               </span>
                               <Clock className="h-4 w-4 text-muted-foreground ml-2" />
                               <span>
-                                {format(new Date(booking.pickup), 'HH:mm', { locale: de })} Uhr
+                                {format(new Date(booking.pickup_time), 'HH:mm', { locale: de })} Uhr
                               </span>
                             </div>
                             {getStatusBadge(booking.status)}

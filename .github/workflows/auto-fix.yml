@@ -159,29 +159,33 @@ jobs:
               line.includes('error') || line.includes('Error')
             ).slice(0, 20).join('\n');
 
+            const body = [
+              '## Build-Fehler erkannt',
+              '',
+              'Der automatische Build ist fehlgeschlagen.',
+              '',
+              '### Fehler-Log (Auszug):',
+              '```',
+              errorLines,
+              '```',
+              '',
+              '### Naechste Schritte:',
+              '1. Pruefe die TypeScript-Fehler',
+              '2. Fuehre pnpm build lokal aus',
+              '3. Behebe die Fehler und pushe',
+              '',
+              '### Workflow-Run:',
+              `[Siehe Details](https://github.com/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId})`,
+              '',
+              '---',
+              '*Automatisch erstellt von GitHub Actions*'
+            ].join('\n');
+
             await github.rest.issues.create({
               owner: context.repo.owner,
               repo: context.repo.repo,
               title: '🚨 Build-Fehler erkannt - Automatische Behebung erforderlich',
-              body: `## Build-Fehler erkannt
-
-Der automatische Build ist fehlgeschlagen.
-
-### Fehler-Log (Auszug):
-\`\`\`
-${errorLines}
-\`\`\`
-
-### Nächste Schritte:
-1. Prüfe die TypeScript-Fehler
-2. Führe \`pnpm build\` lokal aus
-3. Behebe die Fehler und pushe
-
-### Workflow-Run:
-[Siehe Details](https://github.com/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId})
-
----
-*Automatisch erstellt von GitHub Actions*`,
+              body: body,
               labels: ['bug', 'auto-detected', 'build-failure']
             });
 

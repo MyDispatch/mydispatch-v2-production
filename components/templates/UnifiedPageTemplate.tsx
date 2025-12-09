@@ -57,10 +57,9 @@ export function UnifiedPageTemplate<T = any>({
 
   // Bulk Selection
   selectedIds = [],
-   
+
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  onSelectionChange,
-   
+  onSelectionChange: _onSelectionChange,
 
   // Loading
   isLoading = false,
