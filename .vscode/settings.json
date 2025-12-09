@@ -137,5 +137,6 @@
   "[markdown]": {
     "editor.wordWrap": "on",
     "editor.defaultFormatter": "esbenp.prettier-vscode"
-  }
+  },
+  "azureTerraform.checkTerraformCmd": false
 }

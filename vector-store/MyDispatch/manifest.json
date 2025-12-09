@@ -1,23 +1,44 @@
 {
   "store_id": "vs_69382330fae481919429750c2fa90e4c",
   "name": "MyDispatch Knowledge Base",
-  "description": "Lokale Struktur für MyDispatch-Dokumente und Konfigurationen zur späteren Einbindung in einen Vector Store.",
-  "version": "1.0.0",
+  "description": "NeXifyAI Vector Store für MyDispatch - enthält alle Dokumentationen, Architekturen und Best Practices für den autonomen AI Agent.",
+  "version": "2.0.0",
+  "last_sync": "2025-12-09T00:00:00Z",
+  "openai_config": {
+    "assistant_id": "asst_q9v3fPTIvfACHNx04aJDS2PB",
+    "organization_id": "org-kk1ld7YE4t09C9fLQSCOkJWZ",
+    "project_id": "proj_FeQSUpe4jJmFVV0G3YFp6cwg"
+  },
   "sources": [
+    {
+      "label": "Copilot Instructions",
+      "path": ".github/copilot-instructions.md",
+      "type": "markdown",
+      "priority": "critical"
+    },
+    {
+      "label": "Snyk Rules",
+      "path": ".github/instructions/snyk_rules.instructions.md",
+      "type": "markdown",
+      "priority": "high"
+    },
     {
       "label": "Systembeschreibung",
       "path": "MyDispatch-Systembeschreibung.md",
-      "type": "markdown"
+      "type": "markdown",
+      "priority": "high"
     },
     {
       "label": "Architektur Master",
       "path": "docs/ARCHITECTURE_MASTER.md",
-      "type": "markdown"
+      "type": "markdown",
+      "priority": "critical"
     },
     {
       "label": "RLS Policies",
       "path": "docs/SUPABASE_RLS_POLICIES.md",
-      "type": "markdown"
+      "type": "markdown",
+      "priority": "high"
     },
     {
       "label": "JWT Keys Index",
@@ -67,17 +88,20 @@
     {
       "label": "API Edge Functions",
       "path": "docs/API_EDGE_FUNCTIONS.md",
-      "type": "markdown"
+      "type": "markdown",
+      "priority": "critical"
     },
     {
       "label": "Component Patterns",
       "path": "docs/COMPONENT_PATTERNS.md",
-      "type": "markdown"
+      "type": "markdown",
+      "priority": "high"
     },
     {
       "label": "Database Schema",
       "path": "docs/DATABASE_SCHEMA.md",
-      "type": "markdown"
+      "type": "markdown",
+      "priority": "critical"
     },
     {
       "label": "Advanced Dependency Diagrams",
@@ -88,7 +112,19 @@
       "label": "Dependency Mapping",
       "path": "docs/DEPENDENCY_MAPPING.md",
       "type": "markdown"
+    },
+    {
+      "label": "README",
+      "path": "README.md",
+      "type": "markdown"
+    },
+    {
+      "label": "Middleware (Auth)",
+      "path": "middleware.ts",
+      "type": "typescript",
+      "priority": "critical"
     }
   ],
-  "notes": "Diese manifest.json definiert eine lokale Quellliste, die in einen externen Vector Store gespiegelt werden kann. Embeddings/Uploads erfolgen extern (nicht automatisiert in dieser Sandbox)."
+  "sync_patterns": ["docs/**/*.md", ".github/*.md", ".github/instructions/*.md", "*.md"],
+  "notes": "NeXifyAI Vector Store v2.0 - Vollständig konfiguriert für den autonomen MyDispatch AI Agent. Synchronisierung erfolgt über lib/ai/nexifyai/vector-sync.ts"
 }
