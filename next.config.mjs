@@ -9,6 +9,20 @@ const nextConfig = {
   turbopack: {
     root: process.cwd(),
   },
+  async redirects() {
+    return [
+      {
+        source: '/login',
+        destination: '/auth/login',
+        permanent: false,
+      },
+      {
+        source: '/health',
+        destination: '/api/health',
+        permanent: false,
+      },
+    ]
+  },
   async headers() {
     return [
       {
