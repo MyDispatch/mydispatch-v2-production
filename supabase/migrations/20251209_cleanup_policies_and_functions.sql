@@ -151,6 +151,13 @@ DROP POLICY IF EXISTS "Update company vehicles" ON vehicles;
 -- ============================================
 -- PART 3: FIX FUNCTIONS WITH MUTABLE SEARCH_PATH
 -- ============================================
+-- WICHTIG: DROP vor CREATE um Parametername-Konflikte zu vermeiden (Error 42P13)
+-- PostgreSQL erlaubt keine Änderung von Parameternamen via CREATE OR REPLACE
+
+-- Entferne existierende Funktionen (vermeidet 42P13: cannot change name of input parameter)
+DROP FUNCTION IF EXISTS public.get_dashboard_stats(uuid);
+DROP FUNCTION IF EXISTS public.check_subscription_active(uuid);
+DROP FUNCTION IF EXISTS public.create_master_admin();
 
 -- Fix get_dashboard_stats function
 CREATE OR REPLACE FUNCTION public.get_dashboard_stats(p_company_id uuid)
