@@ -1,12 +1,12 @@
-"use client"
+'use client'
 
-import Link from "next/link"
-import Image from "next/image"
-import { useState } from "react"
-import { LeadChatWidget } from "@/components/ai/LeadChatWidget"
-import { PWAInstallButton } from "@/components/pwa/PWAInstallButton"
-import { GERMAN_CITIES_SORTED } from "@/lib/german-cities"
-import { HomePricingSection } from "@/components/home/HomePricingSection"
+import Link from 'next/link'
+import Image from 'next/image'
+import { useState } from 'react'
+import { LeadChatWidget } from '@/components/ai/LeadChatWidget'
+import { PWAInstallButton } from '@/components/pwa/PWAInstallButton'
+import { GERMAN_CITIES_SORTED } from '@/lib/german-cities'
+import { HomePricingSection } from '@/components/home/HomePricingSection'
 
 // =============================================================================
 // INLINE SVG ICONS - No external dependencies
@@ -51,43 +51,6 @@ function CalendarIcon({ className }: { className?: string }) {
   )
 }
 
-function UsersIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      className={className}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-      <circle cx="9" cy="7" r="4" />
-      <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
-      <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-    </svg>
-  )
-}
-
-function BarChartIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      className={className}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <line x1="12" x2="12" y1="20" y2="10" />
-      <line x1="18" x2="18" y1="20" y2="4" />
-      <line x1="6" x2="6" y1="20" y2="16" />
-    </svg>
-  )
-}
-
 function ShieldIcon({ className }: { className?: string }) {
   return (
     <svg
@@ -100,23 +63,6 @@ function ShieldIcon({ className }: { className?: string }) {
       strokeLinejoin="round"
     >
       <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-    </svg>
-  )
-}
-
-function SmartphoneIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      className={className}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <rect width="14" height="20" x="5" y="2" rx="2" ry="2" />
-      <line x1="12" x2="12.01" y1="18" y2="18" />
     </svg>
   )
 }
@@ -167,22 +113,6 @@ function MessageCircleIcon({ className }: { className?: string }) {
       strokeLinejoin="round"
     >
       <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" />
-    </svg>
-  )
-}
-
-function CheckIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      className={className}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <polyline points="20 6 9 17 4 12" />
     </svg>
   )
 }
@@ -279,12 +209,13 @@ function Header() {
         {/* Desktop Navigation - Entfernt: Preise, FAQ, Kontakt */}
 
         <div className="hidden md:flex items-center gap-5">
-          <Link href="/auth/login" className="text-muted-foreground hover:text-primary font-medium transition-colors">
+          <Link
+            href="/auth/login"
+            className="text-muted-foreground hover:text-primary font-medium transition-colors"
+          >
             Anmelden
           </Link>
-          <PWAInstallButton
-            className="px-5 py-2.5 bg-primary text-primary-foreground font-medium rounded-xl hover:bg-primary/90 transition-colors shadow-sm inline-flex items-center gap-2"
-          >
+          <PWAInstallButton className="px-5 py-2.5 bg-primary text-primary-foreground font-medium rounded-xl hover:bg-primary/90 transition-colors shadow-sm inline-flex items-center gap-2">
             App installieren
           </PWAInstallButton>
         </div>
@@ -311,9 +242,7 @@ function Header() {
             >
               Anmelden
             </Link>
-            <PWAInstallButton
-              className="mt-2 px-5 py-3 bg-primary text-primary-foreground font-medium rounded-xl hover:bg-primary/90 transition-colors text-center inline-flex items-center justify-center gap-2"
-            >
+            <PWAInstallButton className="mt-2 px-5 py-3 bg-primary text-primary-foreground font-medium rounded-xl hover:bg-primary/90 transition-colors text-center inline-flex items-center justify-center gap-2">
               App installieren
             </PWAInstallButton>
           </nav>
@@ -341,7 +270,8 @@ function Footer() {
               className="h-8 w-auto mb-4 brightness-0 invert"
             />
             <p className="text-primary-foreground/70 text-sm leading-relaxed">
-              Die moderne Dispositionssoftware für Taxi, Mietwagen und Chauffeur-Unternehmen. Made in Germany.
+              Die moderne Dispositionssoftware für Taxi, Mietwagen und Chauffeur-Unternehmen. Made
+              in Germany.
             </p>
           </div>
           <div>
@@ -358,12 +288,18 @@ function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/auth/sign-up" className="hover:text-primary-foreground transition-colors">
+                <Link
+                  href="/auth/sign-up"
+                  className="hover:text-primary-foreground transition-colors"
+                >
                   Registrieren
                 </Link>
               </li>
               <li>
-                <Link href="/auth/login" className="hover:text-primary-foreground transition-colors">
+                <Link
+                  href="/auth/login"
+                  className="hover:text-primary-foreground transition-colors"
+                >
                   Anmelden
                 </Link>
               </li>
@@ -378,7 +314,10 @@ function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/datenschutz" className="hover:text-primary-foreground transition-colors">
+                <Link
+                  href="/datenschutz"
+                  className="hover:text-primary-foreground transition-colors"
+                >
                   Datenschutz
                 </Link>
               </li>
@@ -388,12 +327,18 @@ function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/nutzungsbedingungen" className="hover:text-primary-foreground transition-colors">
+                <Link
+                  href="/nutzungsbedingungen"
+                  className="hover:text-primary-foreground transition-colors"
+                >
                   Nutzungsbedingungen
                 </Link>
               </li>
               <li>
-                <Link href="/ki-vorschriften" className="hover:text-primary-foreground transition-colors">
+                <Link
+                  href="/ki-vorschriften"
+                  className="hover:text-primary-foreground transition-colors"
+                >
                   KI-Vorschriften
                 </Link>
               </li>
@@ -408,12 +353,18 @@ function Footer() {
                 </Link>
               </li>
               <li>
-                <a href="mailto:info@my-dispatch.de" className="hover:text-primary-foreground transition-colors">
+                <a
+                  href="mailto:info@my-dispatch.de"
+                  className="hover:text-primary-foreground transition-colors"
+                >
                   info@my-dispatch.de
                 </a>
               </li>
               <li>
-                <a href="tel:+4917080044230" className="hover:text-primary-foreground transition-colors">
+                <a
+                  href="tel:+4917080044230"
+                  className="hover:text-primary-foreground transition-colors"
+                >
                   +49 170 8004423
                 </a>
               </li>
@@ -426,9 +377,9 @@ function Footer() {
           </p>
           <button
             onClick={() => {
-              if (typeof window !== "undefined") {
-                localStorage.removeItem("cookie-consent")
-                localStorage.removeItem("cookieConsent")
+              if (typeof window !== 'undefined') {
+                localStorage.removeItem('cookie-consent')
+                localStorage.removeItem('cookieConsent')
                 window.location.reload()
               }
             }}
@@ -456,7 +407,9 @@ function FAQItem({ question, answer }: { question: string; answer: string }) {
       >
         <span className="font-semibold text-foreground pr-4">{question}</span>
         <ChevronDownIcon
-          className={`w-5 h-5 text-muted-foreground shrink-0 transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`}
+          className={`w-5 h-5 text-muted-foreground shrink-0 transition-transform duration-200 ${
+            isOpen ? 'rotate-180' : ''
+          }`}
         />
       </button>
       {isOpen && (
@@ -482,9 +435,12 @@ function CitiesSection() {
     <section id="staedte" className="py-16 sm:py-20 lg:py-24 px-4 sm:px-6 bg-background">
       <div className="max-w-6xl mx-auto">
         <div className="text-center mb-12">
-          <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-foreground mb-4">MyDispatch in Ihrer Stadt</h2>
+          <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-foreground mb-4">
+            MyDispatch in Ihrer Stadt
+          </h2>
           <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-            Taxi- und Mietwagen-Software für alle deutschen Großstädte und Regionen. Finden Sie Ihren Standort.
+            Taxi- und Mietwagen-Software für alle deutschen Großstädte und Regionen. Finden Sie
+            Ihren Standort.
           </p>
         </div>
 
@@ -510,7 +466,9 @@ function CitiesSection() {
                   <circle cx="12" cy="10" r="3" />
                 </svg>
               </div>
-              <h3 className="font-semibold text-foreground text-sm sm:text-base truncate">{city.name}</h3>
+              <h3 className="font-semibold text-foreground text-sm sm:text-base truncate">
+                {city.name}
+              </h3>
               <p className="text-xs text-muted-foreground mt-1">
                 {city.einwohner >= 1000000
                   ? `${(city.einwohner / 1000000).toFixed(1)} Mio.`
@@ -528,7 +486,9 @@ function CitiesSection() {
               className="px-8 py-3 bg-muted text-foreground font-semibold rounded-xl hover:bg-muted/80 transition-colors inline-flex items-center gap-2"
             >
               Mehr Städte laden
-              <span className="text-muted-foreground text-sm">({cities.length - visibleCount} weitere)</span>
+              <span className="text-muted-foreground text-sm">
+                ({cities.length - visibleCount} weitere)
+              </span>
             </button>
           </div>
         )}
@@ -536,7 +496,9 @@ function CitiesSection() {
         {/* Alle geladen Info */}
         {!hasMore && visibleCount > 24 && (
           <div className="mt-8 text-center">
-            <p className="text-muted-foreground text-sm">Alle {cities.length} Städte werden angezeigt</p>
+            <p className="text-muted-foreground text-sm">
+              Alle {cities.length} Städte werden angezeigt
+            </p>
           </div>
         )}
       </div>
@@ -552,36 +514,41 @@ export default function HomePage() {
   const features = [
     {
       icon: VideoIcon,
-      title: "Video-Chat",
-      description: "Kommunizieren Sie per Video direkt mit Fahrern und Kunden. Schnelle Klärung, persönlicher Kontakt.",
+      title: 'Video-Chat',
+      description:
+        'Kommunizieren Sie per Video direkt mit Fahrern und Kunden. Schnelle Klärung, persönlicher Kontakt.',
       highlighted: true,
     },
     {
       icon: MapPinIcon,
-      title: "GPS Live-Tracking",
-      description: "Sehen Sie alle Fahrzeuge live auf der Karte. Fahrtenverlauf, Position und Status in Echtzeit.",
+      title: 'GPS Live-Tracking',
+      description:
+        'Sehen Sie alle Fahrzeuge live auf der Karte. Fahrtenverlauf, Position und Status in Echtzeit.',
       highlighted: true,
     },
     {
       icon: MessageCircleIcon,
-      title: "Einheitliche Kommunikation",
-      description: "Chat, E-Mail, Anrufe in einer Oberfläche. Keine App-Wechsel, keine verlorenen Nachrichten.",
+      title: 'Einheitliche Kommunikation',
+      description:
+        'Chat, E-Mail, Anrufe in einer Oberfläche. Keine App-Wechsel, keine verlorenen Nachrichten.',
       highlighted: true,
     },
     {
       icon: TruckIcon,
-      title: "Flotten-Verwaltung",
-      description: "Verwalten Sie Ihre Fahrzeuge, Fahrer und Konzessionen an einem Ort.",
+      title: 'Flotten-Verwaltung',
+      description: 'Verwalten Sie Ihre Fahrzeuge, Fahrer und Konzessionen an einem Ort.',
     },
     {
       icon: CalendarIcon,
-      title: "Buchungs-System",
-      description: "Intuitive Auftrags-Verwaltung mit automatischer Fahrer-Zuweisung und Routen-Optimierung.",
+      title: 'Buchungs-System',
+      description:
+        'Intuitive Auftrags-Verwaltung mit automatischer Fahrer-Zuweisung und Routen-Optimierung.',
     },
     {
       icon: ShieldIcon,
-      title: "DSGVO & GoBD-Konform",
-      description: "Made in Germany. Server in deutschen Rechenzentren. Revisionssicher und TSE-vorbereitet.",
+      title: 'DSGVO & GoBD-Konform',
+      description:
+        'Made in Germany. Server in deutschen Rechenzentren. Revisionssicher und TSE-vorbereitet.',
     },
   ]
 
@@ -598,8 +565,8 @@ export default function HomePage() {
               <span className="text-primary block mt-2">Taxi, Mietwagen & Chauffeur</span>
             </h1>
             <p className="text-lg sm:text-xl text-muted-foreground max-w-3xl mx-auto mb-10 text-pretty leading-relaxed">
-              Verwalten Sie Ihre Flotte, Buchungen und Kunden in einer modernen Cloud-Lösung. Made in Germany.
-              DSGVO-konform. GoBD-zertifiziert.
+              Verwalten Sie Ihre Flotte, Buchungen und Kunden in einer modernen Cloud-Lösung. Made
+              in Germany. DSGVO-konform. GoBD-zertifiziert.
             </p>
             <div className="flex flex-col sm:flex-row justify-center gap-5">
               <Link
@@ -671,7 +638,8 @@ export default function HomePage() {
               Alles was Sie für Ihre Flotte brauchen
             </h2>
             <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-              Eine vollständige Lösung für die tägliche Disposition – von der Buchung bis zur Rechnung.
+              Eine vollständige Lösung für die tägliche Disposition – von der Buchung bis zur
+              Rechnung.
             </p>
           </div>
 

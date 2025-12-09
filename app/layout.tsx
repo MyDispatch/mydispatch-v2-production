@@ -1,71 +1,74 @@
-import type React from "react"
-import type { Metadata, Viewport } from "next"
-import { Geist, Geist_Mono } from "next/font/google"
-import "./globals.css"
-import { CookieBanner } from "@/components/shared/CookieBanner"
-import { ServiceWorkerRegistration } from "@/components/pwa/ServiceWorkerRegistration"
-import { GlobalChatbot } from "@/components/ai/GlobalChatbot"
-
-const _geist = Geist({ subsets: ["latin"] })
-const _geistMono = Geist_Mono({ subsets: ["latin"] })
+import type React from 'react'
+import type { Metadata, Viewport } from 'next'
+import './globals.css'
+import { CookieBanner } from '@/components/shared/CookieBanner'
+import { ServiceWorkerRegistration } from '@/components/pwa/ServiceWorkerRegistration'
+import { GlobalChatbot } from '@/components/ai/GlobalChatbot'
 
 export const metadata: Metadata = {
-  title: "MyDispatch - Professionelle Dispositions-Software",
+  title: 'MyDispatch - Professionelle Dispositions-Software',
   description:
-    "Die moderne Dispositions-Software für Taxi, Mietwagen und Chauffeur-Unternehmen. Verwalten Sie Aufträge, Fahrer und Fahrzeuge effizient. Made in Germany.",
-  generator: "v0.app",
-  manifest: "/manifest.json",
-  keywords: ["Dispositions-Software", "Taxi", "Mietwagen", "Chauffeur", "Flotten-Verwaltung", "Buchungs-System"],
-  authors: [{ name: "RideHub Solutions UG" }],
-  creator: "RideHub Solutions UG",
-  publisher: "RideHub Solutions UG",
+    'Die moderne Dispositions-Software für Taxi, Mietwagen und Chauffeur-Unternehmen. Verwalten Sie Aufträge, Fahrer und Fahrzeuge effizient. Made in Germany.',
+  generator: 'v0.app',
+  manifest: '/manifest.json',
+  keywords: [
+    'Dispositions-Software',
+    'Taxi',
+    'Mietwagen',
+    'Chauffeur',
+    'Flotten-Verwaltung',
+    'Buchungs-System',
+  ],
+  authors: [{ name: 'RideHub Solutions UG' }],
+  creator: 'RideHub Solutions UG',
+  publisher: 'RideHub Solutions UG',
   formatDetection: {
     email: false,
     address: false,
     telephone: false,
   },
-  metadataBase: new URL("https://my-dispatch.de"),
+  metadataBase: new URL('https://my-dispatch.de'),
   alternates: {
-    canonical: "/",
+    canonical: '/',
   },
   openGraph: {
-    title: "MyDispatch - Professionelle Dispositions-Software",
-    description: "Die moderne Dispositions-Software für Taxi, Mietwagen und Chauffeur-Unternehmen.",
-    url: "https://my-dispatch.de",
-    siteName: "MyDispatch",
-    locale: "de_DE",
-    type: "website",
+    title: 'MyDispatch - Professionelle Dispositions-Software',
+    description: 'Die moderne Dispositions-Software für Taxi, Mietwagen und Chauffeur-Unternehmen.',
+    url: 'https://my-dispatch.de',
+    siteName: 'MyDispatch',
+    locale: 'de_DE',
+    type: 'website',
   },
   twitter: {
-    card: "summary_large_image",
-    title: "MyDispatch - Professionelle Dispositions-Software",
-    description: "Die moderne Dispositions-Software für Taxi, Mietwagen und Chauffeur-Unternehmen.",
+    card: 'summary_large_image',
+    title: 'MyDispatch - Professionelle Dispositions-Software',
+    description: 'Die moderne Dispositions-Software für Taxi, Mietwagen und Chauffeur-Unternehmen.',
   },
   icons: {
     icon: [
-      { url: "/favicon.png", sizes: "64x64", type: "image/png" },
-      { url: "/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: '/favicon.png', sizes: '64x64', type: 'image/png' },
+      { url: '/icon-192.png', sizes: '192x192', type: 'image/png' },
     ],
-    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
-    shortcut: "/favicon.png",
+    apple: [{ url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
+    shortcut: '/favicon.png',
   },
   appleWebApp: {
     capable: true,
-    statusBarStyle: "default",
-    title: "MyDispatch",
+    statusBarStyle: 'default',
+    title: 'MyDispatch',
   },
 }
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#323D5E" },
+    { media: '(prefers-color-scheme: light)', color: '#ffffff' },
+    { media: '(prefers-color-scheme: dark)', color: '#323D5E' },
   ],
-  width: "device-width",
+  width: 'device-width',
   initialScale: 1,
   maximumScale: 5,
   userScalable: true,
-  viewportFit: "cover",
+  viewportFit: 'cover',
 }
 
 export default function RootLayout({

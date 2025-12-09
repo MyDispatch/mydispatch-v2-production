@@ -3,12 +3,12 @@
  * Vollumfängliche Server-Component für alle Unternehmensstatistiken
  */
 
-import { createClient } from "@/lib/supabase/server"
-import { redirect } from "next/navigation"
-import { MainLayout } from "@/components/layout/MainLayout"
-import { StatistikenPageClient } from "@/components/statistiken/StatistikenPageClient"
+import { createClient } from '@/lib/supabase/server'
+import { redirect } from 'next/navigation'
+import { MainLayout } from '@/components/layout/MainLayout'
+import { StatistikenPageClient } from '@/components/statistiken/StatistikenPageClient'
 
-export const dynamic = "force-dynamic"
+export const dynamic = 'force-dynamic'
 
 interface Booking {
   id: string
@@ -48,7 +48,7 @@ interface Invoice {
 
 interface CashbookEntry {
   id: string
-  entry_type: "income" | "expense"
+  entry_type: 'income' | 'expense'
   amount?: number | null
   category?: string | null
 }
@@ -74,15 +74,13 @@ interface PartnerBooking {
 async function getComprehensiveStatistics(companyId: string) {
   const supabase = await createClient()
 
-  const now = new Date()
-  const today = now.toISOString().split("T")[0]
-  const yesterday = new Date(now.setDate(now.getDate() - 1)).toISOString().split("T")[0]
-  const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString()
-  const ninetyDaysAgo = new Date(Date.now() - 90 * 24 * 60 * 60 * 1000).toISOString()
-  const oneYearAgo = new Date(Date.now() - 365 * 24 * 60 * 60 * 1000).toISOString()
+  const today = new Date().toISOString().split('T')[0]
   const startOfMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString()
-  const startOfLastMonth = new Date(new Date().getFullYear(), new Date().getMonth() - 1, 1).toISOString()
-  const endOfLastMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 0).toISOString()
+  const startOfLastMonth = new Date(
+    new Date().getFullYear(),
+    new Date().getMonth() - 1,
+    1
+  ).toISOString()
 
   // Parallele Abfragen für alle Daten
   const [
@@ -103,103 +101,109 @@ async function getComprehensiveStatistics(companyId: string) {
   ] = await Promise.all([
     // Alle Buchungen mit Details
     supabase
-      .from("bookings")
-      .select(`
+      .from('bookings')
+      .select(
+        `
       id, status, price, payment_status, payment_method, pickup_time, created_at,
       passengers, pickup_address, dropoff_address, notes, cost_center,
       driver:drivers(id, first_name, last_name),
       vehicle:vehicles(id, make, model, license_plate),
       customer:customers(id, first_name, last_name)
-    `)
-      .eq("company_id", companyId)
-      .order("created_at", { ascending: false }),
+    `
+      )
+      .eq('company_id', companyId)
+      .order('created_at', { ascending: false }),
 
     // Buchungen heute
     supabase
-      .from("bookings")
-      .select("id, price, status")
-      .eq("company_id", companyId)
-      .gte("pickup_time", today),
+      .from('bookings')
+      .select('id, price, status')
+      .eq('company_id', companyId)
+      .gte('pickup_time', today),
 
     // Buchungen diesen Monat
     supabase
-      .from("bookings")
-      .select("id, price, status, created_at")
-      .eq("company_id", companyId)
-      .gte("created_at", startOfMonth),
+      .from('bookings')
+      .select('id, price, status, created_at')
+      .eq('company_id', companyId)
+      .gte('created_at', startOfMonth),
 
     // Buchungen letzten Monat
     supabase
-      .from("bookings")
-      .select("id, price, status")
-      .eq("company_id", companyId)
-      .gte("created_at", startOfLastMonth)
-      .lt("created_at", startOfMonth),
+      .from('bookings')
+      .select('id, price, status')
+      .eq('company_id', companyId)
+      .gte('created_at', startOfLastMonth)
+      .lt('created_at', startOfMonth),
 
     // Alle Fahrer mit Status
     supabase
-      .from("drivers")
-      .select("id, first_name, last_name, status, email, phone, created_at, license_expiry")
-      .eq("company_id", companyId),
+      .from('drivers')
+      .select('id, first_name, last_name, status, email, phone, created_at, license_expiry')
+      .eq('company_id', companyId),
 
     // Alle Fahrzeuge mit Details
     supabase
-      .from("vehicles")
+      .from('vehicles')
       .select(
-        "id, make, model, license_plate, status, category, fuel_type, seats, year, tuev_date, insurance_valid_until, current_lat, current_lng",
+        'id, make, model, license_plate, status, category, fuel_type, seats, year, tuev_date, insurance_valid_until, current_lat, current_lng'
       )
-      .eq("company_id", companyId),
+      .eq('company_id', companyId),
 
     // Alle Kunden
     supabase
-      .from("customers")
-      .select("id, first_name, last_name, email, phone, created_at, customer_number")
-      .eq("company_id", companyId),
+      .from('customers')
+      .select('id, first_name, last_name, email, phone, created_at, customer_number')
+      .eq('company_id', companyId),
 
     // Alle Rechnungen
     supabase
-      .from("invoices")
-      .select("id, invoice_number, amount, tax_amount, total_amount, status, due_date, paid_date, created_at")
-      .eq("company_id", companyId),
+      .from('invoices')
+      .select(
+        'id, invoice_number, amount, tax_amount, total_amount, status, due_date, paid_date, created_at'
+      )
+      .eq('company_id', companyId),
 
     // Kassenbuch-Einträge
     supabase
-      .from("cashbook_entries")
-      .select("id, entry_type, amount, category, entry_date, is_cancelled")
-      .eq("company_id", companyId)
-      .eq("is_cancelled", false),
+      .from('cashbook_entries')
+      .select('id, entry_type, amount, category, entry_date, is_cancelled')
+      .eq('company_id', companyId)
+      .eq('is_cancelled', false),
 
     // Partner-Verbindungen
     supabase
-      .from("partner_connections")
-      .select("id, status, created_at")
+      .from('partner_connections')
+      .select('id, status, created_at')
       .or(`requester_company_id.eq.${companyId},target_company_id.eq.${companyId}`),
 
     // Partner-Buchungen
     supabase
-      .from("partner_bookings")
-      .select("id, status, created_at, booking_data")
+      .from('partner_bookings')
+      .select('id, status, created_at, booking_data')
       .or(`source_company_id.eq.${companyId},target_company_id.eq.${companyId}`),
 
     // Aktivitäts-Log (letzte 100)
     supabase
-      .from("activity_log")
-      .select("id, action, entity_type, user_name, created_at")
-      .eq("company_id", companyId)
-      .order("created_at", { ascending: false })
+      .from('activity_log')
+      .select('id, action, entity_type, user_name, created_at')
+      .eq('company_id', companyId)
+      .order('created_at', { ascending: false })
       .limit(100),
 
     // Fahrer-Schichten
     supabase
-      .from("driver_shifts")
-      .select("id, status, shift_start, shift_end, total_bookings, total_revenue, total_distance_km, driver_id")
-      .eq("company_id", companyId),
+      .from('driver_shifts')
+      .select(
+        'id, status, shift_start, shift_end, total_bookings, total_revenue, total_distance_km, driver_id'
+      )
+      .eq('company_id', companyId),
 
     // Unternehmensdaten
     supabase
-      .from("companies")
-      .select("subscription_tier, subscription_status, created_at, driver_limit, vehicle_limit")
-      .eq("id", companyId)
+      .from('companies')
+      .select('subscription_tier, subscription_status, created_at, driver_limit, vehicle_limit')
+      .eq('id', companyId)
       .single(),
   ])
 
@@ -213,70 +217,89 @@ async function getComprehensiveStatistics(companyId: string) {
   const shifts = driverShifts || []
 
   // Buchungs-Statistiken
-  const completedBookings = (bookings as Booking[]).filter((b: Booking) => b.status === "completed")
-  const totalRevenue = completedBookings.reduce((sum: number, b: Booking) => sum + (b.price || 0), 0)
+  const completedBookings = (bookings as Booking[]).filter((b: Booking) => b.status === 'completed')
+  const totalRevenue = completedBookings.reduce(
+    (sum: number, b: Booking) => sum + (b.price || 0),
+    0
+  )
   const avgBookingValue = completedBookings.length > 0 ? totalRevenue / completedBookings.length : 0
 
   const bookingsByStatus = {
-    pending: (bookings as Booking[]).filter((b: Booking) => b.status === "pending").length,
-    confirmed: (bookings as Booking[]).filter((b: Booking) => b.status === "confirmed").length,
-    in_progress: (bookings as Booking[]).filter((b: Booking) => b.status === "in_progress").length,
+    pending: (bookings as Booking[]).filter((b: Booking) => b.status === 'pending').length,
+    confirmed: (bookings as Booking[]).filter((b: Booking) => b.status === 'confirmed').length,
+    in_progress: (bookings as Booking[]).filter((b: Booking) => b.status === 'in_progress').length,
     completed: completedBookings.length,
-    cancelled: (bookings as Booking[]).filter((b: Booking) => b.status === "cancelled").length,
+    cancelled: (bookings as Booking[]).filter((b: Booking) => b.status === 'cancelled').length,
   }
 
   const bookingsByPaymentStatus = {
-    pending: (bookings as Booking[]).filter((b: Booking) => b.payment_status === "pending").length,
-    paid: (bookings as Booking[]).filter((b: Booking) => b.payment_status === "paid").length,
-    partial: (bookings as Booking[]).filter((b: Booking) => b.payment_status === "partial").length,
-    overdue: (bookings as Booking[]).filter((b: Booking) => b.payment_status === "overdue").length,
+    pending: (bookings as Booking[]).filter((b: Booking) => b.payment_status === 'pending').length,
+    paid: (bookings as Booking[]).filter((b: Booking) => b.payment_status === 'paid').length,
+    partial: (bookings as Booking[]).filter((b: Booking) => b.payment_status === 'partial').length,
+    overdue: (bookings as Booking[]).filter((b: Booking) => b.payment_status === 'overdue').length,
   }
 
   const bookingsByPaymentMethod = {
-    cash: (bookings as Booking[]).filter((b: Booking) => b.payment_method === "cash").length,
-    card: (bookings as Booking[]).filter((b: Booking) => b.payment_method === "card").length,
-    invoice: (bookings as Booking[]).filter((b: Booking) => b.payment_method === "invoice").length,
-    paypal: (bookings as Booking[]).filter((b: Booking) => b.payment_method === "paypal").length,
+    cash: (bookings as Booking[]).filter((b: Booking) => b.payment_method === 'cash').length,
+    card: (bookings as Booking[]).filter((b: Booking) => b.payment_method === 'card').length,
+    invoice: (bookings as Booking[]).filter((b: Booking) => b.payment_method === 'invoice').length,
+    paypal: (bookings as Booking[]).filter((b: Booking) => b.payment_method === 'paypal').length,
   }
 
   // Umsatz nach Zeiträumen
   const revenueToday = ((bookingsToday || []) as Booking[])
-    .filter((b: Booking) => b.status === "completed")
+    .filter((b: Booking) => b.status === 'completed')
     .reduce((sum: number, b: Booking) => sum + (b.price || 0), 0)
   const revenueThisMonth = ((bookingsThisMonth || []) as Booking[])
-    .filter((b: Booking) => b.status === "completed")
+    .filter((b: Booking) => b.status === 'completed')
     .reduce((sum: number, b: Booking) => sum + (b.price || 0), 0)
   const revenueLastMonth = ((bookingsLastMonth || []) as Booking[])
-    .filter((b: Booking) => b.status === "completed")
+    .filter((b: Booking) => b.status === 'completed')
     .reduce((sum: number, b: Booking) => sum + (b.price || 0), 0)
-  const revenueGrowth = revenueLastMonth > 0 ? ((revenueThisMonth - revenueLastMonth) / revenueLastMonth) * 100 : 0
+  const revenueGrowth =
+    revenueLastMonth > 0 ? ((revenueThisMonth - revenueLastMonth) / revenueLastMonth) * 100 : 0
 
   // Buchungen nach Stunde (für Heatmap)
   const bookingsByHour = Array.from({ length: 24 }, (_, hour) => ({
     hour,
     count: (bookings as Booking[]).filter((b: Booking) => {
-      const bookingHour = new Date(b.pickup_time || "").getHours()
+      const bookingHour = new Date(b.pickup_time || '').getHours()
       return bookingHour === hour
     }).length,
   }))
 
   // Buchungen nach Wochentag
-  const dayNames = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"]
+  const dayNames = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa']
   const bookingsByDay = dayNames.map((day: string, idx: number) => ({
     day,
-    count: (bookings as Booking[]).filter((b: Booking) => new Date(b.pickup_time || "").getDay() === idx).length,
+    count: (bookings as Booking[]).filter(
+      (b: Booking) => new Date(b.pickup_time || '').getDay() === idx
+    ).length,
   }))
 
   // Monatlicher Umsatz (letzte 12 Monate)
-  const monthNames = ["Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dez"]
+  const monthNames = [
+    'Jan',
+    'Feb',
+    'Mär',
+    'Apr',
+    'Mai',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Okt',
+    'Nov',
+    'Dez',
+  ]
   const revenueByMonth = Array.from({ length: 12 }, (_, i) => {
     const date = new Date()
     date.setMonth(date.getMonth() - (11 - i))
     const month = date.getMonth()
     const year = date.getFullYear()
     const monthBookings = (bookings as Booking[]).filter((b: Booking) => {
-      const bDate = new Date(b.created_at || "")
-      return bDate.getMonth() === month && bDate.getFullYear() === year && b.status === "completed"
+      const bDate = new Date(b.created_at || '')
+      return bDate.getMonth() === month && bDate.getFullYear() === year && b.status === 'completed'
     })
     return {
       month: monthNames[month],
@@ -293,119 +316,175 @@ async function getComprehensiveStatistics(companyId: string) {
     first_name?: string
     last_name?: string
   }
-  const driversAvailable = (drivers as Driver[]).filter((d: Driver) => d.status === "available").length
-  const driversBusy = (drivers as Driver[]).filter((d: Driver) => d.status === "busy").length
-  const driversOffline = (drivers as Driver[]).filter((d: Driver) => d.status === "offline").length
+  const driversAvailable = (drivers as Driver[]).filter(
+    (d: Driver) => d.status === 'available'
+  ).length
+  const driversBusy = (drivers as Driver[]).filter((d: Driver) => d.status === 'busy').length
+  const driversOffline = (drivers as Driver[]).filter((d: Driver) => d.status === 'offline').length
 
   // Top Fahrer nach Buchungen
   const driverBookingCounts = (drivers as Driver[])
     .map((driver: Driver) => {
-      const driverBookings = (bookings as Booking[]).filter((b: Booking) => (b as any).driver?.id === driver.id)
-      const completedDriverBookings = driverBookings.filter((b: Booking) => b.status === "completed")
+      const driverBookings = (bookings as Booking[]).filter(
+        (b: Booking) => (b as any).driver?.id === driver.id
+      )
+      const completedDriverBookings = driverBookings.filter(
+        (b: Booking) => b.status === 'completed'
+      )
       return {
         id: driver.id,
         name: `${driver.first_name} ${driver.last_name}`,
         totalBookings: driverBookings.length,
         completedBookings: completedDriverBookings.length,
-        revenue: completedDriverBookings.reduce((sum: number, b: Booking) => sum + (b.price || 0), 0),
-        status: driver.status || "offline",
+        revenue: completedDriverBookings.reduce(
+          (sum: number, b: Booking) => sum + (b.price || 0),
+          0
+        ),
+        status: driver.status || 'offline',
       }
     })
     .sort((a, b) => b.completedBookings - a.completedBookings)
 
   // Fahrzeug-Statistiken
-  const vehiclesAvailable = (vehicles as Vehicle[]).filter((v: Vehicle) => v.status === "available").length
-  const vehiclesBusy = (vehicles as Vehicle[]).filter((v: Vehicle) => v.status === "busy" || v.status === "in_use").length
-  const vehiclesMaintenance = (vehicles as Vehicle[]).filter((v: Vehicle) => v.status === "maintenance").length
+  const vehiclesAvailable = (vehicles as Vehicle[]).filter(
+    (v: Vehicle) => v.status === 'available'
+  ).length
+  const vehiclesBusy = (vehicles as Vehicle[]).filter(
+    (v: Vehicle) => v.status === 'busy' || v.status === 'in_use'
+  ).length
+  const vehiclesMaintenance = (vehicles as Vehicle[]).filter(
+    (v: Vehicle) => v.status === 'maintenance'
+  ).length
 
   const vehiclesByCategory = {
-    limousine: (vehicles as Vehicle[]).filter((v: Vehicle) => v.category === "limousine").length,
-    van: (vehicles as Vehicle[]).filter((v: Vehicle) => v.category === "van").length,
-    suv: (vehicles as Vehicle[]).filter((v: Vehicle) => v.category === "suv").length,
-    luxury: (vehicles as Vehicle[]).filter((v: Vehicle) => v.category === "luxury").length,
-    other: (vehicles as Vehicle[]).filter((v: Vehicle) => !v.category || !["limousine", "van", "suv", "luxury"].includes(v.category || "")).length,
+    limousine: (vehicles as Vehicle[]).filter((v: Vehicle) => v.category === 'limousine').length,
+    van: (vehicles as Vehicle[]).filter((v: Vehicle) => v.category === 'van').length,
+    suv: (vehicles as Vehicle[]).filter((v: Vehicle) => v.category === 'suv').length,
+    luxury: (vehicles as Vehicle[]).filter((v: Vehicle) => v.category === 'luxury').length,
+    other: (vehicles as Vehicle[]).filter(
+      (v: Vehicle) =>
+        !v.category || !['limousine', 'van', 'suv', 'luxury'].includes(v.category || '')
+    ).length,
   }
 
   const vehiclesByFuel = {
-    petrol: (vehicles as Vehicle[]).filter((v: Vehicle) => v.fuel_type === "petrol" || v.fuel_type === "benzin").length,
-    diesel: (vehicles as Vehicle[]).filter((v: Vehicle) => v.fuel_type === "diesel").length,
-    electric: (vehicles as Vehicle[]).filter((v: Vehicle) => v.fuel_type === "electric" || v.fuel_type === "elektro").length,
-    hybrid: (vehicles as Vehicle[]).filter((v: Vehicle) => v.fuel_type === "hybrid").length,
+    petrol: (vehicles as Vehicle[]).filter(
+      (v: Vehicle) => v.fuel_type === 'petrol' || v.fuel_type === 'benzin'
+    ).length,
+    diesel: (vehicles as Vehicle[]).filter((v: Vehicle) => v.fuel_type === 'diesel').length,
+    electric: (vehicles as Vehicle[]).filter(
+      (v: Vehicle) => v.fuel_type === 'electric' || v.fuel_type === 'elektro'
+    ).length,
+    hybrid: (vehicles as Vehicle[]).filter((v: Vehicle) => v.fuel_type === 'hybrid').length,
     other: (vehicles as Vehicle[]).filter((v: Vehicle) => !v.fuel_type).length,
   }
 
   // TÜV und Versicherung Warnungen
   const thirtyDaysFromNow = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000)
   const vehiclesWithTuevExpiring = (vehicles as Vehicle[]).filter(
-    (v: Vehicle) => v.tuev_date && new Date(v.tuev_date) <= thirtyDaysFromNow,
+    (v: Vehicle) => v.tuev_date && new Date(v.tuev_date) <= thirtyDaysFromNow
   ).length
   const vehiclesWithInsuranceExpiring = (vehicles as Vehicle[]).filter(
-    (v: Vehicle) => v.insurance_valid_until && new Date(v.insurance_valid_until) <= thirtyDaysFromNow,
+    (v: Vehicle) =>
+      v.insurance_valid_until && new Date(v.insurance_valid_until) <= thirtyDaysFromNow
   ).length
 
   // Kunden-Statistiken
-  const newCustomersThisMonth = (customers as Customer[]).filter((c: Customer) => c.created_at && new Date(c.created_at) >= new Date(startOfMonth)).length
+  const newCustomersThisMonth = (customers as Customer[]).filter(
+    (c: Customer) => c.created_at && new Date(c.created_at) >= new Date(startOfMonth)
+  ).length
   const newCustomersLastMonth = (customers as Customer[]).filter((c: Customer) => {
     if (!c.created_at) return false
     const created = new Date(c.created_at)
     return created >= new Date(startOfLastMonth) && created < new Date(startOfMonth)
   }).length
   const customerGrowth =
-    newCustomersLastMonth > 0 ? ((newCustomersThisMonth - newCustomersLastMonth) / newCustomersLastMonth) * 100 : 0
+    newCustomersLastMonth > 0
+      ? ((newCustomersThisMonth - newCustomersLastMonth) / newCustomersLastMonth) * 100
+      : 0
 
   // Wiederkehrende Kunden (mehr als 1 Buchung)
   const customerBookingCounts = (customers as Customer[]).map((customer: Customer) => ({
     id: customer.id,
-    name: `${customer.first_name || ""} ${customer.last_name || ""}`,
+    name: `${customer.first_name || ''} ${customer.last_name || ''}`,
     bookings: (bookings as Booking[]).filter((b: Booking) => b.customer?.id === customer.id).length,
   }))
   const repeatCustomers = customerBookingCounts.filter((c) => c.bookings > 1).length
-  const customerRetentionRate = customers.length > 0 ? (repeatCustomers / customers.length) * 100 : 0
+  const customerRetentionRate =
+    customers.length > 0 ? (repeatCustomers / customers.length) * 100 : 0
 
   // Top Kunden
   const topCustomers = customerBookingCounts.sort((a, b) => b.bookings - a.bookings).slice(0, 10)
 
   // Rechnungs-Statistiken
-  const invoicesPaid = (invoices as Invoice[]).filter((i: Invoice) => i.status === "paid")
-  const invoicesPending = (invoices as Invoice[]).filter((i: Invoice) => i.status === "pending" || i.status === "sent")
+  const invoicesPaid = (invoices as Invoice[]).filter((i: Invoice) => i.status === 'paid')
+  const invoicesPending = (invoices as Invoice[]).filter(
+    (i: Invoice) => i.status === 'pending' || i.status === 'sent'
+  )
   const invoicesOverdue = (invoices as Invoice[]).filter(
-    (i: Invoice) => i.status === "overdue" || (i.status !== "paid" && i.due_date && new Date(i.due_date) < new Date()),
+    (i: Invoice) =>
+      i.status === 'overdue' ||
+      (i.status !== 'paid' && i.due_date && new Date(i.due_date) < new Date())
   )
 
-  const totalInvoiced = (invoices as Invoice[]).reduce((sum: number, i: Invoice) => sum + (i.total_amount || 0), 0)
+  const totalInvoiced = (invoices as Invoice[]).reduce(
+    (sum: number, i: Invoice) => sum + (i.total_amount || 0),
+    0
+  )
   const totalPaid = invoicesPaid.reduce((sum: number, i: Invoice) => sum + (i.total_amount || 0), 0)
   const totalOutstanding = totalInvoiced - totalPaid
 
   // Kassenbuch-Statistiken
-  const cashIncome = (cashbook || []).filter((e: CashbookEntry) => e.entry_type === "income").reduce((sum: number, e: CashbookEntry) => sum + (e.amount || 0), 0)
-  const cashExpense = (cashbook || []).filter((e: CashbookEntry) => e.entry_type === "expense").reduce((sum: number, e: CashbookEntry) => sum + (e.amount || 0), 0)
+  const cashIncome = (cashbook || [])
+    .filter((e: CashbookEntry) => e.entry_type === 'income')
+    .reduce((sum: number, e: CashbookEntry) => sum + (e.amount || 0), 0)
+  const cashExpense = (cashbook || [])
+    .filter((e: CashbookEntry) => e.entry_type === 'expense')
+    .reduce((sum: number, e: CashbookEntry) => sum + (e.amount || 0), 0)
   const cashBalance = cashIncome - cashExpense
 
   const cashbookByCategory: Record<string, number> = {}
   ;(cashbook || []).forEach((entry: CashbookEntry) => {
-    const cat = entry.category || "Sonstiges"
+    const cat = entry.category || 'Sonstiges'
     cashbookByCategory[cat] = (cashbookByCategory[cat] || 0) + (entry.amount || 0)
   })
 
   // Partner-Statistiken
-  const activePartners = (partnerConnections || []).filter((p: PartnerConnection) => p.status === "accepted").length
-  const pendingPartnerRequests = (partnerConnections || []).filter((p: PartnerConnection) => p.status === "pending").length
+  const activePartners = (partnerConnections || []).filter(
+    (p: PartnerConnection) => p.status === 'accepted'
+  ).length
+  const pendingPartnerRequests = (partnerConnections || []).filter(
+    (p: PartnerConnection) => p.status === 'pending'
+  ).length
   const partnerBookingsReceived = (partnerBookings || []).length
-  const partnerBookingsAccepted = (partnerBookings || []).filter((p: PartnerBooking) => p.status === "accepted").length
+  const partnerBookingsAccepted = (partnerBookings || []).filter(
+    (p: PartnerBooking) => p.status === 'accepted'
+  ).length
 
   // Schicht-Statistiken
   const totalShiftHours = (shifts || []).reduce((sum: number, s: Shift) => {
     if (s.shift_start && s.shift_end) {
-      return sum + (new Date(s.shift_end).getTime() - new Date(s.shift_start).getTime()) / (1000 * 60 * 60)
+      return (
+        sum +
+        (new Date(s.shift_end).getTime() - new Date(s.shift_start).getTime()) / (1000 * 60 * 60)
+      )
     }
     return sum
   }, 0)
-  const totalShiftRevenue = (shifts || []).reduce((sum: number, s: Shift) => sum + (s.total_revenue || 0), 0)
-  const totalShiftDistance = (shifts || []).reduce((sum: number, s: Shift) => sum + (s.total_distance_km || 0), 0)
+  const totalShiftRevenue = (shifts || []).reduce(
+    (sum: number, s: Shift) => sum + (s.total_revenue || 0),
+    0
+  )
+  const totalShiftDistance = (shifts || []).reduce(
+    (sum: number, s: Shift) => sum + (s.total_distance_km || 0),
+    0
+  )
 
   // Durchschnittswerte
   const avgPassengers =
-    bookings.length > 0 ? bookings.reduce((sum: number, b: Booking) => sum + (b.passengers || 1), 0) / bookings.length : 0
+    bookings.length > 0
+      ? bookings.reduce((sum: number, b: Booking) => sum + (b.passengers || 1), 0) / bookings.length
+      : 0
   const avgRevenuePerDriver = drivers.length > 0 ? totalRevenue / drivers.length : 0
   const avgBookingsPerDriver = drivers.length > 0 ? completedBookings.length / drivers.length : 0
   const avgBookingsPerVehicle = vehicles.length > 0 ? completedBookings.length / vehicles.length : 0
@@ -416,9 +495,9 @@ async function getComprehensiveStatistics(companyId: string) {
   }
   const activitySummary = {
     total: (activityLog || []).length,
-    creates: (activityLog || []).filter((a: ActivityLogEntry) => a.action === "create").length,
-    updates: (activityLog || []).filter((a: ActivityLogEntry) => a.action === "update").length,
-    deletes: (activityLog || []).filter((a: ActivityLogEntry) => a.action === "delete").length,
+    creates: (activityLog || []).filter((a: ActivityLogEntry) => a.action === 'create').length,
+    updates: (activityLog || []).filter((a: ActivityLogEntry) => a.action === 'update').length,
+    deletes: (activityLog || []).filter((a: ActivityLogEntry) => a.action === 'delete').length,
   }
 
   return {
@@ -426,7 +505,7 @@ async function getComprehensiveStatistics(companyId: string) {
     overview: {
       totalBookings: bookings.length,
       completedBookings: completedBookings.length,
-      cancelledBookings: bookings.filter((b: Booking) => b.status === "cancelled").length,
+      cancelledBookings: bookings.filter((b: Booking) => b.status === 'cancelled').length,
       totalRevenue,
       avgBookingValue,
       revenueToday,
@@ -436,7 +515,8 @@ async function getComprehensiveStatistics(companyId: string) {
       bookingsToday: (bookingsToday || []).length,
       bookingsThisMonth: (bookingsThisMonth || []).length,
       bookingsLastMonth: (bookingsLastMonth || []).length,
-      bookingsGrowth: bookings.length > 0 ? ((bookings.length - bookingsLastMonth) / bookingsLastMonth) * 100 : 0,
+      bookingsGrowth:
+        bookings.length > 0 ? ((bookings.length - bookingsLastMonth) / bookingsLastMonth) * 100 : 0,
     },
 
     // Buchungen
@@ -471,7 +551,7 @@ async function getComprehensiveStatistics(companyId: string) {
         totalDistance: 0,
         totalHours: 0,
         cancelledBookings: 0,
-        status: d.status || "offline",
+        status: d.status || 'offline',
       })),
       avgRevenuePerDriver,
       avgBookingsPerDriver,
@@ -553,8 +633,8 @@ async function getComprehensiveStatistics(companyId: string) {
 
     // Unternehmen
     company: {
-      subscriptionTier: company?.subscription_tier || "starter",
-      subscriptionStatus: company?.subscription_status || "active",
+      subscriptionTier: company?.subscription_tier || 'starter',
+      subscriptionStatus: company?.subscription_status || 'active',
       createdAt: company?.created_at || new Date().toISOString(),
     },
   }
@@ -568,13 +648,17 @@ export default async function StatistikenPage() {
   } = await supabase.auth.getUser()
 
   if (!user) {
-    redirect("/auth/login")
+    redirect('/auth/login')
   }
 
-  const { data: profile } = await supabase.from("profiles").select("company_id, role").eq("id", user.id).single()
+  const { data: profile } = await supabase
+    .from('profiles')
+    .select('company_id, role')
+    .eq('id', user.id)
+    .single()
 
   if (!profile?.company_id) {
-    redirect("/dashboard")
+    redirect('/dashboard')
   }
 
   const statisticsData = await getComprehensiveStatistics(profile.company_id)
@@ -695,8 +779,8 @@ export default async function StatistikenPage() {
       deletes: statisticsData.activity?.deletes || 0,
     },
     company: {
-      subscriptionTier: statisticsData.company?.subscriptionTier || "starter",
-      subscriptionStatus: statisticsData.company?.subscriptionStatus || "active",
+      subscriptionTier: statisticsData.company?.subscriptionTier || 'starter',
+      subscriptionStatus: statisticsData.company?.subscriptionStatus || 'active',
       createdAt: statisticsData.company?.createdAt || new Date().toISOString(),
     },
   }
