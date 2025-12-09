@@ -1,9 +1,9 @@
-import type { Metadata } from "next"
-import Link from "next/link"
-import Image from "next/image"
-import { notFound } from "next/navigation"
-import { GERMAN_CITIES, getCityBySlug, getAllCitySlugs, type GermanCity } from "@/lib/german-cities"
-import { COMPANY } from "@/lib/company-data"
+import type { Metadata } from 'next'
+import Link from 'next/link'
+import Image from 'next/image'
+import { notFound } from 'next/navigation'
+import { GERMAN_CITIES, getCityBySlug, getAllCitySlugs, type GermanCity } from '@/lib/german-cities'
+import { COMPANY } from '@/lib/company-data'
 
 // Generiere statische Pfade für alle Städte
 export async function generateStaticParams() {
@@ -11,19 +11,25 @@ export async function generateStaticParams() {
 }
 
 // Dynamische Metadaten für SEO
-export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>
+}): Promise<Metadata> {
   const { slug } = await params
   const city = getCityBySlug(slug)
 
   if (!city) {
     return {
-      title: "Stadt nicht gefunden | MyDispatch",
+      title: 'Stadt nicht gefunden | MyDispatch',
     }
   }
 
   return {
     title: `Taxi & Mietwagen Software ${city.name} | MyDispatch Dispositionssoftware`,
-    description: `MyDispatch - Die professionelle Dispositionssoftware für Taxi, Mietwagen und Chauffeur-Unternehmen in ${city.name} und ${city.umland.slice(0, 3).join(", ")}. Jetzt starten!`,
+    description: `MyDispatch - Die professionelle Dispositionssoftware für Taxi, Mietwagen und Chauffeur-Unternehmen in ${
+      city.name
+    } und ${city.umland.slice(0, 3).join(', ')}. Jetzt starten!`,
     keywords: [
       `Taxi Software ${city.name}`,
       `Mietwagen Software ${city.name}`,
@@ -35,7 +41,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     openGraph: {
       title: `Taxi & Mietwagen Software für ${city.name} | MyDispatch`,
       description: `Die moderne Cloud-Lösung für Taxi- und Mietwagen-Unternehmen in ${city.name}. DSGVO-konform, GoBD-zertifiziert, Made in Germany.`,
-      type: "website",
+      type: 'website',
     },
   }
 }
@@ -254,32 +260,32 @@ export default async function CityPage({ params }: { params: Promise<{ slug: str
   const features = [
     {
       icon: TruckIcon,
-      title: "Flottenmanagement",
+      title: 'Flottenmanagement',
       description: `Verwalten Sie Ihre Fahrzeuge in ${city.name} zentral. Echtzeit-Tracking, Wartungsplanung und Konzessionsverwaltung.`,
     },
     {
       icon: CalendarIcon,
-      title: "Buchungssystem",
+      title: 'Buchungssystem',
       description: `Intuitive Auftragsverwaltung für ${city.name} und Umgebung. Automatische Fahrerzuweisung und optimierte Routen.`,
     },
     {
       icon: UsersIcon,
-      title: "Kundenverwaltung",
+      title: 'Kundenverwaltung',
       description: `CRM für Ihre Stammkunden in ${city.name}. Buchungshistorie, Präferenzen und automatische Benachrichtigungen.`,
     },
     {
       icon: BarChartIcon,
-      title: "Reports & Analytics",
+      title: 'Reports & Analytics',
       description: `Detaillierte Auswertungen für Ihr Unternehmen in ${city.name}. Umsatz, Auslastung und Performance im Blick.`,
     },
     {
       icon: SmartphoneIcon,
-      title: "Fahrer-App",
+      title: 'Fahrer-App',
       description: `Native App für Ihre Fahrer in ${city.name}. Auftragsannahme, Navigation und Statusupdates in Echtzeit.`,
     },
     {
       icon: ShieldIcon,
-      title: "DSGVO & GoBD",
+      title: 'DSGVO & GoBD',
       description: `Vollständig konform mit deutschen Vorschriften. Sichere Daten auf deutschen Servern.`,
     },
   ]
@@ -306,18 +312,30 @@ export default async function CityPage({ params }: { params: Promise<{ slug: str
             />
           </Link>
           <nav className="hidden md:flex items-center gap-8">
-            <Link href="/preise" className="text-muted-foreground hover:text-primary font-medium transition-colors">
+            <Link
+              href="/preise"
+              className="text-muted-foreground hover:text-primary font-medium transition-colors"
+            >
               Preise
             </Link>
-            <Link href="/fragen" className="text-muted-foreground hover:text-primary font-medium transition-colors">
+            <Link
+              href="/fragen"
+              className="text-muted-foreground hover:text-primary font-medium transition-colors"
+            >
               FAQ
             </Link>
-            <Link href="/kontakt" className="text-muted-foreground hover:text-primary font-medium transition-colors">
+            <Link
+              href="/kontakt"
+              className="text-muted-foreground hover:text-primary font-medium transition-colors"
+            >
               Kontakt
             </Link>
           </nav>
           <div className="hidden md:flex items-center gap-5">
-            <Link href="/auth/login" className="text-muted-foreground hover:text-primary font-medium transition-colors">
+            <Link
+              href="/auth/login"
+              className="text-muted-foreground hover:text-primary font-medium transition-colors"
+            >
               Anmelden
             </Link>
             <Link
@@ -338,7 +356,10 @@ export default async function CityPage({ params }: { params: Promise<{ slug: str
               Startseite
             </Link>
             <span className="text-muted-foreground">/</span>
-            <Link href="/#staedte" className="text-muted-foreground hover:text-primary transition-colors">
+            <Link
+              href="/#staedte"
+              className="text-muted-foreground hover:text-primary transition-colors"
+            >
               Standorte
             </Link>
             <span className="text-muted-foreground">/</span>
@@ -348,7 +369,7 @@ export default async function CityPage({ params }: { params: Promise<{ slug: str
       </div>
 
       {/* Hero Section */}
-      <section className="py-16 sm:py-20 lg:py-24 px-4 sm:px-6 bg-gradient-to-b from-muted/50 to-background">
+      <section className="py-16 sm:py-20 lg:py-24 px-4 sm:px-6 bg-linear-to-b from-muted/50 to-background">
         <div className="max-w-6xl mx-auto">
           <div className="grid lg:grid-cols-2 gap-12 items-center">
             <div>
@@ -360,8 +381,8 @@ export default async function CityPage({ params }: { params: Promise<{ slug: str
                 Taxi & Mietwagen Software für <span className="text-primary">{city.name}</span>
               </h1>
               <p className="text-lg text-muted-foreground mb-6 leading-relaxed">
-                {city.beschreibung}. MyDispatch ist die professionelle Cloud-Lösung für Taxi-, Mietwagen- und
-                Chauffeur-Unternehmen in {city.name} und Umgebung.
+                {city.beschreibung}. MyDispatch ist die professionelle Cloud-Lösung für Taxi-,
+                Mietwagen- und Chauffeur-Unternehmen in {city.name} und Umgebung.
               </p>
 
               {/* Umland */}
@@ -369,7 +390,10 @@ export default async function CityPage({ params }: { params: Promise<{ slug: str
                 <p className="text-sm text-muted-foreground mb-2">Auch verfügbar für:</p>
                 <div className="flex flex-wrap gap-2">
                   {city.umland.map((ort) => (
-                    <span key={ort} className="px-3 py-1 bg-muted rounded-full text-sm text-muted-foreground">
+                    <span
+                      key={ort}
+                      className="px-3 py-1 bg-muted rounded-full text-sm text-muted-foreground"
+                    >
                       {ort}
                     </span>
                   ))}
@@ -408,7 +432,9 @@ export default async function CityPage({ params }: { params: Promise<{ slug: str
               <div className="space-y-4 mb-6">
                 <div className="flex items-center justify-between py-3 border-b border-border">
                   <span className="text-muted-foreground">Einwohner</span>
-                  <span className="font-semibold text-foreground">{city.einwohner.toLocaleString("de-DE")}</span>
+                  <span className="font-semibold text-foreground">
+                    {city.einwohner.toLocaleString('de-DE')}
+                  </span>
                 </div>
                 <div className="flex items-center justify-between py-3 border-b border-border">
                   <span className="text-muted-foreground">Bundesland</span>
@@ -425,7 +451,10 @@ export default async function CityPage({ params }: { params: Promise<{ slug: str
                 <h3 className="font-semibold text-foreground mb-3">Besonderheiten</h3>
                 <div className="flex flex-wrap gap-2">
                   {city.besonderheiten.map((item) => (
-                    <span key={item} className="px-3 py-1.5 bg-primary/10 text-primary rounded-xl text-sm font-medium">
+                    <span
+                      key={item}
+                      className="px-3 py-1.5 bg-primary/10 text-primary rounded-xl text-sm font-medium"
+                    >
                       {item}
                     </span>
                   ))}
@@ -444,7 +473,8 @@ export default async function CityPage({ params }: { params: Promise<{ slug: str
               Warum MyDispatch in {city.name}?
             </h2>
             <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-              Optimieren Sie Ihren Taxi- oder Mietwagenbetrieb in {city.name} mit unserer Cloud-Lösung.
+              Optimieren Sie Ihren Taxi- oder Mietwagenbetrieb in {city.name} mit unserer
+              Cloud-Lösung.
             </p>
           </div>
 
@@ -490,7 +520,12 @@ export default async function CityPage({ params }: { params: Promise<{ slug: str
                 <span className="text-muted-foreground">/Monat</span>
               </div>
               <ul className="space-y-3 mb-8">
-                {["Bis zu 3 Fahrer", "Bis zu 3 Fahrzeuge", "Unbegrenzte Buchungen", "E-Mail Support"].map((f) => (
+                {[
+                  'Bis zu 3 Fahrer',
+                  'Bis zu 3 Fahrzeuge',
+                  'Unbegrenzte Buchungen',
+                  'E-Mail Support',
+                ].map((f) => (
                   <li key={f} className="flex items-center gap-3">
                     <div className="w-5 h-5 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
                       <CheckIcon className="w-3 h-3 text-primary" />
@@ -519,16 +554,19 @@ export default async function CityPage({ params }: { params: Promise<{ slug: str
                 <span className="text-muted-foreground">/Monat</span>
               </div>
               <ul className="space-y-3 mb-8">
-                {["Unbegrenzte Fahrer", "Unbegrenzte Fahrzeuge", "Fahrer-App inklusive", "Priority Support"].map(
-                  (f) => (
-                    <li key={f} className="flex items-center gap-3">
-                      <div className="w-5 h-5 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
-                        <CheckIcon className="w-3 h-3 text-primary" />
-                      </div>
-                      <span className="text-muted-foreground">{f}</span>
-                    </li>
-                  ),
-                )}
+                {[
+                  'Unbegrenzte Fahrer',
+                  'Unbegrenzte Fahrzeuge',
+                  'Fahrer-App inklusive',
+                  'Priority Support',
+                ].map((f) => (
+                  <li key={f} className="flex items-center gap-3">
+                    <div className="w-5 h-5 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
+                      <CheckIcon className="w-3 h-3 text-primary" />
+                    </div>
+                    <span className="text-muted-foreground">{f}</span>
+                  </li>
+                ))}
               </ul>
               <Link
                 href="/auth/sign-up?plan=business"
@@ -546,8 +584,12 @@ export default async function CityPage({ params }: { params: Promise<{ slug: str
         <section className="py-16 sm:py-20 px-4 sm:px-6 bg-background">
           <div className="max-w-6xl mx-auto">
             <div className="text-center mb-12">
-              <h2 className="text-2xl sm:text-3xl font-bold text-foreground mb-4">MyDispatch in der Region</h2>
-              <p className="text-lg text-muted-foreground">Auch verfügbar in weiteren Städten rund um {city.name}</p>
+              <h2 className="text-2xl sm:text-3xl font-bold text-foreground mb-4">
+                MyDispatch in der Region
+              </h2>
+              <p className="text-lg text-muted-foreground">
+                Auch verfügbar in weiteren Städten rund um {city.name}
+              </p>
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-5">
@@ -562,7 +604,7 @@ export default async function CityPage({ params }: { params: Promise<{ slug: str
                   </div>
                   <h3 className="font-semibold text-foreground text-sm">{nearbyCity.name}</h3>
                   <p className="text-xs text-muted-foreground mt-1">
-                    {nearbyCity.einwohner.toLocaleString("de-DE")} Einw.
+                    {nearbyCity.einwohner.toLocaleString('de-DE')} Einw.
                   </p>
                 </Link>
               ))}
@@ -611,7 +653,9 @@ export default async function CityPage({ params }: { params: Promise<{ slug: str
                 height={28}
                 className="h-7 w-auto brightness-0 invert"
               />
-              <span className="text-primary-foreground/60 text-sm">Taxi & Mietwagen Software für {city.name}</span>
+              <span className="text-primary-foreground/60 text-sm">
+                Taxi & Mietwagen Software für {city.name}
+              </span>
             </div>
             <div className="flex items-center gap-5 text-sm text-primary-foreground/70">
               <Link href="/impressum" className="hover:text-primary-foreground transition-colors">

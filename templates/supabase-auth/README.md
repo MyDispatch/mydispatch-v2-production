@@ -76,4 +76,4 @@ Supabase ersetzt automatisch diese Variablen:
 
 ---
 
-*Generiert am: 2025-12-09T11:28:14.978Z*
+*Generiert am: 2025-12-09T12:52:44.765Z*

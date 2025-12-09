@@ -221,7 +221,7 @@ export function TenantLoginPage({ company }: TenantLoginPageProps) {
 
   if (mustChangePassword) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-background to-muted flex flex-col">
+      <div className="min-h-screen bg-linear-to-br from-background to-muted flex flex-col">
         <header className="py-6 px-4 border-b border-border bg-card/80 backdrop-blur-sm">
           <div className="container mx-auto flex items-center justify-between">
             <Link href={`/c/${company.company_slug}`} className="flex items-center gap-3">
@@ -341,7 +341,7 @@ export function TenantLoginPage({ company }: TenantLoginPageProps) {
 
   // ... existing login form return ...
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background to-muted flex flex-col">
+    <div className="min-h-screen bg-linear-to-br from-background to-muted flex flex-col">
       {/* Header mit Unternehmensbranding */}
       <header className="py-6 px-4 border-b border-border bg-card/80 backdrop-blur-sm">
         <div className="container mx-auto flex items-center justify-between">

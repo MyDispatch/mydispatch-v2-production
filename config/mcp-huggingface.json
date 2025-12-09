@@ -1,0 +1,171 @@
+{
+  "mcpServers": {
+    "huggingface": {
+      "name": "HuggingFace MCP Server",
+      "description": "Model Context Protocol server for HuggingFace AI models and inference",
+      "provider": "HuggingFace",
+      "environment": "production",
+      "capabilities": [
+        "text_generation",
+        "embeddings",
+        "document_classification",
+        "sentiment_analysis",
+        "named_entity_recognition",
+        "summarization",
+        "translation"
+      ],
+      "authentication": {
+        "method": "api_key",
+        "requiredEnvVars": [
+          "HUGGINGFACE_API_KEY"
+        ],
+        "apiEndpoint": "https://api-inference.huggingface.co",
+        "modelHub": "https://huggingface.co"
+      },
+      "models": {
+        "text_generation": {
+          "mistral": {
+            "id": "mistralai/Mistral-7B-Instruct-v0.1",
+            "description": "Powerful open-source LLM for text generation",
+            "maxTokens": 2048,
+            "temperature": 0.7,
+            "useCase": "General purpose text generation, chat completions"
+          },
+          "llama2": {
+            "id": "meta-llama/Llama-2-7b-chat-hf",
+            "description": "Meta's Llama 2 model optimized for chat",
+            "maxTokens": 4096,
+            "temperature": 0.6,
+            "useCase": "Conversational AI, customer support"
+          }
+        },
+        "embeddings": {
+          "multilingual_embeddings": {
+            "id": "sentence-transformers/multilingual-e5-large",
+            "description": "Multilingual sentence embeddings (supports German)",
+            "dimension": 1024,
+            "useCase": "Semantic search, document similarity, clustering"
+          },
+          "german_specific": {
+            "id": "sentence-transformers/distilbert-multilingual-nli-stsb-quora-ranking",
+            "description": "Multilingual BERT model with German support for precise embeddings",
+            "dimension": 768,
+            "useCase": "German language NLP tasks"
+          }
+        },
+        "classification": {
+          "sentiment_analysis": {
+            "id": "nlptown/bert-base-multilingual-uncased-sentiment",
+            "description": "Multilingual sentiment analysis",
+            "languages": ["de", "en", "es", "fr"],
+            "outputLabels": ["negative", "neutral", "positive"]
+          },
+          "text_classification": {
+            "id": "distilbert-base-uncased-finetuned-sst-2-english",
+            "description": "General text classification",
+            "useCase": "Booking category classification, customer inquiry routing"
+          }
+        }
+      },
+      "integration": {
+        "myDispatchUseCases": [
+          {
+            "feature": "AI Chat Support",
+            "model": "mistral or llama2",
+            "description": "Handle customer support queries for bookings and fleet management",
+            "endpoint": "supabase/functions/ai-chat/"
+          },
+          {
+            "feature": "Booking Classification",
+            "model": "text_classification",
+            "description": "Automatically classify incoming booking requests",
+            "endpoint": "API route: /api/ai/classify"
+          },
+          {
+            "feature": "Sentiment Analysis",
+            "model": "sentiment_analysis",
+            "description": "Analyze customer feedback and reviews",
+            "endpoint": "API route: /api/ai/sentiment"
+          },
+          {
+            "feature": "Semantic Search",
+            "model": "multilingual_embeddings",
+            "description": "Search bookings and customers by semantic similarity",
+            "endpoint": "API route: /api/ai/search"
+          }
+        ]
+      },
+      "tools": {
+        "inference": {
+          "generate_text": {
+            "description": "Generate text using specified model",
+            "parameters": {
+              "model": "string (e.g., 'mistral')",
+              "prompt": "string",
+              "maxTokens": "number (default: 512)",
+              "temperature": "number (0-1, default: 0.7)"
+            }
+          },
+          "generate_embeddings": {
+            "description": "Generate vector embeddings for text",
+            "parameters": {
+              "model": "string (e.g., 'multilingual_embeddings')",
+              "texts": "string[]",
+              "normalize": "boolean (default: true)"
+            }
+          },
+          "classify_text": {
+            "description": "Classify text into categories",
+            "parameters": {
+              "model": "string",
+              "text": "string",
+              "topK": "number (default: 1)"
+            }
+          }
+        }
+      },
+      "configuration": {
+        "endpoints": {
+          "inference": "https://api-inference.huggingface.co/models",
+          "models": "https://huggingface.co/api/models"
+        },
+        "rateLimit": {
+          "enabled": true,
+          "requestsPerMinute": 120,
+          "burstLimit": 200
+        },
+        "cache": {
+          "enabled": true,
+          "ttl": 3600,
+          "strategy": "redis"
+        },
+        "timeout": {
+          "inference": 120,
+          "embedding": 60
+        },
+        "fallback": {
+          "enabled": true,
+          "models": {
+            "mistral": "llama2",
+            "llama2": "mistral"
+          }
+        }
+      },
+      "bestPractices": [
+        "Use smaller models (7B) for faster response times",
+        "Cache embeddings in Redis for frequently searched texts",
+        "Implement rate limiting to avoid API quota exhaustion",
+        "Test prompts thoroughly before production deployment",
+        "Monitor token usage and costs",
+        "Use multilingual models for German language support",
+        "Implement fallback models for high-availability",
+        "Regular evaluation of model performance"
+      ],
+      "relatedDocumentation": [
+        "config/supabase-email-templates.ts",
+        "supabase/functions/ai-chat/index.ts",
+        "docs/API_EDGE_FUNCTIONS.md"
+      ]
+    }
+  }
+}

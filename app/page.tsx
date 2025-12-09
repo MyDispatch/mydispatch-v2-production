@@ -558,7 +558,7 @@ export default function HomePage() {
       <Header />
 
       {/* Hero Section */}
-      <section className="py-16 sm:py-20 lg:py-24 px-4 sm:px-6 bg-gradient-to-b from-muted/50 to-background">
+      <section className="py-16 sm:py-20 lg:py-24 px-4 sm:px-6 bg-linear-to-b from-muted/50 to-background">
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-12 lg:mb-16">
             <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold text-foreground mb-6 leading-tight text-balance">

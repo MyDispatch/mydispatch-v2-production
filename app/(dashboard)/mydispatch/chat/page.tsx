@@ -5,27 +5,27 @@
  * Optimierungsvorschläge, Planung, Diskussion
  */
 
-"use client"
+'use client'
 
-import { useState, useRef, useEffect, FormEvent, ChangeEvent } from "react"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { ScrollArea } from "@/components/ui/scroll-area"
-import { Send, Bot, User, Loader2 } from "lucide-react"
-import { cn } from "@/lib/utils"
+import { useState, useRef, useEffect, FormEvent, ChangeEvent } from 'react'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { ScrollArea } from '@/components/ui/scroll-area'
+import { Send, Bot, User, Loader2 } from 'lucide-react'
+import { cn } from '@/lib/utils'
 
-export const dynamic = "force-dynamic"
+export const dynamic = 'force-dynamic'
 
 interface ChatMessage {
   id: string
-  role: "user" | "assistant"
+  role: 'user' | 'assistant'
   content: string
 }
 
 export default function MasterBotChatPage() {
   const [messages, setMessages] = useState<ChatMessage[]>([])
-  const [input, setInput] = useState("")
+  const [input, setInput] = useState('')
   const [isLoading, setIsLoading] = useState(false)
 
   const handleInputChange = (e: ChangeEvent<HTMLInputElement>) => {
@@ -38,37 +38,37 @@ export default function MasterBotChatPage() {
 
     const userMessage: ChatMessage = {
       id: crypto.randomUUID(),
-      role: "user",
+      role: 'user',
       content: input,
     }
     setMessages((prev) => [...prev, userMessage])
-    setInput("")
+    setInput('')
     setIsLoading(true)
 
     try {
-      const response = await fetch("/api/chat/master-bot", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
+      const response = await fetch('/api/chat/master-bot', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           message: userMessage.content,
         }),
       })
 
-      if (!response.ok) throw new Error("API Error")
+      if (!response.ok) throw new Error('API Error')
 
       const data = await response.json()
       const assistantMessage: ChatMessage = {
         id: crypto.randomUUID(),
-        role: "assistant",
-        content: data.message || data.response || "Keine Antwort erhalten.",
+        role: 'assistant',
+        content: data.message || data.response || 'Keine Antwort erhalten.',
       }
       setMessages((prev) => [...prev, assistantMessage])
     } catch (error) {
-      console.error("Chat-Fehler:", error)
+      console.error('Chat-Fehler:', error)
       const errorMessage: ChatMessage = {
         id: crypto.randomUUID(),
-        role: "assistant",
-        content: "Entschuldigung, es ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut.",
+        role: 'assistant',
+        content: 'Entschuldigung, es ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut.',
       }
       setMessages((prev) => [...prev, errorMessage])
     } finally {
@@ -93,7 +93,8 @@ export default function MasterBotChatPage() {
             Master-Bot Chat
           </CardTitle>
           <CardDescription>
-            Diskutiere Optimierungsvorschläge, plane Änderungen und lass sie via CI/CD Pipeline umsetzen
+            Diskutiere Optimierungsvorschläge, plane Änderungen und lass sie via CI/CD Pipeline
+            umsetzen
           </CardDescription>
         </CardHeader>
         <CardContent className="flex-1 flex flex-col gap-5">
@@ -114,12 +115,12 @@ export default function MasterBotChatPage() {
                 <div
                   key={message.id}
                   className={cn(
-                    "flex gap-3",
-                    message.role === "user" ? "justify-end" : "justify-start"
+                    'flex gap-3',
+                    message.role === 'user' ? 'justify-end' : 'justify-start'
                   )}
                 >
-                  {message.role === "assistant" && (
-                    <div className="flex-shrink-0">
+                  {message.role === 'assistant' && (
+                    <div className="shrink-0">
                       <div className="h-8 w-8 rounded-full bg-primary flex items-center justify-center">
                         <Bot className="h-5 w-5 text-primary-foreground" />
                       </div>
@@ -127,18 +128,18 @@ export default function MasterBotChatPage() {
                   )}
                   <div
                     className={cn(
-                      "rounded-2xl px-4 py-2 max-w-[80%]",
-                      message.role === "user"
-                        ? "bg-primary text-primary-foreground"
-                        : "bg-muted"
+                      'rounded-2xl px-4 py-2 max-w-[80%]',
+                      message.role === 'user' ? 'bg-primary text-primary-foreground' : 'bg-muted'
                     )}
                   >
                     <div className="text-sm whitespace-pre-wrap">
-                      {typeof message.content === "string" ? message.content : JSON.stringify(message.content)}
+                      {typeof message.content === 'string'
+                        ? message.content
+                        : JSON.stringify(message.content)}
                     </div>
                   </div>
-                  {message.role === "user" && (
-                    <div className="flex-shrink-0">
+                  {message.role === 'user' && (
+                    <div className="shrink-0">
                       <div className="h-8 w-8 rounded-full bg-muted flex items-center justify-center">
                         <User className="h-5 w-5" />
                       </div>
@@ -148,7 +149,7 @@ export default function MasterBotChatPage() {
               ))}
               {isLoading && (
                 <div className="flex gap-3 justify-start">
-                  <div className="flex-shrink-0">
+                  <div className="shrink-0">
                     <div className="h-8 w-8 rounded-full bg-primary flex items-center justify-center">
                       <Bot className="h-5 w-5 text-primary-foreground" />
                     </div>
@@ -177,4 +178,3 @@ export default function MasterBotChatPage() {
     </div>
   )
 }
-

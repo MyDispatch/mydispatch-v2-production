@@ -1,0 +1,94 @@
+{
+  "store_id": "vs_69382330fae481919429750c2fa90e4c",
+  "name": "MyDispatch Knowledge Base",
+  "description": "Lokale Struktur für MyDispatch-Dokumente und Konfigurationen zur späteren Einbindung in einen Vector Store.",
+  "version": "1.0.0",
+  "sources": [
+    {
+      "label": "Systembeschreibung",
+      "path": "MyDispatch-Systembeschreibung.md",
+      "type": "markdown"
+    },
+    {
+      "label": "Architektur Master",
+      "path": "docs/ARCHITECTURE_MASTER.md",
+      "type": "markdown"
+    },
+    {
+      "label": "RLS Policies",
+      "path": "docs/SUPABASE_RLS_POLICIES.md",
+      "type": "markdown"
+    },
+    {
+      "label": "JWT Keys Index",
+      "path": "docs/JWT_KEYS_INDEX.md",
+      "type": "markdown"
+    },
+    {
+      "label": "JWT Migration Guide",
+      "path": "docs/JWT_KEYS_MIGRATION_GUIDE.md",
+      "type": "markdown"
+    },
+    {
+      "label": "JWT Dashboard Checklist",
+      "path": "docs/JWT_KEYS_DASHBOARD_CHECKLIST.md",
+      "type": "markdown"
+    },
+    {
+      "label": "MCP Server Config",
+      "path": "docs/MCP_SERVERS_CONFIGURATION.md",
+      "type": "markdown"
+    },
+    {
+      "label": "Supabase Email Templates Guide",
+      "path": "docs/SUPABASE_EMAIL_TEMPLATES.md",
+      "type": "markdown"
+    },
+    {
+      "label": "Go Live Report",
+      "path": "docs/GO_LIVE_REPORT.md",
+      "type": "markdown"
+    },
+    {
+      "label": "Quality Assurance",
+      "path": "docs/QUALITY_ASSURANCE.md",
+      "type": "markdown"
+    },
+    {
+      "label": "Session 15 Checklist",
+      "path": "docs/SESSION_15_COMPLETION_CHECKLIST.md",
+      "type": "markdown"
+    },
+    {
+      "label": "Systembeschreibung Docs",
+      "path": "docs/MYDISPATCH_SYSTEMBESCHREIBUNG.md",
+      "type": "markdown"
+    },
+    {
+      "label": "API Edge Functions",
+      "path": "docs/API_EDGE_FUNCTIONS.md",
+      "type": "markdown"
+    },
+    {
+      "label": "Component Patterns",
+      "path": "docs/COMPONENT_PATTERNS.md",
+      "type": "markdown"
+    },
+    {
+      "label": "Database Schema",
+      "path": "docs/DATABASE_SCHEMA.md",
+      "type": "markdown"
+    },
+    {
+      "label": "Advanced Dependency Diagrams",
+      "path": "docs/ADVANCED_DEPENDENCY_DIAGRAMS.md",
+      "type": "markdown"
+    },
+    {
+      "label": "Dependency Mapping",
+      "path": "docs/DEPENDENCY_MAPPING.md",
+      "type": "markdown"
+    }
+  ],
+  "notes": "Diese manifest.json definiert eine lokale Quellliste, die in einen externen Vector Store gespiegelt werden kann. Embeddings/Uploads erfolgen extern (nicht automatisiert in dieser Sandbox)."
+}

@@ -24,6 +24,7 @@ export function CookieBanner() {
 
   // Check localStorage after hydration completes
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- hydration guard to avoid SSR mismatch
     setHasMounted(true)
     const hasConsent = localStorage.getItem('cookie-consent')
     if (!hasConsent) {

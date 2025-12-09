@@ -1,5 +1,5 @@
 /* eslint-env node */
-import { cwd } from 'node:process'
+import { cwd, env } from 'node:process'
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
@@ -22,11 +22,13 @@ const nextConfig = {
     ]
   },
   async headers() {
+    const isDev = env.NODE_ENV === 'development'
     return [
       {
         source: '/(.*)',
         headers: [
-          { key: 'X-Frame-Options', value: 'DENY' },
+          // X-Frame-Options: SAMEORIGIN in dev for VSCode Simple Browser, DENY in production
+          { key: 'X-Frame-Options', value: isDev ? 'SAMEORIGIN' : 'DENY' },
           { key: 'X-Content-Type-Options', value: 'nosniff' },
           { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
           { key: 'X-XSS-Protection', value: '1; mode=block' },
