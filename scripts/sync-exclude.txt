@@ -1,0 +1,14 @@
+.git
+node_modules
+.next
+dist
+build
+.vercel
+.env.local
+.DS_Store
+Thumbs.db
+*.log
+coverage
+test-results
+playwright-report
+temp_prod_sync
