@@ -16,11 +16,6 @@ const nextConfig = {
         destination: '/auth/login',
         permanent: false,
       },
-      {
-        source: '/health',
-        destination: '/api/health',
-        permanent: false,
-      },
     ]
   },
   async headers() {
