@@ -266,7 +266,7 @@ export class MCPServer {
   // EVENT HANDLERS
   // ---------------------------------------------------------------------------
 
-  public async handleStripeWebhook(event: unknown): Promise<void> {
+  public async handleStripeWebhook(_event: unknown): Promise<void> {
     // Update Stripe connection status
     this.connections.set('stripe', {
       name: 'Stripe',
@@ -298,7 +298,7 @@ export class MCPServer {
     this.stopHealthChecks()
 
     // Close connections gracefully
-    for (const [name, connection] of this.connections) {
+    for (const [_name, connection] of this.connections) {
       connection.status = 'disconnected'
       connection.lastCheck = new Date()
     }

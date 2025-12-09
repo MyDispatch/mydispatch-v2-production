@@ -1,18 +1,18 @@
-"use client"
+'use client'
 
-import { useState, useEffect, useCallback, useRef } from "react"
-import { FleetMap } from "@/components/maps/FleetMap"
-import { WeatherWidget } from "@/components/maps/WeatherWidget"
-import { createBrowserClient } from "@/lib/supabase/client"
-import { MapPin, Car, RefreshCw, AlertTriangle, Navigation, X } from "lucide-react"
-import { safeNumber } from "@/lib/utils/safe-number"
+import { useState, useEffect, useCallback, useRef } from 'react'
+import { FleetMap } from '@/components/maps/FleetMap'
+import { WeatherWidget } from '@/components/maps/WeatherWidget'
+import { createBrowserClient } from '@/lib/supabase/client'
+import { MapPin, Car, RefreshCw, AlertTriangle, Navigation, X } from 'lucide-react'
+import { safeNumber } from '@/lib/utils/safe-number'
 
 interface VehicleLocation {
   id: string
   licensePlate: string
   make?: string
   model?: string
-  status: "available" | "busy" | "offline" | "maintenance"
+  status: 'available' | 'busy' | 'offline' | 'maintenance'
   location?: {
     lat: number
     lng: number
@@ -22,7 +22,7 @@ interface VehicleLocation {
 }
 
 interface TrafficInfo {
-  status: "free" | "moderate" | "heavy" | "blocked"
+  status: 'free' | 'moderate' | 'heavy' | 'blocked'
   description: string
   lastUpdate: string
 }
@@ -36,7 +36,7 @@ export function DashboardMapWidget({ companyId, initialVehicles = [] }: Dashboar
   const [vehicles, setVehicles] = useState<VehicleLocation[]>(initialVehicles)
   const [trafficInfo, setTrafficInfo] = useState<TrafficInfo | null>(null)
   const [isLoadingTraffic, setIsLoadingTraffic] = useState(false)
-  const [lastTrafficUpdate, setLastTrafficUpdate] = useState<Date | null>(null)
+  const [_lastTrafficUpdate, setLastTrafficUpdate] = useState<Date | null>(null)
   const [selectedVehicle, setSelectedVehicle] = useState<VehicleLocation | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -46,8 +46,8 @@ export function DashboardMapWidget({ companyId, initialVehicles = [] }: Dashboar
     try {
       supabaseRef.current = createBrowserClient()
     } catch (err) {
-      console.error("[v0] Failed to initialize Supabase client:", err)
-      setError("Datenbankverbindung fehlgeschlagen")
+      console.error('[v0] Failed to initialize Supabase client:', err)
+      setError('Datenbankverbindung fehlgeschlagen')
     }
   }, [])
 
@@ -67,8 +67,9 @@ export function DashboardMapWidget({ companyId, initialVehicles = [] }: Dashboar
       const supabase = supabaseRef.current
 
       const { data: vehiclesData, error: fetchError } = await supabase
-        .from("vehicles")
-        .select(`
+        .from('vehicles')
+        .select(
+          `
           id,
           license_plate,
           make,
@@ -78,13 +79,14 @@ export function DashboardMapWidget({ companyId, initialVehicles = [] }: Dashboar
           current_lng,
           location_updated_at,
           driver:drivers(first_name, last_name)
-        `)
-        .eq("company_id", companyId)
+        `
+        )
+        .eq('company_id', companyId)
 
       if (fetchError) {
-        console.error("[v0] Error fetching vehicle locations:", fetchError.message)
-        if (fetchError.code !== "PGRST116") {
-          setError("Fahrzeugdaten konnten nicht geladen werden")
+        console.error('[v0] Error fetching vehicle locations:', fetchError.message)
+        if (fetchError.code !== 'PGRST116') {
+          setError('Fahrzeugdaten konnten nicht geladen werden')
         }
         return
       }
@@ -94,7 +96,7 @@ export function DashboardMapWidget({ companyId, initialVehicles = [] }: Dashboar
         licensePlate: v.license_plate,
         make: v.make,
         model: v.model,
-        status: v.status || "offline",
+        status: v.status || 'offline',
         location:
           v.current_lat && v.current_lng
             ? {
@@ -108,9 +110,9 @@ export function DashboardMapWidget({ companyId, initialVehicles = [] }: Dashboar
 
       setVehicles(mappedVehicles)
     } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : "Unbekannter Fehler"
-      if (!errorMessage.includes("Failed to fetch")) {
-        console.error("[v0] Vehicle location fetch error:", errorMessage)
+      const errorMessage = err instanceof Error ? err.message : 'Unbekannter Fehler'
+      if (!errorMessage.includes('Failed to fetch')) {
+        console.error('[v0] Vehicle location fetch error:', errorMessage)
       }
     } finally {
       setIsLoading(false)
@@ -122,25 +124,25 @@ export function DashboardMapWidget({ companyId, initialVehicles = [] }: Dashboar
 
     try {
       const hour = new Date().getHours()
-      let status: TrafficInfo["status"] = "free"
-      let description = "Freie Fahrt auf allen Strecken"
+      let status: TrafficInfo['status'] = 'free'
+      let description = 'Freie Fahrt auf allen Strecken'
 
       if ((hour >= 7 && hour <= 9) || (hour >= 16 && hour <= 18)) {
-        status = "heavy"
-        description = "Berufsverkehr - Stau auf Hauptverkehrsadern"
+        status = 'heavy'
+        description = 'Berufsverkehr - Stau auf Hauptverkehrsadern'
       } else if ((hour >= 10 && hour <= 15) || (hour >= 19 && hour <= 21)) {
-        status = "moderate"
-        description = "Maessiger Verkehr - vereinzelte Verzoegerungen"
+        status = 'moderate'
+        description = 'Maessiger Verkehr - vereinzelte Verzoegerungen'
       }
 
       setTrafficInfo({
         status,
         description,
-        lastUpdate: new Date().toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }),
+        lastUpdate: new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }),
       })
       setLastTrafficUpdate(new Date())
     } catch (err) {
-      console.error("[v0] Traffic fetch error:", err)
+      console.error('[v0] Traffic fetch error:', err)
     } finally {
       setIsLoadingTraffic(false)
     }
@@ -169,19 +171,25 @@ export function DashboardMapWidget({ companyId, initialVehicles = [] }: Dashboar
     const supabase = supabaseRef.current
 
     const channel = supabase
-      .channel("vehicle-locations")
+      .channel('vehicle-locations')
       .on(
-        "postgres_changes",
+        'postgres_changes',
         {
-          event: "UPDATE",
-          schema: "public",
-          table: "vehicles",
+          event: 'UPDATE',
+          schema: 'public',
+          table: 'vehicles',
           filter: `company_id=eq.${companyId}`,
         },
         (payload: {
-          new: { id: string; current_lat?: number; current_lng?: number; status?: string; location_updated_at?: string }
+          new: {
+            id: string
+            current_lat?: number
+            current_lng?: number
+            status?: string
+            location_updated_at?: string
+          }
         }) => {
-          const newStatus = payload.new.status as VehicleLocation["status"] | undefined
+          const newStatus = payload.new.status as VehicleLocation['status'] | undefined
           setVehicles((prev) =>
             prev.map((v) =>
               v.id === payload.new.id
@@ -197,10 +205,10 @@ export function DashboardMapWidget({ companyId, initialVehicles = [] }: Dashboar
                     status: newStatus || v.status,
                     lastUpdate: payload.new.location_updated_at,
                   }
-                : v,
-            ),
+                : v
+            )
           )
-        },
+        }
       )
       .subscribe()
 
@@ -209,41 +217,41 @@ export function DashboardMapWidget({ companyId, initialVehicles = [] }: Dashboar
     }
   }, [companyId])
 
-  const getTrafficStatusColor = (status: TrafficInfo["status"]) => {
+  const getTrafficStatusColor = (status: TrafficInfo['status']) => {
     switch (status) {
-      case "free":
-        return "text-success"
-      case "moderate":
-        return "text-warning"
-      case "heavy":
-        return "text-warning"
-      case "blocked":
-        return "text-destructive"
+      case 'free':
+        return 'text-success'
+      case 'moderate':
+        return 'text-warning'
+      case 'heavy':
+        return 'text-warning'
+      case 'blocked':
+        return 'text-destructive'
       default:
-        return "text-muted-foreground"
+        return 'text-muted-foreground'
     }
   }
 
-  const getTrafficStatusLabel = (status: TrafficInfo["status"]) => {
+  const getTrafficStatusLabel = (status: TrafficInfo['status']) => {
     switch (status) {
-      case "free":
-        return "Freie Fahrt"
-      case "moderate":
-        return "Maessiger Verkehr"
-      case "heavy":
-        return "Dichter Verkehr"
-      case "blocked":
-        return "Stau"
+      case 'free':
+        return 'Freie Fahrt'
+      case 'moderate':
+        return 'Maessiger Verkehr'
+      case 'heavy':
+        return 'Dichter Verkehr'
+      case 'blocked':
+        return 'Stau'
       default:
-        return "Unbekannt"
+        return 'Unbekannt'
     }
   }
 
-  const onlineVehicles = vehicles.filter((v) => v.location && v.status !== "offline")
-  const offlineVehicles = vehicles.filter((v) => !v.location || v.status === "offline")
+  const onlineVehicles = vehicles.filter((v) => v.location && v.status !== 'offline')
+  const offlineVehicles = vehicles.filter((v) => !v.location || v.status === 'offline')
 
   const mapHeight = 350
-  const vehicleListHeight = mapHeight
+  const _vehicleListHeight = mapHeight
 
   if (isLoading && vehicles.length === 0) {
     return (
@@ -275,7 +283,9 @@ export function DashboardMapWidget({ companyId, initialVehicles = [] }: Dashboar
           </div>
           <div className="flex items-center gap-2 px-3 py-1.5 bg-muted rounded-full">
             <span className="w-2 h-2 rounded-full bg-muted-foreground" />
-            <span className="text-xs font-medium text-muted-foreground">{offlineVehicles.length} Offline</span>
+            <span className="text-xs font-medium text-muted-foreground">
+              {offlineVehicles.length} Offline
+            </span>
           </div>
         </div>
       </div>
@@ -306,19 +316,27 @@ export function DashboardMapWidget({ companyId, initialVehicles = [] }: Dashboar
                 <Navigation className="w-4 h-4 text-primary" />
                 Verkehrslage
               </h4>
-              {isLoadingTraffic && <RefreshCw className="w-3.5 h-3.5 animate-spin text-muted-foreground" />}
+              {isLoadingTraffic && (
+                <RefreshCw className="w-3.5 h-3.5 animate-spin text-muted-foreground" />
+              )}
             </div>
             <div className="p-4">
               {trafficInfo ? (
                 <div className="space-y-2">
                   <div className="flex items-center gap-2">
-                    <AlertTriangle className={`w-4 h-4 ${getTrafficStatusColor(trafficInfo.status)}`} />
-                    <span className={`text-sm font-medium ${getTrafficStatusColor(trafficInfo.status)}`}>
+                    <AlertTriangle
+                      className={`w-4 h-4 ${getTrafficStatusColor(trafficInfo.status)}`}
+                    />
+                    <span
+                      className={`text-sm font-medium ${getTrafficStatusColor(trafficInfo.status)}`}
+                    >
                       {getTrafficStatusLabel(trafficInfo.status)}
                     </span>
                   </div>
                   <p className="text-xs text-muted-foreground">{trafficInfo.description}</p>
-                  <p className="text-[10px] text-muted-foreground/70">Aktualisiert: {trafficInfo.lastUpdate}</p>
+                  <p className="text-[10px] text-muted-foreground/70">
+                    Aktualisiert: {trafficInfo.lastUpdate}
+                  </p>
                 </div>
               ) : (
                 <div className="flex items-center gap-2 text-xs text-muted-foreground">
@@ -354,23 +372,23 @@ export function DashboardMapWidget({ companyId, initialVehicles = [] }: Dashboar
                       <div className="flex items-center gap-2">
                         <span
                           className={`w-2 h-2 rounded-full ${
-                            vehicle.status === "available"
-                              ? "bg-success"
-                              : vehicle.status === "busy"
-                                ? "bg-warning"
-                                : vehicle.status === "maintenance"
-                                  ? "bg-destructive"
-                                  : "bg-muted-foreground"
+                            vehicle.status === 'available'
+                              ? 'bg-success'
+                              : vehicle.status === 'busy'
+                              ? 'bg-warning'
+                              : vehicle.status === 'maintenance'
+                              ? 'bg-destructive'
+                              : 'bg-muted-foreground'
                           }`}
                         />
                         <span className="text-[10px] text-muted-foreground">
-                          {vehicle.status === "available"
-                            ? "Frei"
-                            : vehicle.status === "busy"
-                              ? "Besetzt"
-                              : vehicle.status === "maintenance"
-                                ? "Wartung"
-                                : "Offline"}
+                          {vehicle.status === 'available'
+                            ? 'Frei'
+                            : vehicle.status === 'busy'
+                            ? 'Besetzt'
+                            : vehicle.status === 'maintenance'
+                            ? 'Wartung'
+                            : 'Offline'}
                         </span>
                       </div>
                     </div>
@@ -429,23 +447,23 @@ export function DashboardMapWidget({ companyId, initialVehicles = [] }: Dashboar
                 <div className="flex items-center gap-2">
                   <span
                     className={`w-2 h-2 rounded-full ${
-                      selectedVehicle.status === "available"
-                        ? "bg-success"
-                        : selectedVehicle.status === "busy"
-                          ? "bg-warning"
-                          : selectedVehicle.status === "maintenance"
-                            ? "bg-destructive"
-                            : "bg-muted-foreground"
+                      selectedVehicle.status === 'available'
+                        ? 'bg-success'
+                        : selectedVehicle.status === 'busy'
+                        ? 'bg-warning'
+                        : selectedVehicle.status === 'maintenance'
+                        ? 'bg-destructive'
+                        : 'bg-muted-foreground'
                     }`}
                   />
                   <span className="text-sm font-medium">
-                    {selectedVehicle.status === "available"
-                      ? "Verfuegbar"
-                      : selectedVehicle.status === "busy"
-                        ? "Im Einsatz"
-                        : selectedVehicle.status === "maintenance"
-                          ? "In Wartung"
-                          : "Offline"}
+                    {selectedVehicle.status === 'available'
+                      ? 'Verfuegbar'
+                      : selectedVehicle.status === 'busy'
+                      ? 'Im Einsatz'
+                      : selectedVehicle.status === 'maintenance'
+                      ? 'In Wartung'
+                      : 'Offline'}
                   </span>
                 </div>
               </div>
@@ -453,7 +471,7 @@ export function DashboardMapWidget({ companyId, initialVehicles = [] }: Dashboar
                 <div className="flex items-center justify-between py-2 border-b border-border">
                   <span className="text-xs text-muted-foreground">Position</span>
                   <span className="text-xs font-mono">
-                    {safeNumber(selectedVehicle.location.lat).toFixed(4)},{" "}
+                    {safeNumber(selectedVehicle.location.lat).toFixed(4)},{' '}
                     {safeNumber(selectedVehicle.location.lng).toFixed(4)}
                   </span>
                 </div>
@@ -461,7 +479,9 @@ export function DashboardMapWidget({ companyId, initialVehicles = [] }: Dashboar
               {selectedVehicle.lastUpdate && (
                 <div className="flex items-center justify-between py-2">
                   <span className="text-xs text-muted-foreground">Letzte Aktualisierung</span>
-                  <span className="text-xs">{new Date(selectedVehicle.lastUpdate).toLocaleString("de-DE")}</span>
+                  <span className="text-xs">
+                    {new Date(selectedVehicle.lastUpdate).toLocaleString('de-DE')}
+                  </span>
                 </div>
               )}
             </div>

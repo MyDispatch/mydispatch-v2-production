@@ -1,10 +1,12 @@
-"use client"
+'use client'
 
 interface PremiumDashboardContentProps {
-  pageType?: "home" | "product"
+  pageType?: 'home' | 'product'
 }
 
-export function PremiumDashboardContent({ pageType = "home" }: PremiumDashboardContentProps) {
+export function PremiumDashboardContent({
+  pageType: _pageType = 'home',
+}: PremiumDashboardContentProps) {
   return (
     <div className="relative rounded-2xl border border-border shadow-2xl overflow-hidden bg-card p-8">
       <div className="space-y-6">

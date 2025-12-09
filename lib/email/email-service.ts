@@ -13,7 +13,7 @@ import { generateUnifiedEmailHTML, EmailContent } from './unified-template'
 import {
   generateEmailHTML,
   CompanyEmailData,
-  BOOKING_CONFIRMATION_TEMPLATE,
+  BOOKING_CONFIRMATION_TEMPLATE as _BOOKING_CONFIRMATION_TEMPLATE,
   EmailTemplate,
 } from './templates'
 

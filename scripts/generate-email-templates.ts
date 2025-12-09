@@ -25,7 +25,7 @@ async function generateTemplates() {
   }
 
   // Generiere HTML für jedes Template
-  for (const [key, config] of Object.entries(EMAIL_TEMPLATES)) {
+  for (const [_key, config] of Object.entries(EMAIL_TEMPLATES)) {
     const html = generateSupabaseEmailTemplate(config)
     const filename = `${config.id}.html`
     const filepath = path.join(OUTPUT_DIR, filename)
@@ -60,7 +60,7 @@ async function generateTemplates() {
 function generateSubjectsMapping(): Record<string, { name: string; subject: string }> {
   const mapping: Record<string, { name: string; subject: string }> = {}
 
-  for (const [key, config] of Object.entries(EMAIL_TEMPLATES)) {
+  for (const [_key, config] of Object.entries(EMAIL_TEMPLATES)) {
     mapping[config.id] = {
       name: config.name,
       subject: config.subject,

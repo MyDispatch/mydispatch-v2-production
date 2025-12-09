@@ -28,7 +28,7 @@ export default async function CustomersPage() {
 
   let customers: any[] = []
   let bookings: any[] = []
-  let invoices: any[] = []
+  let _invoices: any[] = []
 
   if (profile?.company_id) {
     const [customersResult, bookingsResult, invoicesResult] = await Promise.all([
@@ -49,7 +49,7 @@ export default async function CustomersPage() {
 
     customers = customersResult.data || []
     bookings = bookingsResult.data || []
-    invoices = invoicesResult.data || []
+    _invoices = invoicesResult.data || []
   }
 
   return (

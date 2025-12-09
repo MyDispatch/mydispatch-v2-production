@@ -44,8 +44,8 @@ async function main() {
   const startTime = Date.now()
 
   // Run checks
-  const lintOk = runCheck('ESLint', 'pnpm lint')
-  const typeOk = runCheck('TypeScript', 'pnpm type-check')
+  const _lintOk = runCheck('ESLint', 'pnpm lint')
+  const _typeOk = runCheck('TypeScript', 'pnpm type-check')
 
   const totalDuration = Date.now() - startTime
 

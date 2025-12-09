@@ -1,28 +1,27 @@
-"use client"
+'use client'
 
-import { useState, useEffect, useRef, useCallback } from "react"
-import { createClient } from "@/lib/supabase/client"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { ScrollArea } from "@/components/ui/scroll-area"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Avatar, AvatarFallback } from "@/components/ui/avatar"
-import { Badge } from "@/components/ui/badge"
-import { Send, Paperclip, Mic, X, Play, Pause, Loader2, File, Image as ImageIcon, Volume2, Square } from "lucide-react"
-import { format } from "date-fns"
-import { de } from "date-fns/locale"
-import { toast } from "sonner"
-import { differenceInMinutes } from "date-fns"
+import { useState, useEffect, useRef } from 'react'
+import { createClient } from '@/lib/supabase/client'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { ScrollArea } from '@/components/ui/scroll-area'
+import { Card, CardHeader, CardTitle } from '@/components/ui/card'
+import { Badge } from '@/components/ui/badge'
+import { Send, Paperclip, Mic, X, Play, Pause, Loader2, File, Volume2, Square } from 'lucide-react'
+import { format } from 'date-fns'
+import { de } from 'date-fns/locale'
+import { toast } from 'sonner'
+import { differenceInMinutes } from 'date-fns'
 
 interface ChatMessage {
   id: string
-  sender_type: "driver" | "dispatcher" | "customer"
+  sender_type: 'driver' | 'dispatcher' | 'customer'
   sender_id: string
   sender_name?: string
   message: string
-  message_type: "text" | "file" | "image" | "audio" | "system" | "status_update" | "location"
+  message_type: 'text' | 'file' | 'image' | 'audio' | 'system' | 'status_update' | 'location'
   attachment_url?: string
-  attachment_type?: "file" | "image" | "audio" | "document"
+  attachment_type?: 'file' | 'image' | 'audio' | 'document'
   attachment_name?: string
   audio_duration?: number
   is_read: boolean
@@ -32,13 +31,13 @@ interface ChatMessage {
 interface ChatWidgetProps {
   conversationId: string
   companyId: string
-  participant1Type: "driver" | "dispatcher" | "customer"
+  participant1Type: 'driver' | 'dispatcher' | 'customer'
   participant1Id: string
-  participant2Type: "driver" | "dispatcher" | "customer"
+  participant2Type: 'driver' | 'dispatcher' | 'customer'
   participant2Id: string
   bookingId?: string | null
   currentUserId: string
-  currentUserType: "driver" | "dispatcher" | "customer"
+  currentUserType: 'driver' | 'dispatcher' | 'customer'
   currentUserName?: string
   // Für Validierung
   driverShiftActive?: boolean // Nur für Fahrer-Dispo Chat
@@ -62,7 +61,7 @@ export function ChatWidget({
   bookingStatus,
 }: ChatWidgetProps) {
   const [messages, setMessages] = useState<ChatMessage[]>([])
-  const [newMessage, setNewMessage] = useState("")
+  const [newMessage, setNewMessage] = useState('')
   const [sending, setSending] = useState(false)
   const [uploading, setUploading] = useState(false)
   const [recording, setRecording] = useState(false)
@@ -82,10 +81,12 @@ export function ChatWidget({
     const checkCanSend = async () => {
       // Fahrer-Dispo Chat: Nur wenn Fahrer im Dienst
       if (
-        (currentUserType === "driver" || participant1Type === "driver" || participant2Type === "driver") &&
-        (participant1Type === "dispatcher" || participant2Type === "dispatcher")
+        (currentUserType === 'driver' ||
+          participant1Type === 'driver' ||
+          participant2Type === 'driver') &&
+        (participant1Type === 'dispatcher' || participant2Type === 'dispatcher')
       ) {
-        if (currentUserType === "driver" && !driverShiftActive) {
+        if (currentUserType === 'driver' && !driverShiftActive) {
           setCanSend(false)
           return
         }
@@ -93,8 +94,10 @@ export function ChatWidget({
 
       // Kunde-Fahrer Chat: Nur 30 Min vor/nach Fahrt
       if (
-        (currentUserType === "customer" || participant1Type === "customer" || participant2Type === "customer") &&
-        (participant1Type === "driver" || participant2Type === "driver") &&
+        (currentUserType === 'customer' ||
+          participant1Type === 'customer' ||
+          participant2Type === 'customer') &&
+        (participant1Type === 'driver' || participant2Type === 'driver') &&
         bookingId &&
         bookingPickupTime
       ) {
@@ -109,13 +112,13 @@ export function ChatWidget({
         }
 
         // Während Fahrt
-        if (bookingStatus === "in_progress") {
+        if (bookingStatus === 'in_progress') {
           setCanSend(true)
           return
         }
 
         // Nach Fahrt (30 Minuten nach Fahrt)
-        if (bookingStatus === "completed") {
+        if (bookingStatus === 'completed') {
           const minutesAfter = differenceInMinutes(now, pickupTime)
           if (minutesAfter <= 30) {
             setCanSend(true)
@@ -128,7 +131,7 @@ export function ChatWidget({
       }
 
       // Dispo kann immer schreiben
-      if (currentUserType === "dispatcher") {
+      if (currentUserType === 'dispatcher') {
         setCanSend(true)
         return
       }
@@ -137,7 +140,15 @@ export function ChatWidget({
     }
 
     checkCanSend()
-  }, [currentUserType, participant1Type, participant2Type, driverShiftActive, bookingId, bookingPickupTime, bookingStatus])
+  }, [
+    currentUserType,
+    participant1Type,
+    participant2Type,
+    driverShiftActive,
+    bookingId,
+    bookingPickupTime,
+    bookingStatus,
+  ])
 
   // Lade Nachrichten
   useEffect(() => {
@@ -147,18 +158,18 @@ export function ChatWidget({
     const channel = supabase
       .channel(`chat-${conversationId}`)
       .on(
-        "postgres_changes",
+        'postgres_changes',
         {
-          event: "INSERT",
-          schema: "public",
-          table: "chat_messages",
+          event: 'INSERT',
+          schema: 'public',
+          table: 'chat_messages',
           filter: `conversation_id=eq.${conversationId}`,
         },
         (payload: { new: ChatMessage }) => {
           const newMsg = payload.new as ChatMessage
           setMessages((prev) => [...prev, newMsg])
           scrollToBottom()
-        },
+        }
       )
       .subscribe()
 
@@ -174,24 +185,24 @@ export function ChatWidget({
   const loadMessages = async () => {
     try {
       const { data, error } = await supabase
-        .from("chat_messages")
-        .select("*")
-        .eq("conversation_id", conversationId)
-        .order("created_at", { ascending: true })
+        .from('chat_messages')
+        .select('*')
+        .eq('conversation_id', conversationId)
+        .order('created_at', { ascending: true })
 
       if (error) throw error
       if (data) setMessages(data)
     } catch (error) {
-      console.error("Error loading messages:", error)
-      toast.error("Fehler beim Laden der Nachrichten", {
-        description: "Bitte versuchen Sie es erneut oder laden Sie die Seite neu.",
+      console.error('Error loading messages:', error)
+      toast.error('Fehler beim Laden der Nachrichten', {
+        description: 'Bitte versuchen Sie es erneut oder laden Sie die Seite neu.',
         duration: 5000,
       })
     }
   }
 
   const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" })
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
   }
 
   const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -200,8 +211,8 @@ export function ChatWidget({
 
     // Max 10MB
     if (file.size > 10 * 1024 * 1024) {
-      toast.error("Datei ist zu groß (max. 10MB)", {
-        description: "Bitte wählen Sie eine kleinere Datei oder komprimieren Sie das Bild.",
+      toast.error('Datei ist zu groß (max. 10MB)', {
+        description: 'Bitte wählen Sie eine kleinere Datei oder komprimieren Sie das Bild.',
         duration: 5000,
       })
       return
@@ -213,26 +224,28 @@ export function ChatWidget({
   const uploadFile = async (file: File): Promise<string | null> => {
     try {
       setUploading(true)
-      const fileExt = file.name.split(".").pop()
+      const _fileExt = file.name.split('.').pop()
       const fileName = `${conversationId}/${Date.now()}_${file.name}`
       const filePath = `chat-attachments/${fileName}`
 
-      const { error: uploadError } = await supabase.storage.from("company-assets").upload(filePath, file, {
-        cacheControl: "3600",
-        upsert: false,
-      })
+      const { error: uploadError } = await supabase.storage
+        .from('company-assets')
+        .upload(filePath, file, {
+          cacheControl: '3600',
+          upsert: false,
+        })
 
       if (uploadError) throw uploadError
 
       const {
         data: { publicUrl },
-      } = supabase.storage.from("company-assets").getPublicUrl(filePath)
+      } = supabase.storage.from('company-assets').getPublicUrl(filePath)
 
       return publicUrl
     } catch (error) {
-      console.error("Error uploading file:", error)
-      toast.error("Fehler beim Hochladen der Datei", {
-        description: "Bitte überprüfen Sie die Datei und versuchen Sie es erneut.",
+      console.error('Error uploading file:', error)
+      toast.error('Fehler beim Hochladen der Datei', {
+        description: 'Bitte überprüfen Sie die Datei und versuchen Sie es erneut.',
         duration: 5000,
       })
       return null
@@ -255,7 +268,7 @@ export function ChatWidget({
       }
 
       mediaRecorder.onstop = () => {
-        const audioBlob = new Blob(audioChunksRef.current, { type: "audio/webm" })
+        const audioBlob = new Blob(audioChunksRef.current, { type: 'audio/webm' })
         setAudioBlob(audioBlob)
         const url = URL.createObjectURL(audioBlob)
         setAudioUrl(url)
@@ -265,8 +278,8 @@ export function ChatWidget({
       mediaRecorder.start()
       setRecording(true)
     } catch (error) {
-      console.error("Error starting recording:", error)
-      toast.error("Fehler beim Starten der Aufnahme")
+      console.error('Error starting recording:', error)
+      toast.error('Fehler beim Starten der Aufnahme')
     }
   }
 
@@ -283,7 +296,9 @@ export function ChatWidget({
     setSending(true)
     try {
       // Upload Audio
-      const audioFile: File = new (window.File || File)([audioBlob], `audio-${Date.now()}.webm`, { type: "audio/webm" })
+      const audioFile: File = new (window.File || File)([audioBlob], `audio-${Date.now()}.webm`, {
+        type: 'audio/webm',
+      })
       const audioUrl = await uploadFile(audioFile)
 
       if (!audioUrl) {
@@ -294,23 +309,23 @@ export function ChatWidget({
       // Get audio duration (approximate)
       const audio = new Audio(audioUrl)
       const duration = await new Promise<number>((resolve) => {
-        audio.addEventListener("loadedmetadata", () => {
+        audio.addEventListener('loadedmetadata', () => {
           resolve(Math.round(audio.duration))
         })
-        audio.addEventListener("error", () => resolve(0))
+        audio.addEventListener('error', () => resolve(0))
       })
 
       // Send message
-      const { error } = await supabase.from("chat_messages").insert({
+      const { error } = await supabase.from('chat_messages').insert({
         conversation_id: conversationId,
         company_id: companyId,
         sender_type: currentUserType,
         sender_id: currentUserId,
         sender_name: currentUserName,
-        message: "🎤 Sprachnachricht",
-        message_type: "audio",
+        message: '🎤 Sprachnachricht',
+        message_type: 'audio',
         attachment_url: audioUrl,
-        attachment_type: "audio",
+        attachment_type: 'audio',
         attachment_name: `audio-${Date.now()}.webm`,
         attachment_size: audioBlob.size,
         audio_duration: duration,
@@ -323,8 +338,8 @@ export function ChatWidget({
       setAudioUrl(null)
       if (audioUrl) URL.revokeObjectURL(audioUrl)
     } catch (error) {
-      console.error("Error sending audio:", error)
-      toast.error("Fehler beim Senden der Sprachnachricht")
+      console.error('Error sending audio:', error)
+      toast.error('Fehler beim Senden der Sprachnachricht')
     } finally {
       setSending(false)
     }
@@ -342,10 +357,10 @@ export function ChatWidget({
         return
       }
 
-      const isImage = selectedFile.type.startsWith("image/")
-      const messageType = isImage ? "image" : "file"
+      const isImage = selectedFile.type.startsWith('image/')
+      const messageType = isImage ? 'image' : 'file'
 
-      const { error } = await supabase.from("chat_messages").insert({
+      const { error } = await supabase.from('chat_messages').insert({
         conversation_id: conversationId,
         company_id: companyId,
         sender_type: currentUserType,
@@ -354,7 +369,7 @@ export function ChatWidget({
         message: selectedFile.name,
         message_type: messageType,
         attachment_url: fileUrl,
-        attachment_type: isImage ? "image" : "file",
+        attachment_type: isImage ? 'image' : 'file',
         attachment_name: selectedFile.name,
         attachment_size: selectedFile.size,
         is_read: false,
@@ -363,10 +378,10 @@ export function ChatWidget({
       if (error) throw error
 
       setSelectedFile(null)
-      if (fileInputRef.current) fileInputRef.current.value = ""
+      if (fileInputRef.current) fileInputRef.current.value = ''
     } catch (error) {
-      console.error("Error sending file:", error)
-      toast.error("Fehler beim Senden der Datei")
+      console.error('Error sending file:', error)
+      toast.error('Fehler beim Senden der Datei')
     } finally {
       setSending(false)
     }
@@ -377,23 +392,23 @@ export function ChatWidget({
 
     setSending(true)
     try {
-      const { error } = await supabase.from("chat_messages").insert({
+      const { error } = await supabase.from('chat_messages').insert({
         conversation_id: conversationId,
         company_id: companyId,
         sender_type: currentUserType,
         sender_id: currentUserId,
         sender_name: currentUserName,
         message: newMessage.trim(),
-        message_type: "text",
+        message_type: 'text',
         is_read: false,
       })
 
       if (error) throw error
 
-      setNewMessage("")
+      setNewMessage('')
     } catch (error) {
-      console.error("Error sending message:", error)
-      toast.error("Fehler beim Senden der Nachricht")
+      console.error('Error sending message:', error)
+      toast.error('Fehler beim Senden der Nachricht')
     } finally {
       setSending(false)
     }
@@ -410,12 +425,18 @@ export function ChatWidget({
     }
   }
 
-  const getOtherParticipantName = () => {
+  const _getOtherParticipantName = () => {
     if (currentUserType === participant1Type && currentUserId === participant1Id) {
       // Return participant 2 name
-      return messages.find((m) => m.sender_type === participant2Type && m.sender_id === participant2Id)?.sender_name || "Unbekannt"
+      return (
+        messages.find((m) => m.sender_type === participant2Type && m.sender_id === participant2Id)
+          ?.sender_name || 'Unbekannt'
+      )
     }
-    return messages.find((m) => m.sender_type === participant1Type && m.sender_id === participant1Id)?.sender_name || "Unbekannt"
+    return (
+      messages.find((m) => m.sender_type === participant1Type && m.sender_id === participant1Id)
+        ?.sender_name || 'Unbekannt'
+    )
   }
 
   const isOwnMessage = (msg: ChatMessage) => {
@@ -429,11 +450,11 @@ export function ChatWidget({
           <span>Chat</span>
           {!canSend && (
             <Badge variant="secondary" className="text-xs">
-              {currentUserType === "driver" && !driverShiftActive
-                ? "Nur im Dienst"
+              {currentUserType === 'driver' && !driverShiftActive
+                ? 'Nur im Dienst'
                 : bookingId
-                  ? "Nur 30 Min vor/nach Fahrt"
-                  : "Nicht verfügbar"}
+                ? 'Nur 30 Min vor/nach Fahrt'
+                : 'Nicht verfügbar'}
             </Badge>
           )}
         </CardTitle>
@@ -448,38 +469,54 @@ export function ChatWidget({
         ) : (
           <div className="space-y-3">
             {messages.map((msg) => (
-              <div key={msg.id} className={`flex ${isOwnMessage(msg) ? "justify-end" : "justify-start"}`}>
+              <div
+                key={msg.id}
+                className={`flex ${isOwnMessage(msg) ? 'justify-end' : 'justify-start'}`}
+              >
                 <div
                   className={`max-w-[75%] rounded-2xl px-4 py-2 ${
                     isOwnMessage(msg)
-                      ? "bg-primary text-primary-foreground rounded-br-md"
-                      : "bg-muted text-foreground rounded-bl-md"
+                      ? 'bg-primary text-primary-foreground rounded-br-md'
+                      : 'bg-muted text-foreground rounded-bl-md'
                   }`}
                 >
-                  {msg.message_type === "text" && <p className="text-sm">{msg.message}</p>}
+                  {msg.message_type === 'text' && <p className="text-sm">{msg.message}</p>}
 
-                  {msg.message_type === "image" && msg.attachment_url && (
+                  {msg.message_type === 'image' && msg.attachment_url && (
                     <div className="space-y-2">
-                      <img src={msg.attachment_url} alt={msg.attachment_name || "Bild"} className="max-w-full rounded-xl" />
+                      <img
+                        src={msg.attachment_url}
+                        alt={msg.attachment_name || 'Bild'}
+                        className="max-w-full rounded-xl"
+                      />
                       <p className="text-xs opacity-70">{msg.message}</p>
                     </div>
                   )}
 
-                  {msg.message_type === "file" && msg.attachment_url && (
+                  {msg.message_type === 'file' && msg.attachment_url && (
                     <div className="flex items-center gap-2">
                       <File className="h-4 w-4" />
-                      <a href={msg.attachment_url} target="_blank" rel="noopener noreferrer" className="underline text-sm">
+                      <a
+                        href={msg.attachment_url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="underline text-sm"
+                      >
                         {msg.attachment_name || msg.message}
                       </a>
                     </div>
                   )}
 
-                  {msg.message_type === "audio" && msg.attachment_url && (
+                  {msg.message_type === 'audio' && msg.attachment_url && (
                     <AudioPlayer audioUrl={msg.attachment_url} duration={msg.audio_duration || 0} />
                   )}
 
-                  <p className={`text-xs mt-1 ${isOwnMessage(msg) ? "text-primary-foreground/70" : "text-muted-foreground"}`}>
-                    {format(new Date(msg.created_at), "HH:mm", { locale: de })}
+                  <p
+                    className={`text-xs mt-1 ${
+                      isOwnMessage(msg) ? 'text-primary-foreground/70' : 'text-muted-foreground'
+                    }`}
+                  >
+                    {format(new Date(msg.created_at), 'HH:mm', { locale: de })}
                   </p>
                 </div>
               </div>
@@ -514,7 +551,9 @@ export function ChatWidget({
           <div className="flex items-center gap-2">
             <File className="h-4 w-4" />
             <span className="text-sm">{selectedFile.name}</span>
-            <span className="text-xs text-muted-foreground">({(selectedFile.size / 1024).toFixed(1)} KB)</span>
+            <span className="text-xs text-muted-foreground">
+              ({(selectedFile.size / 1024).toFixed(1)} KB)
+            </span>
           </div>
           <Button
             type="button"
@@ -522,7 +561,7 @@ export function ChatWidget({
             size="sm"
             onClick={() => {
               setSelectedFile(null)
-              if (fileInputRef.current) fileInputRef.current.value = ""
+              if (fileInputRef.current) fileInputRef.current.value = ''
             }}
           >
             <X className="h-4 w-4" />
@@ -561,12 +600,7 @@ export function ChatWidget({
             <Mic className="h-4 w-4" />
           </Button>
         ) : (
-          <Button
-            type="button"
-            variant="destructive"
-            size="icon"
-            onClick={stopRecording}
-          >
+          <Button type="button" variant="destructive" size="icon" onClick={stopRecording}>
             <Square className="h-4 w-4" />
           </Button>
         )}
@@ -574,12 +608,22 @@ export function ChatWidget({
         <Input
           value={newMessage}
           onChange={(e) => setNewMessage(e.target.value)}
-          placeholder={canSend ? "Nachricht schreiben..." : "Nicht verfügbar"}
+          placeholder={canSend ? 'Nachricht schreiben...' : 'Nicht verfügbar'}
           className="flex-1"
           disabled={!canSend || sending || uploading}
         />
-        <Button type="submit" size="icon" disabled={!canSend || sending || uploading || (!newMessage.trim() && !selectedFile && !audioBlob)}>
-          {sending || uploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+        <Button
+          type="submit"
+          size="icon"
+          disabled={
+            !canSend || sending || uploading || (!newMessage.trim() && !selectedFile && !audioBlob)
+          }
+        >
+          {sending || uploading ? (
+            <Loader2 className="h-4 w-4 animate-spin" />
+          ) : (
+            <Send className="h-4 w-4" />
+          )}
         </Button>
       </form>
     </Card>
@@ -596,18 +640,18 @@ function AudioPlayer({ audioUrl, duration }: { audioUrl: string; duration: numbe
     const audio = new Audio(audioUrl)
     audioRef.current = audio
 
-    audio.addEventListener("timeupdate", () => {
+    audio.addEventListener('timeupdate', () => {
       setCurrentTime(audio.currentTime)
     })
 
-    audio.addEventListener("ended", () => {
+    audio.addEventListener('ended', () => {
       setPlaying(false)
       setCurrentTime(0)
     })
 
     return () => {
       audio.pause()
-      audio.src = ""
+      audio.src = ''
     }
   }, [audioUrl])
 
@@ -625,7 +669,7 @@ function AudioPlayer({ audioUrl, duration }: { audioUrl: string; duration: numbe
   const formatTime = (seconds: number) => {
     const mins = Math.floor(seconds / 60)
     const secs = Math.floor(seconds % 60)
-    return `${mins}:${secs.toString().padStart(2, "0")}`
+    return `${mins}:${secs.toString().padStart(2, '0')}`
   }
 
   return (
@@ -649,4 +693,3 @@ function AudioPlayer({ audioUrl, duration }: { audioUrl: string; duration: numbe
     </div>
   )
 }
-

@@ -5,17 +5,17 @@
  * Status-Tracking: "In Bearbeitung" → "Abgeschlossen" oder anderer Status
  */
 
-import { promises as fs } from "fs"
-import path from "path"
-import type { KnowledgeEntry } from "./structure"
+import { promises as fs } from 'fs'
+import path from 'path'
+import type { KnowledgeEntry } from './structure'
 
 export interface WorkEntry {
   id: string
   timestamp: string
-  type: "work" | "error" | "fix" | "optimization" | "feature" | "other"
+  type: 'work' | 'error' | 'fix' | 'optimization' | 'feature' | 'other'
   title: string
   description: string
-  status: "in-progress" | "completed" | "failed" | "cancelled" | "on-hold"
+  status: 'in-progress' | 'completed' | 'failed' | 'cancelled' | 'on-hold'
   statusReason?: string
   botId?: string
   filePath?: string
@@ -49,24 +49,24 @@ export class WorkTracker {
   private knowledgeBasePath: string
 
   constructor() {
-    this.workLogPath = path.join(process.cwd(), ".cicd", "work-log.json")
-    this.knowledgeBasePath = path.join(process.cwd(), ".cicd", "knowledge-updates.json")
+    this.workLogPath = path.join(process.cwd(), '.cicd', 'work-log.json')
+    this.knowledgeBasePath = path.join(process.cwd(), '.cicd', 'knowledge-updates.json')
   }
 
   /**
    * Erstelle neuen Work-Entry (Status: "in-progress")
    */
-  async startWork(work: Omit<WorkEntry, "id" | "timestamp" | "status">): Promise<WorkEntry> {
+  async startWork(work: Omit<WorkEntry, 'id' | 'timestamp' | 'status'>): Promise<WorkEntry> {
     const workEntry: WorkEntry = {
       ...work,
       id: `work-${Date.now()}-${Math.random().toString(36).substring(2, 9)}`,
       timestamp: new Date().toISOString(),
-      status: "in-progress",
+      status: 'in-progress',
     }
 
     await this.saveWorkEntry(workEntry)
-    await this.updateKnowledgeBase("work-started", workEntry)
-    
+    await this.updateKnowledgeBase('work-started', workEntry)
+
     console.log(`📝 Work gestartet: ${workEntry.title} (${workEntry.id})`)
     return workEntry
   }
@@ -76,11 +76,11 @@ export class WorkTracker {
    */
   async updateWorkStatus(
     workId: string,
-    status: WorkEntry["status"],
+    status: WorkEntry['status'],
     reason?: string,
     changes?: string[],
-    errors?: WorkEntry["errors"],
-    solutions?: WorkEntry["solutions"]
+    errors?: WorkEntry['errors'],
+    solutions?: WorkEntry['solutions']
   ): Promise<WorkEntry | null> {
     const workEntry = await this.loadWorkEntry(workId)
     if (!workEntry) {
@@ -95,8 +95,8 @@ export class WorkTracker {
     if (solutions) workEntry.solutions = [...(workEntry.solutions || []), ...solutions]
 
     await this.saveWorkEntry(workEntry)
-    await this.updateKnowledgeBase("work-updated", workEntry)
-    
+    await this.updateKnowledgeBase('work-updated', workEntry)
+
     console.log(`📝 Work-Status aktualisiert: ${workEntry.title} → ${status}`)
     return workEntry
   }
@@ -130,8 +130,8 @@ export class WorkTracker {
     })
 
     await this.saveWorkEntry(workEntry)
-    await this.updateKnowledgeBase("error-solution-logged", workEntry)
-    
+    await this.updateKnowledgeBase('error-solution-logged', workEntry)
+
     console.log(`📝 Fehler und Lösung dokumentiert für: ${workEntry.title}`)
   }
 
@@ -140,12 +140,12 @@ export class WorkTracker {
    */
   async completeWork(
     workId: string,
-    qualityCheck?: { passed: boolean; violations: string[] }
+    _qualityCheck?: { passed: boolean; violations: string[] }
   ): Promise<WorkEntry | null> {
     return await this.updateWorkStatus(
       workId,
-      "completed",
-      "Work erfolgreich abgeschlossen",
+      'completed',
+      'Work erfolgreich abgeschlossen',
       undefined,
       undefined,
       undefined
@@ -166,11 +166,11 @@ export class WorkTracker {
   async loadAllWork(): Promise<WorkEntry[]> {
     try {
       await fs.mkdir(path.dirname(this.workLogPath), { recursive: true })
-      const content = await fs.readFile(this.workLogPath, "utf-8")
+      const content = await fs.readFile(this.workLogPath, 'utf-8')
       return JSON.parse(content)
     } catch (error: any) {
-      if (error.code === "ENOENT") return []
-      console.error("Fehler beim Laden des Work-Logs:", error)
+      if (error.code === 'ENOENT') return []
+      console.error('Fehler beim Laden des Work-Logs:', error)
       return []
     }
   }
@@ -186,7 +186,7 @@ export class WorkTracker {
     } else {
       allWork.push(work)
     }
-    await fs.writeFile(this.workLogPath, JSON.stringify(allWork, null, 2), "utf-8")
+    await fs.writeFile(this.workLogPath, JSON.stringify(allWork, null, 2), 'utf-8')
   }
 
   /**
@@ -197,7 +197,7 @@ export class WorkTracker {
       await fs.mkdir(path.dirname(this.knowledgeBasePath), { recursive: true })
       let updates: any[] = []
       try {
-        const content = await fs.readFile(this.knowledgeBasePath, "utf-8")
+        const content = await fs.readFile(this.knowledgeBasePath, 'utf-8')
         updates = JSON.parse(content)
       } catch {
         updates = []
@@ -212,9 +212,9 @@ export class WorkTracker {
         status: work.status,
       })
 
-      await fs.writeFile(this.knowledgeBasePath, JSON.stringify(updates, null, 2), "utf-8")
+      await fs.writeFile(this.knowledgeBasePath, JSON.stringify(updates, null, 2), 'utf-8')
     } catch (error) {
-      console.error("Fehler beim Aktualisieren der Knowledge-Base:", error)
+      console.error('Fehler beim Aktualisieren der Knowledge-Base:', error)
     }
   }
 
@@ -223,13 +223,13 @@ export class WorkTracker {
    */
   async createKnowledgeEntryFromWork(workId: string): Promise<KnowledgeEntry | null> {
     const work = await this.loadWorkEntry(workId)
-    if (!work || work.status !== "completed") {
+    if (!work || work.status !== 'completed') {
       return null
     }
 
     const knowledgeEntry: KnowledgeEntry = {
       id: `work-knowledge-${work.id}`,
-      category: "best-practices",
+      category: 'best-practices',
       title: `Work: ${work.title}`,
       content: `
 # ${work.title}
@@ -238,37 +238,47 @@ export class WorkTracker {
 ${work.description}
 
 ## Status
-${work.status}${work.statusReason ? ` - ${work.statusReason}` : ""}
+${work.status}${work.statusReason ? ` - ${work.statusReason}` : ''}
 
 ## Durchgeführte Änderungen
-${work.changes?.map((c) => `- ${c}`).join("\n") || "Keine Änderungen dokumentiert"}
+${work.changes?.map((c) => `- ${c}`).join('\n') || 'Keine Änderungen dokumentiert'}
 
 ## Fehler und Lösungen
-${work.errors?.map((e) => `
+${
+  work.errors
+    ?.map(
+      (e) => `
 ### Fehler
 ${e.message}
 
 ### Lösung
 ${e.solution}
-`).join("\n") || "Keine Fehler dokumentiert"}
+`
+    )
+    .join('\n') || 'Keine Fehler dokumentiert'
+}
 
 ## Lösungen
-${work.solutions?.map((s) => `- ${s.description}`).join("\n") || "Keine Lösungen dokumentiert"}
+${work.solutions?.map((s) => `- ${s.description}`).join('\n') || 'Keine Lösungen dokumentiert'}
 
 ## Impact
-- Betroffene Dateien: ${work.impact?.affectedFiles.join(", ") || "Keine"}
-- Betroffene Bots: ${work.impact?.affectedBots.join(", ") || "Keine"}
-- Systemweite Auswirkungen: ${work.impact?.systemwide ? "Ja" : "Nein"}
+- Betroffene Dateien: ${work.impact?.affectedFiles.join(', ') || 'Keine'}
+- Betroffene Bots: ${work.impact?.affectedBots.join(', ') || 'Keine'}
+- Systemweite Auswirkungen: ${work.impact?.systemwide ? 'Ja' : 'Nein'}
 
 ## Quality-Check
-${work.qualityCheck?.passed ? "✅ Bestanden" : "❌ Nicht bestanden"}
-${work.qualityCheck?.violations.length ? `\nVerstöße: ${work.qualityCheck.violations.join(", ")}` : ""}
+${work.qualityCheck?.passed ? '✅ Bestanden' : '❌ Nicht bestanden'}
+${
+  work.qualityCheck?.violations.length
+    ? `\nVerstöße: ${work.qualityCheck.violations.join(', ')}`
+    : ''
+}
 `,
-      tags: ["work-tracking", work.type, work.status],
+      tags: ['work-tracking', work.type, work.status],
       relatedEntries: work.knowledgeEntries || [],
-      version: "1.0.0",
+      version: '1.0.0',
       lastUpdated: work.timestamp,
-      priority: work.impact?.systemwide ? "high" : "medium",
+      priority: work.impact?.systemwide ? 'high' : 'medium',
     }
 
     return knowledgeEntry
@@ -280,16 +290,26 @@ ${work.qualityCheck?.violations.length ? `\nVerstöße: ${work.qualityCheck.viol
   async getCurrentWorkForBot(botId: string): Promise<WorkEntry[]> {
     const allWork = await this.loadAllWork()
     return allWork.filter(
-      (w) => w.botId === botId && (w.status === "in-progress" || w.status === "on-hold")
+      (w) => w.botId === botId && (w.status === 'in-progress' || w.status === 'on-hold')
     )
   }
 
   /**
    * Lade alle Fehler und Lösungen
    */
-  async getAllErrorsAndSolutions(): Promise<Array<{ work: WorkEntry; error: NonNullable<WorkEntry["errors"]>[0]; solution: NonNullable<WorkEntry["solutions"]>[0] }>> {
+  async getAllErrorsAndSolutions(): Promise<
+    Array<{
+      work: WorkEntry
+      error: NonNullable<WorkEntry['errors']>[0]
+      solution: NonNullable<WorkEntry['solutions']>[0]
+    }>
+  > {
     const allWork = await this.loadAllWork()
-    const result: Array<{ work: WorkEntry; error: NonNullable<WorkEntry["errors"]>[0]; solution: NonNullable<WorkEntry["solutions"]>[0] }> = []
+    const result: Array<{
+      work: WorkEntry
+      error: NonNullable<WorkEntry['errors']>[0]
+      solution: NonNullable<WorkEntry['solutions']>[0]
+    }> = []
 
     for (const work of allWork) {
       if (work.errors && work.solutions && work.errors.length > 0 && work.solutions.length > 0) {
@@ -310,4 +330,3 @@ ${work.qualityCheck?.violations.length ? `\nVerstöße: ${work.qualityCheck.viol
     return result
   }
 }
-
