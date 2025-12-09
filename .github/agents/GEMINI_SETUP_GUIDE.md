@@ -1,7 +1,7 @@
 # ✅ Setup Guide - Google Gemini 3 Preview Integration
 
-**Status**: 🟢 READY FOR DEPLOYMENT  
-**Date**: 09.12.2025  
+**Status**: 🟢 READY FOR DEPLOYMENT
+**Date**: 09.12.2025
 **Version**: 3.0
 
 ---
@@ -202,6 +202,7 @@ Parallel: $0.04 (aber 2.5x schneller = $0.016 pro Minute!)
 ## 🚀 Production Deployment
 
 ### Phase 1: Testing (Diese Woche)
+
 ```bash
 # 1. Setup durchführen
 npm run gemini:setup
@@ -214,6 +215,7 @@ npm run benchmark:gemini
 ```
 
 ### Phase 2: Beta (Nächste Woche)
+
 ```bash
 # 1. In Staging deployen
 vercel deploy --prod --env=staging
@@ -223,6 +225,7 @@ vercel deploy --prod --env=staging
 ```
 
 ### Phase 3: Production
+
 ```bash
 # 1. Production deployen
 vercel deploy --prod
@@ -325,10 +328,10 @@ cache.set(requirementHash, result)
 try {
   const result = await executeParallel(requirement)
 } catch (error) {
-  if (error.code === "RATE_LIMIT") {
+  if (error.code === 'RATE_LIMIT') {
     // Fallback zu Claude or Mistral
   }
-  if (error.code === "TIMEOUT") {
+  if (error.code === 'TIMEOUT') {
     // Sequential Execution fallback
   }
 }
