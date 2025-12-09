@@ -11,11 +11,11 @@
  * - Fahrer-Status
  */
 
-'use client';
+'use client'
 
-import { useEffect, useState, useCallback, useRef } from 'react';
-import { createClient } from '@/lib/supabase/client';
-import type { RealtimeChannel, RealtimePostgresChangesPayload } from '@supabase/supabase-js';
+import { useEffect, useState, useCallback, useRef } from 'react'
+import { createClient } from '@/lib/supabase/client'
+import type { RealtimeChannel, RealtimePostgresChangesPayload } from '@supabase/supabase-js'
 
 // ============================================================================
 // TYPES
@@ -23,25 +23,25 @@ import type { RealtimeChannel, RealtimePostgresChangesPayload } from '@supabase/
 
 export interface RealtimeOptions {
   /** Tabelle für Subscription */
-  table: string;
+  table: string
   /** Schema (default: public) */
-  schema?: string;
+  schema?: string
   /** Filter (z.B. company_id=eq.xxx) */
-  filter?: string;
+  filter?: string
   /** Event-Typen */
-  event?: 'INSERT' | 'UPDATE' | 'DELETE' | '*';
+  event?: 'INSERT' | 'UPDATE' | 'DELETE' | '*'
   /** Automatisch verbinden */
-  autoConnect?: boolean;
+  autoConnect?: boolean
 }
 
 export interface ConnectionStatus {
-  isConnected: boolean;
-  isReconnecting: boolean;
-  lastError: Error | null;
-  reconnectAttempts: number;
+  isConnected: boolean
+  isReconnecting: boolean
+  lastError: Error | null
+  reconnectAttempts: number
 }
 
-type ChangePayload<T extends Record<string, unknown>> = RealtimePostgresChangesPayload<T>;
+type ChangePayload<T extends Record<string, unknown>> = RealtimePostgresChangesPayload<T>
 
 // ============================================================================
 // GENERIC REALTIME HOOK
@@ -61,83 +61,84 @@ export function useRealtimeData<T extends { id: string }>(
   options: RealtimeOptions,
   initialData: T[] = []
 ): {
-  data: T[];
-  status: ConnectionStatus;
-  refresh: () => Promise<void>;
+  data: T[]
+  status: ConnectionStatus
+  refresh: () => Promise<void>
 } {
-  const { table, schema = 'public', filter, event = '*', autoConnect = true } = options;
+  const { table, schema = 'public', filter, event = '*', autoConnect = true } = options
 
-  const [data, setData] = useState<T[]>(initialData);
+  const [data, setData] = useState<T[]>(initialData)
   const [status, setStatus] = useState<ConnectionStatus>({
     isConnected: false,
     isReconnecting: false,
     lastError: null,
-    reconnectAttempts: 0
-  });
+    reconnectAttempts: 0,
+  })
 
-  const channelRef = useRef<RealtimeChannel | null>(null);
-  const supabase = createClient();
+  const channelRef = useRef<RealtimeChannel | null>(null)
+  const supabase = createClient()
 
   // Initial fetch
   const refresh = useCallback(async () => {
     try {
-      let query = supabase.from(table).select('*');
+      let query = supabase.from(table).select('*')
 
       // Parse filter if provided
       if (filter) {
-        const [column, _op, value] = filter.split(/=|\./).filter(Boolean);
+        const [column, _op, value] = filter.split(/=|\./).filter(Boolean)
         if (column && value) {
-          query = query.eq(column, value);
+          query = query.eq(column, value)
         }
       }
 
-      const { data: fetchedData, error } = await query.order('created_at', { ascending: false });
+      const { data: fetchedData, error } = await query.order('created_at', { ascending: false })
 
-      if (error) throw error;
+      if (error) throw error
       if (fetchedData) {
-        setData(fetchedData as T[]);
+        setData(fetchedData as T[])
       }
     } catch (error) {
-      console.error(`[Realtime] Fetch error for ${table}:`, error);
-      setStatus(prev => ({
+      console.error(`[Realtime] Fetch error for ${table}:`, error)
+      setStatus((prev) => ({
         ...prev,
-        lastError: error as Error
-      }));
+        lastError: error as Error,
+      }))
     }
-  }, [supabase, table, filter]);
+  }, [supabase, table, filter])
 
   // Handle changes
-  const handleChange = useCallback((payload: ChangePayload<T>) => {
-    console.log(`[Realtime] ${table} ${payload.eventType}:`, payload);
+  const handleChange = useCallback(
+    (payload: ChangePayload<T>) => {
+      console.log(`[Realtime] ${table} ${payload.eventType}:`, payload)
 
-    switch (payload.eventType) {
-      case 'INSERT':
-        setData(prev => [payload.new as T, ...prev]);
-        break;
+      switch (payload.eventType) {
+        case 'INSERT':
+          setData((prev) => [payload.new as T, ...prev])
+          break
 
-      case 'UPDATE':
-        setData(prev => prev.map(item =>
-          item.id === (payload.new as T).id ? (payload.new as T) : item
-        ));
-        break;
+        case 'UPDATE':
+          setData((prev) =>
+            prev.map((item) => (item.id === (payload.new as T).id ? (payload.new as T) : item))
+          )
+          break
 
-      case 'DELETE':
-        setData(prev => prev.filter(item =>
-          item.id !== (payload.old as T).id
-        ));
-        break;
-    }
-  }, [table]);
+        case 'DELETE':
+          setData((prev) => prev.filter((item) => item.id !== (payload.old as T).id))
+          break
+      }
+    },
+    [table]
+  )
 
   // Setup subscription
   useEffect(() => {
-    if (!autoConnect) return;
+    if (!autoConnect) return
 
-    const channelName = `realtime:${table}:${filter || 'all'}`;
+    const channelName = `realtime:${table}:${filter || 'all'}`
 
     // Cleanup existing channel
     if (channelRef.current) {
-      supabase.removeChannel(channelRef.current);
+      supabase.removeChannel(channelRef.current)
     }
 
     // Create new channel
@@ -149,50 +150,50 @@ export function useRealtimeData<T extends { id: string }>(
           event,
           schema,
           table,
-          filter
+          filter,
         },
         handleChange
       )
       .subscribe((status: string) => {
-        console.log(`[Realtime] Channel ${channelName} status:`, status);
+        console.log(`[Realtime] Channel ${channelName} status:`, status)
 
         if (status === 'SUBSCRIBED') {
-          setStatus(prev => ({
+          setStatus((prev) => ({
             ...prev,
             isConnected: true,
             isReconnecting: false,
-            reconnectAttempts: 0
-          }));
+            reconnectAttempts: 0,
+          }))
           // Initial fetch on connection
-          refresh();
+          refresh()
         } else if (status === 'CHANNEL_ERROR') {
-          setStatus(prev => ({
+          setStatus((prev) => ({
             ...prev,
             isConnected: false,
             isReconnecting: true,
-            reconnectAttempts: prev.reconnectAttempts + 1
-          }));
+            reconnectAttempts: prev.reconnectAttempts + 1,
+          }))
         } else if (status === 'CLOSED') {
-          setStatus(prev => ({
+          setStatus((prev) => ({
             ...prev,
             isConnected: false,
-            isReconnecting: false
-          }));
+            isReconnecting: false,
+          }))
         }
-      });
+      })
 
-    channelRef.current = channel;
+    channelRef.current = channel
 
     // Cleanup
     return () => {
       if (channelRef.current) {
-        supabase.removeChannel(channelRef.current);
-        channelRef.current = null;
+        supabase.removeChannel(channelRef.current)
+        channelRef.current = null
       }
-    };
-  }, [supabase, table, schema, filter, event, autoConnect, handleChange, refresh]);
+    }
+  }, [supabase, table, schema, filter, event, autoConnect, handleChange, refresh])
 
-  return { data, status, refresh };
+  return { data, status, refresh }
 }
 
 // ============================================================================
@@ -204,20 +205,20 @@ export function useRealtimeData<T extends { id: string }>(
  */
 export function useRealtimeBookings(companyId: string) {
   return useRealtimeData<{
-    id: string;
-    customer_id: string;
-    driver_id: string | null;
-    vehicle_id: string | null;
-    pickup_address: string;
-    dropoff_address: string;
-    pickup_time: string;
-    status: 'pending' | 'confirmed' | 'in_progress' | 'completed' | 'cancelled';
-    created_at: string;
+    id: string
+    customer_id: string
+    driver_id: string | null
+    vehicle_id: string | null
+    pickup_address: string
+    dropoff_address: string
+    pickup_time: string
+    status: 'pending' | 'confirmed' | 'in_progress' | 'completed' | 'cancelled'
+    created_at: string
   }>({
     table: 'bookings',
     filter: `company_id=eq.${companyId}`,
-    event: '*'
-  });
+    event: '*',
+  })
 }
 
 /**
@@ -225,18 +226,18 @@ export function useRealtimeBookings(companyId: string) {
  */
 export function useRealtimeMessages(conversationId: string) {
   return useRealtimeData<{
-    id: string;
-    conversation_id: string;
-    sender_id: string;
-    sender_type: 'driver' | 'dispatcher' | 'customer';
-    content: string;
-    message_type: 'text' | 'image' | 'file' | 'location';
-    created_at: string;
+    id: string
+    conversation_id: string
+    sender_id: string
+    sender_type: 'driver' | 'dispatcher' | 'customer'
+    content: string
+    message_type: 'text' | 'image' | 'file' | 'location'
+    created_at: string
   }>({
     table: 'messages',
     filter: `conversation_id=eq.${conversationId}`,
-    event: '*'
-  });
+    event: '*',
+  })
 }
 
 /**
@@ -244,19 +245,19 @@ export function useRealtimeMessages(conversationId: string) {
  */
 export function useRealtimeVehicles(companyId: string) {
   return useRealtimeData<{
-    id: string;
-    company_id: string;
-    license_plate: string;
-    make: string;
-    model: string;
-    status: 'available' | 'in_use' | 'maintenance' | 'offline';
-    current_driver_id: string | null;
-    created_at: string;
+    id: string
+    company_id: string
+    license_plate: string
+    make: string
+    model: string
+    status: 'available' | 'in_use' | 'maintenance' | 'offline'
+    current_driver_id: string | null
+    created_at: string
   }>({
     table: 'vehicles',
     filter: `company_id=eq.${companyId}`,
-    event: '*'
-  });
+    event: '*',
+  })
 }
 
 /**
@@ -264,20 +265,20 @@ export function useRealtimeVehicles(companyId: string) {
  */
 export function useRealtimeDrivers(companyId: string) {
   return useRealtimeData<{
-    id: string;
-    company_id: string;
-    user_id: string;
-    first_name: string;
-    last_name: string;
-    phone: string;
-    status: 'available' | 'busy' | 'offline';
-    current_vehicle_id: string | null;
-    created_at: string;
+    id: string
+    company_id: string
+    user_id: string
+    first_name: string
+    last_name: string
+    phone: string
+    status: 'available' | 'busy' | 'offline'
+    current_vehicle_id: string | null
+    created_at: string
   }>({
     table: 'drivers',
     filter: `company_id=eq.${companyId}`,
-    event: '*'
-  });
+    event: '*',
+  })
 }
 
 // ============================================================================
@@ -292,42 +293,45 @@ export function useConnectionStatus(): ConnectionStatus {
     isConnected: true,
     isReconnecting: false,
     lastError: null,
-    reconnectAttempts: 0
-  });
+    reconnectAttempts: 0,
+  })
 
   useEffect(() => {
     const handleOnline = () => {
-      setStatus(prev => ({
+      setStatus((prev) => ({
         ...prev,
         isConnected: true,
-        isReconnecting: false
-      }));
-    };
+        isReconnecting: false,
+      }))
+    }
 
     const handleOffline = () => {
-      setStatus(prev => ({
+      setStatus((prev) => ({
         ...prev,
         isConnected: false,
-        isReconnecting: true
-      }));
-    };
+        isReconnecting: true,
+      }))
+    }
 
-    window.addEventListener('online', handleOnline);
-    window.addEventListener('offline', handleOffline);
+    window.addEventListener('online', handleOnline)
+    window.addEventListener('offline', handleOffline)
 
-    // Check initial status
-    setStatus(prev => ({
-      ...prev,
-      isConnected: navigator.onLine
-    }));
+    // Check initial status on mount (not in effect body)
+    const initialOnlineStatus = navigator.onLine
+    if (initialOnlineStatus !== status.isConnected) {
+      setStatus((prev) => ({
+        ...prev,
+        isConnected: initialOnlineStatus,
+      }))
+    }
 
     return () => {
-      window.removeEventListener('online', handleOnline);
-      window.removeEventListener('offline', handleOffline);
-    };
-  }, []);
+      window.removeEventListener('online', handleOnline)
+      window.removeEventListener('offline', handleOffline)
+    }
+  }, [])
 
-  return status;
+  return status
 }
 
 // ============================================================================
@@ -342,41 +346,41 @@ export function usePollingData<T>(
   intervalMs: number = 5000,
   enabled: boolean = true
 ): {
-  data: T | null;
-  isLoading: boolean;
-  error: Error | null;
-  refresh: () => Promise<void>;
+  data: T | null
+  isLoading: boolean
+  error: Error | null
+  refresh: () => Promise<void>
 } {
-  const [data, setData] = useState<T | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<Error | null>(null);
+  const [data, setData] = useState<T | null>(null)
+  const [isLoading, setIsLoading] = useState(true)
+  const [error, setError] = useState<Error | null>(null)
 
   const refresh = useCallback(async () => {
     try {
-      setIsLoading(true);
-      const result = await fetcher();
-      setData(result);
-      setError(null);
+      setIsLoading(true)
+      const result = await fetcher()
+      setData(result)
+      setError(null)
     } catch (err) {
-      setError(err as Error);
+      setError(err as Error)
     } finally {
-      setIsLoading(false);
+      setIsLoading(false)
     }
-  }, [fetcher]);
+  }, [fetcher])
 
   useEffect(() => {
-    if (!enabled) return;
+    if (!enabled) return
 
     // Initial fetch
-    refresh();
+    refresh()
 
     // Setup polling
-    const interval = setInterval(refresh, intervalMs);
+    const interval = setInterval(refresh, intervalMs)
 
-    return () => clearInterval(interval);
-  }, [enabled, intervalMs, refresh]);
+    return () => clearInterval(interval)
+  }, [enabled, intervalMs, refresh])
 
-  return { data, isLoading, error, refresh };
+  return { data, isLoading, error, refresh }
 }
 
 // ============================================================================
@@ -384,10 +388,10 @@ export function usePollingData<T>(
 // ============================================================================
 
 export interface PresenceUser {
-  id: string;
-  name: string;
-  status: 'online' | 'away' | 'busy';
-  lastSeen: Date;
+  id: string
+  name: string
+  status: 'online' | 'away' | 'busy'
+  lastSeen: Date
 }
 
 /**
@@ -397,50 +401,55 @@ export function usePresence(
   channelName: string,
   currentUser: { id: string; name: string }
 ): {
-  users: PresenceUser[];
-  updateStatus: (status: 'online' | 'away' | 'busy') => void;
+  users: PresenceUser[]
+  updateStatus: (status: 'online' | 'away' | 'busy') => void
 } {
-  const [users, setUsers] = useState<PresenceUser[]>([]);
-  const supabase = createClient();
-  const channelRef = useRef<RealtimeChannel | null>(null);
+  const [users, setUsers] = useState<PresenceUser[]>([])
+  const supabase = createClient()
+  const channelRef = useRef<RealtimeChannel | null>(null)
 
-  const updateStatus = useCallback((status: 'online' | 'away' | 'busy') => {
-    if (channelRef.current) {
-      channelRef.current.track({
-        id: currentUser.id,
-        name: currentUser.name,
-        status,
-        lastSeen: new Date().toISOString()
-      });
-    }
-  }, [currentUser]);
+  const updateStatus = useCallback(
+    (status: 'online' | 'away' | 'busy') => {
+      if (channelRef.current) {
+        channelRef.current.track({
+          id: currentUser.id,
+          name: currentUser.name,
+          status,
+          lastSeen: new Date().toISOString(),
+        })
+      }
+    },
+    [currentUser]
+  )
 
   useEffect(() => {
     const channel = supabase.channel(`presence:${channelName}`, {
       config: {
         presence: {
-          key: currentUser.id
-        }
-      }
-    });
+          key: currentUser.id,
+        },
+      },
+    })
 
     channel
       .on('presence', { event: 'sync' }, () => {
-        const state = channel.presenceState();
-        const presenceUsers: PresenceUser[] = [];
+        const state = channel.presenceState()
+        const presenceUsers: PresenceUser[] = []
 
         Object.values(state).forEach((presences) => {
-          (presences as Array<{ id: string; name: string; status?: string; lastSeen?: string }>).forEach((presence) => {
+          ;(
+            presences as Array<{ id: string; name: string; status?: string; lastSeen?: string }>
+          ).forEach((presence) => {
             presenceUsers.push({
               id: presence.id as string,
               name: presence.name as string,
               status: (presence.status as 'online' | 'away' | 'busy') || 'online',
-              lastSeen: new Date(presence.lastSeen || Date.now())
-            });
-          });
-        });
+              lastSeen: new Date(presence.lastSeen || Date.now()),
+            })
+          })
+        })
 
-        setUsers(presenceUsers);
+        setUsers(presenceUsers)
       })
       .subscribe(async (status: string) => {
         if (status === 'SUBSCRIBED') {
@@ -448,20 +457,20 @@ export function usePresence(
             id: currentUser.id,
             name: currentUser.name,
             status: 'online',
-            lastSeen: new Date().toISOString()
-          });
+            lastSeen: new Date().toISOString(),
+          })
         }
-      });
+      })
 
-    channelRef.current = channel;
+    channelRef.current = channel
 
     return () => {
       if (channelRef.current) {
-        supabase.removeChannel(channelRef.current);
-        channelRef.current = null;
+        supabase.removeChannel(channelRef.current)
+        channelRef.current = null
       }
-    };
-  }, [supabase, channelName, currentUser]);
+    }
+  }, [supabase, channelName, currentUser])
 
-  return { users, updateStatus };
+  return { users, updateStatus }
 }

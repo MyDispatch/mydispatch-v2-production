@@ -267,7 +267,7 @@ export function NewDriverDialog({ companyId, onSuccess }: NewDriverDialogProps) 
       return
     }
 
-    if (!formData.first_name || !formData.last) {
+    if (!formData.first_name || !formData.last_name) {
       toast.error('Bitte Vor- und Nachnamen eingeben', {
         description: 'Beide Felder sind erforderlich.',
         duration: 4000,
@@ -275,7 +275,7 @@ export function NewDriverDialog({ companyId, onSuccess }: NewDriverDialogProps) 
       return
     }
 
-    if (!formData.license) {
+    if (!formData.license_number) {
       toast.error('Bitte geben Sie die Fuehrerscheinnummer ein', {
         description: 'Dieses Feld ist erforderlich.',
         duration: 4000,
@@ -283,7 +283,7 @@ export function NewDriverDialog({ companyId, onSuccess }: NewDriverDialogProps) 
       return
     }
 
-    if (!formData.license) {
+    if (!formData.license_expiry) {
       toast.error('Bitte geben Sie das Fuehrerschein-Ablaufdatum ein', {
         description: 'Dieses Feld ist erforderlich.',
         duration: 4000,
@@ -306,8 +306,8 @@ export function NewDriverDialog({ companyId, onSuccess }: NewDriverDialogProps) 
             body: JSON.stringify({
               email: formData.email,
               password: formData.password,
-              firstName: formData.first,
-              lastName: formData.last,
+              firstName: formData.first_name,
+              lastName: formData.last_name,
             }),
           })
 
@@ -352,8 +352,8 @@ export function NewDriverDialog({ companyId, onSuccess }: NewDriverDialogProps) 
       const driverData = {
         company_id: companyId,
         salutation: formData.salutation || null,
-        first_name: formData.first,
-        last_name: formData.last,
+        first_name: formData.first_name,
+        last_name: formData.last_name,
         email: formData.email || null,
         phone: formData.phone || formData.mobile || 'Nicht angegeben',
         mobile: formData.mobile || null,

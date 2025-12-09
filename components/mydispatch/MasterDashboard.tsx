@@ -326,7 +326,9 @@ function TechnicalDashboard({
                       </Badge>
                     </td>
                     <td className="p-3 text-sm text-muted-foreground">
-                      {format(new Date(company.created), 'dd.MM.yyyy', { locale: de })}
+                      {company.created_at
+                        ? format(new Date(company.created_at), 'dd.MM.yyyy', { locale: de })
+                        : 'N/A'}
                     </td>
                   </tr>
                 ))}
