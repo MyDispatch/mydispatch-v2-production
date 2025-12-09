@@ -289,9 +289,9 @@ export function CustomersTable({ customers }: CustomersTableProps) {
           customer={editCustomer}
           open={!!editCustomer}
           onOpenChange={(open) => !open && setEditCustomer(null)}
-          // eslint-disable-next-line @typescript-eslint/no-unused-vars
+           
           onSuccess={(updatedCustomer) => {
-            // eslint-disable-next-line @typescript-eslint/no-unused-vars
+             
             void updatedCustomer
             setEditCustomer(null)
             router.refresh()

@@ -418,7 +418,7 @@ export class ErrorDetector {
    * Vorschlage TypeScript-Fix
    */
   private suggestTypeScriptFix(errorCode: string, message: string): string {
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+     
     void message
     if (errorCode.includes('TS2307')) {
       return 'Fehlender Import - füge Import-Statement hinzu'

@@ -2,7 +2,7 @@
 
 import { V28MarketingSection } from '@/components/design-system/V28MarketingSection'
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
+ 
 const ShieldIcon = ({ className }: { className?: string }) => (
   <svg
     className={className}

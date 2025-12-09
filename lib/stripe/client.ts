@@ -4,35 +4,55 @@
  * Zentrale Stripe-Integration für MyDispatch
  */
 
-import Stripe from "stripe"
+import Stripe from 'stripe'
 
-// Server-side Stripe Client
-export const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
-  apiVersion: "2025-11-17.clover",
-  typescript: true
-})
+// Lazy-initialized Stripe Client für Build-Kompatibilität
+let stripeInstance: Stripe | null = null
+
+export function getStripeClient(): Stripe {
+  if (!stripeInstance) {
+    const secretKey = process.env.STRIPE_SECRET_KEY
+    if (!secretKey) {
+      throw new Error('STRIPE_SECRET_KEY is not configured')
+    }
+    stripeInstance = new Stripe(secretKey, {
+      apiVersion: '2025-11-17.clover',
+      typescript: true,
+    })
+  }
+  return stripeInstance
+}
+
+// Legacy export für Abwärtskompatibilität
+// DEPRECATED: Verwende stattdessen getStripeClient()
+export const stripe = process.env.STRIPE_SECRET_KEY
+  ? new Stripe(process.env.STRIPE_SECRET_KEY, {
+      apiVersion: '2025-11-17.clover',
+      typescript: true,
+    })
+  : (null as unknown as Stripe)
 
 // Tarif-Konfiguration mit Stripe Price IDs
 export const STRIPE_PRICES = {
   starter: {
-    monthly: process.env.STRIPE_PRICE_STARTER_MONTHLY || "price_starter_monthly",
-    yearly: process.env.STRIPE_PRICE_STARTER_YEARLY || "price_starter_yearly",
-    amount: { monthly: 3900, yearly: 37440 }
+    monthly: process.env.STRIPE_PRICE_STARTER_MONTHLY || 'price_starter_monthly',
+    yearly: process.env.STRIPE_PRICE_STARTER_YEARLY || 'price_starter_yearly',
+    amount: { monthly: 3900, yearly: 37440 },
   },
   business: {
-    monthly: process.env.STRIPE_PRICE_BUSINESS_MONTHLY || "price_business_monthly",
-    yearly: process.env.STRIPE_PRICE_BUSINESS_YEARLY || "price_business_yearly",
-    amount: { monthly: 9900, yearly: 95040 }
+    monthly: process.env.STRIPE_PRICE_BUSINESS_MONTHLY || 'price_business_monthly',
+    yearly: process.env.STRIPE_PRICE_BUSINESS_YEARLY || 'price_business_yearly',
+    amount: { monthly: 9900, yearly: 95040 },
   },
   enterprise: {
     monthly: null,
     yearly: null,
-    amount: { monthly: null, yearly: null }
-  }
+    amount: { monthly: null, yearly: null },
+  },
 } as const
 
 export type SubscriptionTier = keyof typeof STRIPE_PRICES
-export type BillingPeriod = "monthly" | "yearly"
+export type BillingPeriod = 'monthly' | 'yearly'
 
 /**
  * Erstellt eine Checkout-Session für ein Abo
@@ -52,8 +72,8 @@ export async function createCheckoutSession(options: {
   }
 
   return stripe.checkout.sessions.create({
-    mode: "subscription",
-    payment_method_types: ["card", "sepa_debit"],
+    mode: 'subscription',
+    payment_method_types: ['card', 'sepa_debit'],
     line_items: [{ price: priceId, quantity: 1 }],
     success_url: options.successUrl,
     cancel_url: options.cancelUrl,
@@ -61,17 +81,17 @@ export async function createCheckoutSession(options: {
     metadata: {
       company_id: options.companyId,
       tier: options.tier,
-      period: options.period
+      period: options.period,
     },
     subscription_data: {
       metadata: {
         company_id: options.companyId,
-        tier: options.tier
-      }
+        tier: options.tier,
+      },
     },
     allow_promotion_codes: true,
-    billing_address_collection: "required",
-    tax_id_collection: { enabled: true }
+    billing_address_collection: 'required',
+    tax_id_collection: { enabled: true },
   })
 }
 
@@ -81,7 +101,7 @@ export async function createCheckoutSession(options: {
 export async function createPortalSession(customerId: string, returnUrl: string) {
   return stripe.billingPortal.sessions.create({
     customer: customerId,
-    return_url: returnUrl
+    return_url: returnUrl,
   })
 }
 
@@ -97,6 +117,6 @@ export async function getSubscription(subscriptionId: string) {
  */
 export async function cancelSubscription(subscriptionId: string) {
   return stripe.subscriptions.update(subscriptionId, {
-    cancel_at_period_end: true
+    cancel_at_period_end: true,
   })
 }

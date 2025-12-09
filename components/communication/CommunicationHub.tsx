@@ -49,7 +49,7 @@ interface CommunicationHubProps {
   userType: ParticipantType
   userName?: string
   // Für Fahrer
-  driverId?: string  // eslint-disable-line @typescript-eslint/no-unused-vars
+  driverId?: string   
   // Für Buchung-bezogene Chats
   bookingId?: string
   bookingPickupTime?: string

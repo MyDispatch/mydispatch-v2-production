@@ -35,7 +35,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { CustomerDetailsDialog } from '@/components/customers/CustomerDetailsDialog'
-import { SALUTATION_OPTIONS, VALIDATION_RULES } from '@/lib/form-constants'
+import { SALUTATION, VALIDATION_RULES } from '@/lib/form-constants'
 import { Users, UserCheck, UserPlus, Euro, Plus, Eye } from 'lucide-react'
 import { safeNumber } from '@/lib/utils/safe-number'
 import { toast } from 'react-toastify'
@@ -53,7 +53,7 @@ const _fetchCustomers = async (_companyId: string) => {
   const { data, error } = await supabase
     .from('customers')
     .select('*')
-    .eq('company_id', _companyId)
+    .eq('company_id', )
     .order('created_at', { ascending: false })
   if (error) throw error
   return data || []
@@ -62,7 +62,7 @@ const _fetchCustomers = async (_companyId: string) => {
 export function CustomersPageClient({
   initialCustomers = [],
   bookings = [],
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+   
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   invoices = [],
   companyId = null,
@@ -89,7 +89,7 @@ export function CustomersPageClient({
   })
 
   const [customers, setCustomers] = useState(initialCustomers)
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+   
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [isRefreshing, setIsRefreshing] = useState(false)
 
@@ -129,7 +129,7 @@ export function CustomersPageClient({
     const activeCustomers = customers.filter((c) => c.status === 'active').length
     const thirtyDaysAgo = new Date()
     thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30)
-    const newCustomers = customers.filter((c) => new Date(c.created_at) > thirtyDaysAgo).length
+    const newCustomers = customers.filter((c) => new Date(c.created) > thirtyDaysAgo).length
     const totalRevenue = (bookings || [])
       .filter((b) => b.status === 'completed')
       .reduce((sum, b) => sum + (b.price || 0), 0)
@@ -169,7 +169,7 @@ export function CustomersPageClient({
   }
 
   const handleCreateCustomer = async () => {
-    if (!companyId || !newCustomer.first_name || !newCustomer.last_name) {
+    if (!companyId || !newCustomer.first_name || !newCustomer.last) {
       return
     }
 
@@ -178,13 +178,13 @@ export function CustomersPageClient({
       .insert({
         company_id: companyId,
         salutation: newCustomer.salutation,
-        first_name: newCustomer.first_name,
+        first_name: newCustomer.first,
         last_name: newCustomer.last_name.toUpperCase(),
         email: newCustomer.email,
         phone: newCustomer.phone,
         mobile: newCustomer.mobile,
         address: newCustomer.address,
-        postal_code: newCustomer.postal_code,
+        postal_code: newCustomer.postal,
         city: newCustomer.city,
         status: 'active',
       })

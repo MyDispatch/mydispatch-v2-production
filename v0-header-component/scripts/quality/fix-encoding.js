@@ -36,13 +36,13 @@ let totalReplacements = 0;
 function fixFile(filePath) {
   try {
     let content = fs.readFileSync(filePath, 'utf8');
-    let originalContent = content;
+    const originalContent = content;
     let fileReplacements = 0;
 
     REPLACEMENTS.forEach(function(pair) {
-      var bad = pair[0];
-      var good = pair[1];
-      var count = 0;
+      const bad = pair[0];
+      const good = pair[1];
+      let count = 0;
       while (content.indexOf(bad) !== -1) {
         content = content.replace(bad, good);
         count++;
@@ -64,13 +64,13 @@ function fixFile(filePath) {
 function scanDirectory(dir) {
   if (!fs.existsSync(dir)) return;
 
-  var items = fs.readdirSync(dir);
+  const items = fs.readdirSync(dir);
 
   items.forEach(function(item) {
-    var fullPath = path.join(dir, item);
+    const fullPath = path.join(dir, item);
 
     try {
-      var stat = fs.statSync(fullPath);
+      const stat = fs.statSync(fullPath);
 
       if (stat.isDirectory()) {
         if (!item.startsWith('.') && item !== 'node_modules' && item !== '.next') {

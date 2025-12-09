@@ -157,7 +157,7 @@ export function useGridPatternValidation(_pattern: GridPattern): void {
  * Validates DSGVO, AI Act, and TMG compliance requirements
  */
 export function useLegalComplianceValidation(options: LegalComplianceOptions): void {
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+   
   void options
   // Only run validation in development
   if (process.env.NODE_ENV !== 'development') return

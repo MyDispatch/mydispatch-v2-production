@@ -15,6 +15,8 @@ import { ScrollArea } from "@/components/ui/scroll-area"
 import { Send, Bot, User, Loader2 } from "lucide-react"
 import { cn } from "@/lib/utils"
 
+export const dynamic = "force-dynamic"
+
 interface ChatMessage {
   id: string
   role: "user" | "assistant"

@@ -15,7 +15,7 @@ interface CustomerDriverChatProps {
   bookingPickupTime: string
   bookingStatus: string
   customerName?: string
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+   
   driverName?: string
 }
 
@@ -39,7 +39,7 @@ export function CustomerDriverChat({
   useEffect(() => {
     loadConversation()
     checkTimeWindow()
-  }, [companyId, customerId, driverId, bookingId, bookingPickupTime, bookingStatus])
+  }, [companyId, customerId, driverId, bookingId, bookingPickupTime, bookingStatus, checkTimeWindow, loadConversation])
 
   const loadConversation = async () => {
     try {
@@ -50,7 +50,7 @@ export function CustomerDriverChat({
         .eq('id', driverId)
         .single()
 
-      if (!driver?.user_id) {
+      if (!driver?.user) {
         throw new Error('Driver user_id not found')
       }
 
@@ -60,7 +60,7 @@ export function CustomerDriverChat({
         p_participant_1_type: 'customer',
         p_participant_1_id: customerId,
         p_participant_2_type: 'driver',
-        p_participant_2_id: driver.user_id,
+        p_participant_2_id: driver.user,
         p_booking_id: bookingId,
       })
 

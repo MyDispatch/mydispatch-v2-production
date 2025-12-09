@@ -136,7 +136,7 @@ export function StandardPageLayout({
   title,
   description,
   canonical,
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+   
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   background = 'canvas',
   heroIcon,

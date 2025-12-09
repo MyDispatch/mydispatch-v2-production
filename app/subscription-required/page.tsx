@@ -2,6 +2,8 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { V28Button } from "@/components/design-system/V28Button"
 
+export const dynamic = "force-dynamic"
+
 function AlertCircleIcon({ className }: { className?: string }) {
   return (
     <svg

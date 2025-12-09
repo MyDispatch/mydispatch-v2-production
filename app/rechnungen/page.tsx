@@ -1,3 +1,5 @@
+export const dynamic = "force-dynamic"
+
 import { redirect } from "next/navigation"
 
 // Redirect old /rechnungen route to new /finanzen route

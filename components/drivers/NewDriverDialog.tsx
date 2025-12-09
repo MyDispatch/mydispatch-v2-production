@@ -24,7 +24,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { createClient } from '@/lib/supabase/client'
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
-import { SALUTATION_OPTIONS, formatPhoneNumber } from '@/lib/form-constants'
+import { SALUTATION, formatPhoneNumber } from '@/lib/form-constants'
 import { AddressAutocomplete } from '@/components/maps/AddressAutocomplete'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Eye, EyeOff, Key, AlertCircle, CheckCircle2 } from 'lucide-react'
@@ -231,17 +231,17 @@ export function NewDriverDialog({ companyId, onSuccess }: NewDriverDialogProps) 
     }
   }
 
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+   
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const _validateForm = (): boolean => {
     const newErrors: Record<string, string> = {}
 
     if (!formData.salutation) newErrors.salutation = 'Anrede ist erforderlich'
-    if (!formData.first_name) newErrors.first_name = 'Vorname ist erforderlich'
-    if (!formData.last_name) newErrors.last_name = 'Nachname ist erforderlich'
+    if (!formData.first) newErrors.first_name = 'Vorname ist erforderlich'
+    if (!formData.last) newErrors.last_name = 'Nachname ist erforderlich'
     if (!formData.phone) newErrors.phone = 'Telefonnummer ist erforderlich'
-    if (!formData.license_number) newErrors.license_number = 'Fuehrerscheinnummer ist erforderlich'
-    if (!formData.license_expiry)
+    if (!formData.license) newErrors.license_number = 'Fuehrerscheinnummer ist erforderlich'
+    if (!formData.license)
       newErrors.license_expiry = 'Fuehrerschein-Ablaufdatum ist erforderlich'
 
     if (createCredentials) {
@@ -250,7 +250,7 @@ export function NewDriverDialog({ companyId, onSuccess }: NewDriverDialogProps) 
       if (!formData.password) newErrors.password = 'Passwort ist erforderlich'
       if (formData.password.length < 8)
         newErrors.password = 'Passwort muss mindestens 8 Zeichen haben'
-      if (formData.password !== formData.password_confirm) {
+      if (formData.password !== formData.password) {
         newErrors.password_confirm = 'Passwoerter stimmen nicht ueberein'
       }
     }
@@ -268,7 +268,7 @@ export function NewDriverDialog({ companyId, onSuccess }: NewDriverDialogProps) 
       return
     }
 
-    if (!formData.first_name || !formData.last_name) {
+    if (!formData.first_name || !formData.last) {
       toast.error('Bitte Vor- und Nachnamen eingeben', {
         description: 'Beide Felder sind erforderlich.',
         duration: 4000,
@@ -276,7 +276,7 @@ export function NewDriverDialog({ companyId, onSuccess }: NewDriverDialogProps) 
       return
     }
 
-    if (!formData.license_number) {
+    if (!formData.license) {
       toast.error('Bitte geben Sie die Fuehrerscheinnummer ein', {
         description: 'Dieses Feld ist erforderlich.',
         duration: 4000,
@@ -284,7 +284,7 @@ export function NewDriverDialog({ companyId, onSuccess }: NewDriverDialogProps) 
       return
     }
 
-    if (!formData.license_expiry) {
+    if (!formData.license) {
       toast.error('Bitte geben Sie das Fuehrerschein-Ablaufdatum ein', {
         description: 'Dieses Feld ist erforderlich.',
         duration: 4000,
@@ -307,8 +307,8 @@ export function NewDriverDialog({ companyId, onSuccess }: NewDriverDialogProps) 
             body: JSON.stringify({
               email: formData.email,
               password: formData.password,
-              firstName: formData.first_name,
-              lastName: formData.last_name,
+              firstName: formData.first,
+              lastName: formData.last,
             }),
           })
 
@@ -353,8 +353,8 @@ export function NewDriverDialog({ companyId, onSuccess }: NewDriverDialogProps) 
       const driverData = {
         company_id: companyId,
         salutation: formData.salutation || null,
-        first_name: formData.first_name,
-        last_name: formData.last_name,
+        first_name: formData.first,
+        last_name: formData.last,
         email: formData.email || null,
         phone: formData.phone || formData.mobile || 'Nicht angegeben',
         mobile: formData.mobile || null,

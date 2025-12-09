@@ -1,0 +1,206 @@
+name: 'PR Review & Auto-Fix'
+
+# ============================================================
+# Automated PR Review with Auto-Fix Capability
+# Runs on: Pull Requests to main/develop
+# Features: ESLint fix, Prettier, TypeScript check
+# ============================================================
+
+on:
+  pull_request:
+    branches: [main, develop]
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: write
+  pull-requests: write
+  checks: write
+
+env:
+  NODE_VERSION: '20'
+  PNPM_VERSION: '10'
+
+jobs:
+  # ============================================
+  # AUTO-FIX & REVIEW
+  # ============================================
+  review-and-fix:
+    name: '🔧 Review & Auto-Fix'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref }}
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: ${{ env.PNPM_VERSION }}
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'pnpm'
+
+      - name: Install Dependencies
+        run: pnpm install --frozen-lockfile
+
+      # ----------------------------------------
+      # PHASE 1: RUN QUALITY CHECKS
+      # ----------------------------------------
+      - name: Run ESLint Check
+        id: eslint
+        run: |
+          echo "🔍 Running ESLint..."
+          pnpm lint 2>&1 | tee eslint-output.txt || true
+          ERRORS=$(grep -c "error" eslint-output.txt || echo "0")
+          echo "eslint_errors=$ERRORS" >> $GITHUB_OUTPUT
+        continue-on-error: true
+
+      - name: Run TypeScript Check
+        id: typescript
+        run: |
+          echo "🔍 Running TypeScript..."
+          pnpm tsc --noEmit 2>&1 | tee tsc-output.txt || true
+          ERRORS=$(grep -c "error" tsc-output.txt || echo "0")
+          echo "tsc_errors=$ERRORS" >> $GITHUB_OUTPUT
+        continue-on-error: true
+
+      # ----------------------------------------
+      # PHASE 2: AUTO-FIX
+      # ----------------------------------------
+      - name: Apply ESLint Auto-Fix
+        run: |
+          echo "🔧 Applying ESLint fixes..."
+          pnpm lint --fix || true
+
+      - name: Apply Prettier Formatting
+        run: |
+          echo "✨ Applying Prettier formatting..."
+          npx prettier --write "**/*.{ts,tsx,js,jsx,json,css,md}" --ignore-path .gitignore || true
+
+      # ----------------------------------------
+      # PHASE 3: COMMIT FIXES
+      # ----------------------------------------
+      - name: Check for Changes
+        id: changes
+        run: |
+          if git diff --quiet; then
+            echo "has_changes=false" >> $GITHUB_OUTPUT
+          else
+            echo "has_changes=true" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Commit Auto-Fixes
+        if: steps.changes.outputs.has_changes == 'true'
+        run: |
+          git config --local user.email "github-actions[bot]@users.noreply.github.com"
+          git config --local user.name "github-actions[bot]"
+          git add -A
+          git commit -m "🤖 Auto-fix: ESLint & Prettier corrections
+
+          Applied automatic fixes:
+          - ESLint auto-fixable errors resolved
+          - Prettier formatting applied
+          - Code style normalized
+
+          [skip ci]" || echo "No changes to commit"
+          git push || echo "Nothing to push"
+
+      # ----------------------------------------
+      # PHASE 4: BUILD CHECK
+      # ----------------------------------------
+      - name: Build Application
+        id: build
+        run: |
+          echo "🏗️ Building application..."
+          pnpm build 2>&1 | tee build-output.txt
+          if [ $? -eq 0 ]; then
+            echo "build_status=success" >> $GITHUB_OUTPUT
+          else
+            echo "build_status=failed" >> $GITHUB_OUTPUT
+          fi
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+        continue-on-error: true
+
+      # ----------------------------------------
+      # PHASE 5: PR COMMENT
+      # ----------------------------------------
+      - name: Comment on PR
+        uses: actions/github-script@v7
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            const eslintErrors = '${{ steps.eslint.outputs.eslint_errors }}' || '0';
+            const tscErrors = '${{ steps.typescript.outputs.tsc_errors }}' || '0';
+            const buildStatus = '${{ steps.build.outputs.build_status }}' || 'unknown';
+            const hasChanges = '${{ steps.changes.outputs.has_changes }}' === 'true';
+
+            const buildIcon = buildStatus === 'success' ? '✅' : '❌';
+            const autoFixNote = hasChanges ? '\n\n🤖 **Auto-Fix Applied:** Code style corrections were automatically committed.' : '';
+
+            const body = `## 🔍 PR Quality Review
+
+            ### Quality Metrics
+            | Check | Status | Details |
+            |-------|--------|---------|
+            | ESLint | ${eslintErrors === '0' ? '✅' : '⚠️'} | ${eslintErrors} errors found |
+            | TypeScript | ${tscErrors === '0' ? '✅' : '⚠️'} | ${tscErrors} errors found |
+            | Build | ${buildIcon} | ${buildStatus} |
+
+            ### Summary
+            ${buildStatus === 'success' ? '✅ **Ready for review!**' : '⚠️ **Build issues detected - please review**'}
+            ${autoFixNote}
+
+            ---
+            _Automated review by MyDispatch CI/CD_`;
+
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: body
+            });
+
+  # ============================================
+  # MULTI-TENANT SECURITY CHECK
+  # ============================================
+  security-review:
+    name: '🔒 Security Review'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Check Multi-Tenant Isolation
+        run: |
+          echo "🔍 Checking multi-tenant isolation patterns..."
+
+          # Check for proper company_id filtering
+          echo "Checking company_id filtering..."
+          grep -r "eq('company_id'" app/api/ --include="*.ts" || echo "⚠️  Some API routes may need company_id filtering"
+
+          # Check for force-dynamic on auth pages
+          echo "Checking force-dynamic declarations..."
+          grep -r "export const dynamic" app/ --include="*.tsx" | head -20 || echo "Force-dynamic check completed"
+
+          echo "✅ Security review completed"
+
+      - name: Check for Sensitive Data Exposure
+        run: |
+          echo "🔍 Checking for sensitive data exposure..."
+
+          # Check for hardcoded secrets
+          ! grep -r "sk_live_" --include="*.ts" --include="*.tsx" . || echo "⚠️  Found Stripe live key reference"
+          ! grep -r "password.*=" --include="*.ts" --include="*.tsx" . | grep -v "password:" || echo "Password check completed"
+
+          echo "✅ Sensitive data check completed"

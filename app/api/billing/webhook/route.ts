@@ -13,11 +13,30 @@ import { createClient } from '@/lib/supabase/server'
 
 export const dynamic = 'force-dynamic'
 
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY || '', {
-  apiVersion: '2024-11-20' as any,
-})
+// Stripe Client wird nur initialisiert wenn API Key vorhanden ist
+// Für Build-Zeit ohne Secrets wird ein Fallback verwendet
+const stripeSecretKey = process.env.STRIPE_SECRET_KEY
+
+// Lazy initialization - verhindert Build-Fehler ohne Secrets
+function getStripeClient(): Stripe {
+  if (!stripeSecretKey) {
+    throw new Error('STRIPE_SECRET_KEY is not configured')
+  }
+  return new Stripe(stripeSecretKey, {
+    apiVersion: '2024-11-20' as any,
+  })
+}
 
 export async function POST(request: NextRequest) {
+  // Stripe Client lazy initialisieren - wirft Fehler wenn Secret fehlt
+  let stripe: Stripe
+  try {
+    stripe = getStripeClient()
+  } catch (err: any) {
+    console.error('[Stripe Webhook] Stripe nicht konfiguriert:', err.message)
+    return NextResponse.json({ error: 'Stripe not configured' }, { status: 500 })
+  }
+
   const body = await request.text()
   const signature = request.headers.get('stripe-signature')
 

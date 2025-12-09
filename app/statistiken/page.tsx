@@ -8,6 +8,8 @@ import { redirect } from "next/navigation"
 import { MainLayout } from "@/components/layout/MainLayout"
 import { StatistikenPageClient } from "@/components/statistiken/StatistikenPageClient"
 
+export const dynamic = "force-dynamic"
+
 interface Booking {
   id: string
   status: string
