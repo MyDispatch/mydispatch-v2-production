@@ -170,47 +170,39 @@ export default function CustomerRegistrationPage() {
     setError('')
 
     try {
-      // 1. Create Auth User
+      // 1. Create Auth User with metadata (customer account created after email verification)
       const { data: authData, error: authError } = await supabase.auth.signUp({
         email: formData.email,
         password: formData.password,
         options: {
           emailRedirectTo:
             process.env.NEXT_PUBLIC_DEV_SUPABASE_REDIRECT_URL ||
-            `${window.location.origin}/auth/callback?type=signup&next=/kunden-portal`,
+            `${window.location.origin}/auth/callback?type=customer_signup&next=/kunden-portal`,
+          data: {
+            // Store customer data in user_metadata - will be used after email confirmation
+            registration_type: 'customer',
+            salutation: formData.salutation,
+            title: formData.title || null,
+            first_name: formData.firstName,
+            last_name: formData.lastName,
+            phone: formData.phone || null,
+            street: formData.street || null,
+            house_number: formData.houseNumber || null,
+            postal_code: formData.postalCode || null,
+            city: formData.city || null,
+            preferred_payment_method: formData.preferredPayment,
+            accept_marketing: formData.acceptMarketing,
+          },
         },
       })
 
       if (authError) throw authError
 
-      // 2. Create Customer Account
+      // Customer account will be created in auth callback after email verification
       if (authData.user) {
-        const { error: customerError } = await supabase.from('customer_accounts').insert({
-          user_id: authData.user.id,
-          salutation: formData.salutation,
-          title: formData.title || null,
-          first_name: formData.firstName,
-          last_name: formData.lastName,
-          email: formData.email,
-          phone: formData.phone || null,
-          street: formData.street || null,
-          house_number: formData.houseNumber || null,
-          postal_code: formData.postalCode || null,
-          city: formData.city || null,
-          preferred_payment_method: formData.preferredPayment,
-          notification_preferences: {
-            email: true,
-            sms: false,
-            push: true,
-            marketing: formData.acceptMarketing,
-          },
-        })
-
-        if (customerError) throw customerError
+        // Success - redirect to confirmation page (user must verify email first)
+        setStep(3)
       }
-
-      // Success - redirect to confirmation
-      setStep(3)
     } catch (err: any) {
       setError(err.message || 'Ein Fehler ist aufgetreten.')
     } finally {

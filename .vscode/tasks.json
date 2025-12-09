@@ -1,180 +1,238 @@
 {
-  "version": "2.0.0",
-  "tasks": [
-    {
-      "label": "Build (Production)",
-      "type": "shell",
-      "command": "pnpm",
-      "args": ["build"],
-      "problemMatcher": ["$tsc"],
-      "group": {
-        "kind": "build",
-        "isDefault": true
-      },
-      "presentation": {
-        "echo": true,
-        "reveal": "always",
-        "panel": "new"
-      }
-    },
-    {
-      "label": "Dev Server",
-      "type": "shell",
-      "command": "pnpm",
-      "args": ["dev"],
-      "isBackground": true,
-      "problemMatcher": {
-        "pattern": {
-          "regexp": "^.*error.*$",
-          "file": 1,
-          "location": 2,
-          "message": 3
-        },
-        "background": {
-          "activeOnStart": true,
-          "beginsPattern": "^.*ready - started server.*$",
-          "endsPattern": "^.*"
-        }
-      },
-      "presentation": {
-        "echo": true,
-        "reveal": "always",
-        "panel": "shared"
-      }
-    },
-    {
-      "label": "Lint (ESLint)",
-      "type": "shell",
-      "command": "pnpm",
-      "args": ["lint"],
-      "problemMatcher": {
-        "pattern": {
-          "regexp": "^([^:]+):(\\d+):(\\d+):\\s+(error|warning)\\s+(.*)$",
-          "file": 1,
-          "line": 2,
-          "column": 3,
-          "severity": 4,
-          "message": 5
-        }
-      },
-      "group": {
-        "kind": "test",
-        "isDefault": false
-      },
-      "presentation": {
-        "echo": true,
-        "reveal": "always",
-        "panel": "new"
-      }
-    },
-    {
-      "label": "Type Check (TypeScript)",
-      "type": "shell",
-      "command": "pnpm",
-      "args": ["type-check"],
-      "problemMatcher": ["$tsc"],
-      "group": {
-        "kind": "test",
-        "isDefault": false
-      },
-      "presentation": {
-        "echo": true,
-        "reveal": "always",
-        "panel": "new"
-      }
-    },
-    {
-      "label": "Quality Check (Full)",
-      "type": "shell",
-      "command": "pnpm",
-      "args": ["quality:check"],
-      "problemMatcher": ["$tsc", "$eslint-stylish"],
-      "group": {
-        "kind": "test",
-        "isDefault": false
-      },
-      "presentation": {
-        "echo": true,
-        "reveal": "always",
-        "panel": "new"
-      }
-    },
-    {
-      "label": "E2E Tests (Playwright)",
-      "type": "shell",
-      "command": "pnpm",
-      "args": ["test:e2e"],
-      "problemMatcher": [],
-      "group": {
-        "kind": "test",
-        "isDefault": false
-      },
-      "presentation": {
-        "echo": true,
-        "reveal": "always",
-        "panel": "new"
-      }
-    },
-    {
-      "label": "E2E Tests (UI Mode)",
-      "type": "shell",
-      "command": "pnpm",
-      "args": ["exec", "playwright", "test", "--ui"],
-      "group": {
-        "kind": "test",
-        "isDefault": false
-      },
-      "presentation": {
-        "echo": true,
-        "reveal": "always",
-        "panel": "new"
-      }
-    },
-    {
-      "label": "Format Code (Prettier)",
-      "type": "shell",
-      "command": "pnpm",
-      "args": ["exec", "prettier", "--write", "."],
-      "problemMatcher": [],
-      "group": {
-        "kind": "test"
-      },
-      "presentation": {
-        "echo": true,
-        "reveal": "always",
-        "panel": "new"
-      }
-    },
-    {
-      "label": "Database Migrations (Supabase)",
-      "type": "shell",
-      "command": "supabase",
-      "args": ["db", "push"],
-      "group": {
-        "kind": "test",
-        "isDefault": false
-      },
-      "presentation": {
-        "echo": true,
-        "reveal": "always",
-        "panel": "new"
-      }
-    },
-    {
-      "label": "Deploy to Vercel (Production)",
-      "type": "shell",
-      "command": "vercel",
-      "args": ["--prod"],
-      "problemMatcher": [],
-      "group": {
-        "kind": "build",
-        "isDefault": false
-      },
-      "presentation": {
-        "echo": true,
-        "reveal": "always",
-        "panel": "new"
-      }
-    }
-  ]
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Build (Production)",
+			"type": "shell",
+			"command": "pnpm",
+			"args": [
+				"build"
+			],
+			"problemMatcher": [
+				"$tsc"
+			],
+			"group": {
+				"kind": "build",
+				"isDefault": true
+			},
+			"presentation": {
+				"echo": true,
+				"reveal": "always",
+				"panel": "new"
+			}
+		},
+		{
+			"label": "Dev Server",
+			"type": "shell",
+			"command": "pnpm",
+			"args": [
+				"dev"
+			],
+			"isBackground": true,
+			"problemMatcher": {
+				"pattern": {
+					"regexp": "^.*error.*$",
+					"file": 1,
+					"location": 2,
+					"message": 3
+				},
+				"background": {
+					"activeOnStart": true,
+					"beginsPattern": "^.*ready - started server.*$",
+					"endsPattern": "^.*"
+				}
+			},
+			"presentation": {
+				"echo": true,
+				"reveal": "always",
+				"panel": "shared"
+			}
+		},
+		{
+			"label": "Lint (ESLint)",
+			"type": "shell",
+			"command": "pnpm",
+			"args": [
+				"lint"
+			],
+			"problemMatcher": {
+				"pattern": {
+					"regexp": "^([^:]+):(\\d+):(\\d+):\\s+(error|warning)\\s+(.*)$",
+					"file": 1,
+					"line": 2,
+					"column": 3,
+					"severity": 4,
+					"message": 5
+				}
+			},
+			"group": {
+				"kind": "test",
+				"isDefault": false
+			},
+			"presentation": {
+				"echo": true,
+				"reveal": "always",
+				"panel": "new"
+			}
+		},
+		{
+			"label": "Type Check (TypeScript)",
+			"type": "shell",
+			"command": "pnpm",
+			"args": [
+				"type-check"
+			],
+			"problemMatcher": [
+				"$tsc"
+			],
+			"group": {
+				"kind": "test",
+				"isDefault": false
+			},
+			"presentation": {
+				"echo": true,
+				"reveal": "always",
+				"panel": "new"
+			}
+		},
+		{
+			"label": "Quality Check (Full)",
+			"type": "shell",
+			"command": "pnpm",
+			"args": [
+				"quality:check"
+			],
+			"problemMatcher": [
+				"$tsc",
+				"$eslint-stylish"
+			],
+			"group": {
+				"kind": "test",
+				"isDefault": false
+			},
+			"presentation": {
+				"echo": true,
+				"reveal": "always",
+				"panel": "new"
+			}
+		},
+		{
+			"label": "E2E Tests (Playwright)",
+			"type": "shell",
+			"command": "pnpm",
+			"args": [
+				"test:e2e"
+			],
+			"problemMatcher": [],
+			"group": {
+				"kind": "test",
+				"isDefault": false
+			},
+			"presentation": {
+				"echo": true,
+				"reveal": "always",
+				"panel": "new"
+			}
+		},
+		{
+			"label": "E2E Tests (UI Mode)",
+			"type": "shell",
+			"command": "pnpm",
+			"args": [
+				"exec",
+				"playwright",
+				"test",
+				"--ui"
+			],
+			"group": {
+				"kind": "test",
+				"isDefault": false
+			},
+			"presentation": {
+				"echo": true,
+				"reveal": "always",
+				"panel": "new"
+			}
+		},
+		{
+			"label": "Format Code (Prettier)",
+			"type": "shell",
+			"command": "pnpm",
+			"args": [
+				"exec",
+				"prettier",
+				"--write",
+				"."
+			],
+			"problemMatcher": [],
+			"group": {
+				"kind": "test"
+			},
+			"presentation": {
+				"echo": true,
+				"reveal": "always",
+				"panel": "new"
+			}
+		},
+		{
+			"label": "Database Migrations (Supabase)",
+			"type": "shell",
+			"command": "supabase",
+			"args": [
+				"db",
+				"push"
+			],
+			"group": {
+				"kind": "test",
+				"isDefault": false
+			},
+			"presentation": {
+				"echo": true,
+				"reveal": "always",
+				"panel": "new"
+			}
+		},
+		{
+			"label": "Deploy to Vercel (Production)",
+			"type": "shell",
+			"command": "vercel",
+			"args": [
+				"--prod"
+			],
+			"problemMatcher": [],
+			"group": {
+				"kind": "build",
+				"isDefault": false
+			},
+			"presentation": {
+				"echo": true,
+				"reveal": "always",
+				"panel": "new"
+			}
+		},
+		{
+			"label": "Next.js Dev Server",
+			"type": "shell",
+			"command": "pnpm dev",
+			"isBackground": true,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "dev-server",
+			"type": "shell",
+			"command": "pnpm dev",
+			"isBackground": true,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Next.js Dev",
+			"type": "shell",
+			"command": "pnpm dev",
+			"isBackground": true,
+			"problemMatcher": [],
+			"group": "build"
+		}
+	]
 }

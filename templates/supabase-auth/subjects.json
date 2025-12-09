@@ -1,0 +1,54 @@
+{
+  "confirm-signup": {
+    "name": "Confirm sign up",
+    "subject": "E-Mail-Adresse bestätigen – MyDispatch"
+  },
+  "invite-user": {
+    "name": "Invite user",
+    "subject": "Du wurdest zu MyDispatch eingeladen"
+  },
+  "magic-link": {
+    "name": "Magic link",
+    "subject": "Dein Login-Link – MyDispatch"
+  },
+  "change-email": {
+    "name": "Change email address",
+    "subject": "Neue E-Mail-Adresse bestätigen – MyDispatch"
+  },
+  "reset-password": {
+    "name": "Reset password",
+    "subject": "Passwort zurücksetzen – MyDispatch"
+  },
+  "reauthentication": {
+    "name": "Reauthentication",
+    "subject": "Bestätigung erforderlich – MyDispatch"
+  },
+  "password-changed": {
+    "name": "Password changed",
+    "subject": "Dein Passwort wurde geändert – MyDispatch"
+  },
+  "email-address-changed": {
+    "name": "Email address changed",
+    "subject": "Deine E-Mail-Adresse wurde geändert – MyDispatch"
+  },
+  "phone-number-changed": {
+    "name": "Phone number changed",
+    "subject": "Deine Telefonnummer wurde geändert – MyDispatch"
+  },
+  "identity-linked": {
+    "name": "Identity linked",
+    "subject": "Neue Anmeldemethode verknüpft – MyDispatch"
+  },
+  "identity-unlinked": {
+    "name": "Identity unlinked",
+    "subject": "Anmeldemethode entfernt – MyDispatch"
+  },
+  "mfa-added": {
+    "name": "Multi-factor authentication method added",
+    "subject": "Zwei-Faktor-Authentifizierung aktiviert – MyDispatch"
+  },
+  "mfa-removed": {
+    "name": "Multi-factor authentication method removed",
+    "subject": "Zwei-Faktor-Authentifizierung deaktiviert – MyDispatch"
+  }
+}

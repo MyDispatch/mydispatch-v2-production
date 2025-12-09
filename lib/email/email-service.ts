@@ -2,20 +2,41 @@
  * E-MAIL-SERVICE
  * ==============
  * Versendet E-Mails über Supabase Auth (Resend Provider)
- * Verwendet das einheitliche MyDispatch-Template
+ *
+ * WICHTIG: Zwei Modi für E-Mails:
+ * 1. MyDispatch-E-Mails (sendEmail) - für MyDispatch-eigene Kommunikation
+ * 2. Company-E-Mails (sendCompanyEmail) - für Tenant-spezifische E-Mails
  */
 
 import { Resend } from 'resend'
 import { generateUnifiedEmailHTML, EmailContent } from './unified-template'
+import {
+  generateEmailHTML,
+  CompanyEmailData,
+  BOOKING_CONFIRMATION_TEMPLATE,
+  EmailTemplate,
+} from './templates'
 
 // Resend client - nur initialisieren wenn API Key vorhanden
 const resend = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KEY) : null
+
+// Re-export für einfachen Import
+export type { CompanyEmailData }
 
 export interface SendEmailOptions {
   to: string
   subject: string
   content: EmailContent
   from?: string
+}
+
+export interface SendCompanyEmailOptions {
+  to: string
+  subject: string
+  template: EmailTemplate
+  data: Record<string, any>
+  companyData: CompanyEmailData
+  fromEmail?: string // Optional: Company-spezifische Absender-E-Mail
 }
 
 /**
@@ -66,6 +87,72 @@ export async function sendEmail(
     return { success: true }
   } catch (error: any) {
     console.error('[EmailService] Fehler beim Versenden der E-Mail:', error)
+    return { success: false, error: error.message || 'Unbekannter Fehler' }
+  }
+}
+
+/**
+ * Versende Company-spezifische E-Mail mit Branding
+ *
+ * Diese Funktion verwendet das Company-Branding (Logo, Name, Farben)
+ * für alle E-Mails die im Namen eines Unternehmens versendet werden.
+ *
+ * WICHTIG: Diese Funktion MUSS für alle Tenant-E-Mails verwendet werden:
+ * - Buchungsbestätigungen
+ * - Rechnungen
+ * - Fahrer-Benachrichtigungen
+ * - Kunden-Kommunikation
+ */
+export async function sendCompanyEmail(
+  options: SendCompanyEmailOptions
+): Promise<{ success: boolean; error?: string }> {
+  try {
+    const { to, subject, template, data, companyData, fromEmail } = options
+
+    // Validiere E-Mail-Adresse
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+    if (!emailRegex.test(to)) {
+      return { success: false, error: 'Ungültige E-Mail-Adresse' }
+    }
+
+    // Generiere HTML mit Company-Branding
+    const html = generateEmailHTML(template, data, companyData, false)
+
+    // Bestimme Absender: Company-E-Mail oder Fallback auf MyDispatch
+    // HINWEIS: Resend erlaubt nur verifizierte Domains als Absender
+    // Für Production müssen Company-Domains verifiziert werden
+    const senderEmail = fromEmail || companyData.email || 'info@my-dispatch.de'
+    const senderName = companyData.name || 'MyDispatch'
+
+    // Development oder kein API Key: Logge E-Mail
+    if (process.env.NODE_ENV === 'development' || !resend) {
+      console.log('--- DEVELOPMENT COMPANY EMAIL PREVIEW ---')
+      console.log(`From: ${senderName} <${senderEmail}>`)
+      console.log(`To: ${to}`)
+      console.log(`Subject: ${subject}`)
+      console.log(`Company: ${companyData.name}`)
+      console.log(`Logo: ${companyData.logo_url || 'none'}`)
+      console.log('HTML Content (logged to console)')
+      console.log('------------------------------------------')
+      return { success: true }
+    }
+
+    // Versende E-Mail über Resend
+    const { error } = await resend!.emails.send({
+      from: `${senderName} <${senderEmail}>`,
+      to: [to],
+      subject: subject,
+      html: html,
+    })
+
+    if (error) {
+      console.error('[EmailService] Resend error for company email:', error)
+      return { success: false, error: error.message || 'Fehler beim Versenden der E-Mail' }
+    }
+
+    return { success: true }
+  } catch (error: any) {
+    console.error('[EmailService] Fehler beim Versenden der Company-E-Mail:', error)
     return { success: false, error: error.message || 'Unbekannter Fehler' }
   }
 }

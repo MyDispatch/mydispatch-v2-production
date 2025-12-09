@@ -1,8 +1,8 @@
 // Server-only subscription utilities - requires next/headers
 // This file must ONLY be imported in Server Components or Server Actions
-"use server"
+'use server'
 
-import { createClient } from "@/lib/supabase/server"
+import { createClient } from '@/lib/supabase/server'
 import {
   type SubscriptionStatus,
   type SubscriptionTier,
@@ -10,7 +10,15 @@ import {
   type TierFeatures,
   TIER_LIMITS,
   TIER_FEATURES,
-} from "@/lib/subscription"
+} from '@/lib/subscription'
+
+// Master-Account Email - has full access without subscription check
+const MASTER_ACCOUNT_EMAIL = 'nexify.login@gmail.com'
+
+function isMasterAccount(email: string | undefined | null): boolean {
+  if (!email) return false
+  return email.toLowerCase().trim() === MASTER_ACCOUNT_EMAIL.toLowerCase()
+}
 
 export async function checkSubscriptionAccess(): Promise<{
   hasAccess: boolean
@@ -23,63 +31,83 @@ export async function checkSubscriptionAccess(): Promise<{
   const supabase = await createClient()
 
   if (!supabase) {
-    return { hasAccess: false, message: "Database not available" }
+    return { hasAccess: false, message: 'Database not available' }
   }
 
   const {
     data: { user },
   } = await supabase.auth.getUser()
   if (!user) {
-    return { hasAccess: false, message: "Not authenticated" }
+    return { hasAccess: false, message: 'Not authenticated' }
   }
 
-  const { data: profile } = await supabase.from("profiles").select("role, company_id").eq("id", user.id).single()
+  // MASTER ACCOUNT BYPASS: Full access without subscription check
+  if (isMasterAccount(user.email)) {
+    console.log('[Subscription] Master-Account bypass aktiv für:', user.email)
+    return {
+      hasAccess: true,
+      status: 'active',
+      tier: 'enterprise',
+      features: TIER_FEATURES.enterprise,
+      limits: TIER_LIMITS.enterprise,
+      message: 'Master-Account - voller Zugang',
+    }
+  }
+
+  const { data: profile } = await supabase
+    .from('profiles')
+    .select('role, company_id')
+    .eq('id', user.id)
+    .single()
 
   // Check subscription status
   if (!profile?.company_id) {
-    return { hasAccess: false, message: "No company assigned" }
+    return { hasAccess: false, message: 'No company assigned' }
   }
 
   const { data: company } = await supabase
-    .from("companies")
-    .select("subscription_tier, subscription_status, subscription_plan")
-    .eq("id", profile.company_id)
+    .from('companies')
+    .select('subscription_tier, subscription_status, subscription_plan')
+    .eq('id', profile.company_id)
     .single()
 
   if (!company) {
-    return { hasAccess: false, message: "Company not found" }
+    return { hasAccess: false, message: 'Company not found' }
   }
 
   // Mapping: DB subscription_plan -> Code SubscriptionTier
   // DB: free|basic|professional|enterprise
   // Code: starter|business|enterprise
   const planToTier: Record<string, SubscriptionTier> = {
-    free: "starter",
-    basic: "starter",
-    professional: "business",
-    enterprise: "enterprise",
+    free: 'starter',
+    basic: 'starter',
+    professional: 'business',
+    enterprise: 'enterprise',
   }
 
   // Verwende subscription_tier falls vorhanden, sonst mappe subscription_plan
-  let tier: SubscriptionTier = "starter"
-  if (company.subscription_tier && ["starter", "business", "enterprise"].includes(company.subscription_tier)) {
+  let tier: SubscriptionTier = 'starter'
+  if (
+    company.subscription_tier &&
+    ['starter', 'business', 'enterprise'].includes(company.subscription_tier)
+  ) {
     tier = company.subscription_tier as SubscriptionTier
   } else if (company.subscription_plan) {
-    tier = planToTier[company.subscription_plan] || "starter"
+    tier = planToTier[company.subscription_plan] || 'starter'
   }
 
   // Prüfe subscription_status falls vorhanden, sonst angenommen aktiv
   const hasAccess = company.subscription_status
-    ? ["active", "trialing"].includes(company.subscription_status)
+    ? ['active', 'trialing'].includes(company.subscription_status)
     : true // Falls kein Status, angenommen aktiv
 
   return {
     hasAccess,
-    status: (company.subscription_status as SubscriptionStatus) || "active",
+    status: (company.subscription_status as SubscriptionStatus) || 'active',
     tier,
     features: TIER_FEATURES[tier],
     limits: TIER_LIMITS[tier],
-    message: hasAccess ? undefined : "Subscription inactive",
+    message: hasAccess ? undefined : 'Subscription inactive',
   }
 }
 
@@ -92,13 +120,13 @@ export async function checkFeatureAccess(feature: keyof TierFeatures): Promise<b
 }
 
 export async function checkResourceLimit(
-  resourceType: "drivers" | "vehicles" | "bookings",
-  currentCount: number,
+  resourceType: 'drivers' | 'vehicles' | 'bookings',
+  currentCount: number
 ): Promise<{ allowed: boolean; limit: number; message?: string }> {
   const access = await checkSubscriptionAccess()
 
   if (!access.hasAccess || !access.tier) {
-    return { allowed: false, limit: 0, message: "No active subscription" }
+    return { allowed: false, limit: 0, message: 'No active subscription' }
   }
 
   const limits = TIER_LIMITS[access.tier]

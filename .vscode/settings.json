@@ -94,7 +94,7 @@
   "terminal.integrated.profiles.windows": {
     "PowerShell": {
       "source": "PowerShell",
-      "args": ["-NoExit", "-File", "${workspaceFolder}\\.vscode\\profile.ps1"]
+      "args": ["-NoProfile", "-NoExit"]
     }
   },
 

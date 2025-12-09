@@ -10,17 +10,26 @@ type ConsentSettings = {
 }
 
 export function CookieBanner() {
-  const [isOpen, setIsOpen] = useState(() => {
-    if (typeof window === 'undefined') return false
-    return !localStorage.getItem('cookie-consent')
-  })
+  // HYDRATION FIX: Initial state must match server render
+  // Check localStorage only in useEffect after mount
+  const [isOpen, setIsOpen] = useState(false)
   const [showDetails, setShowDetails] = useState(false)
   const [isVisible, setIsVisible] = useState(false)
+  const [hasMounted, setHasMounted] = useState(false)
   const [settings, setSettings] = useState<ConsentSettings>({
     essential: true,
     analytics: false,
     marketing: false,
   })
+
+  // Check localStorage after hydration completes
+  useEffect(() => {
+    setHasMounted(true)
+    const hasConsent = localStorage.getItem('cookie-consent')
+    if (!hasConsent) {
+      setIsOpen(true)
+    }
+  }, [])
 
   useEffect(() => {
     if (!isOpen) return
@@ -49,6 +58,9 @@ export function CookieBanner() {
       })
     }
   }
+
+  // Don't render until after hydration to avoid mismatch
+  if (!hasMounted) return null
 
   if (!isOpen) return null
 
