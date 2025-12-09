@@ -137,7 +137,7 @@ export const DESIGN_GUIDELINES: KnowledgeEntry = {
 - Performance-Optimierungen ohne visuelle Änderungen
 
 ## CI-FARBEN (VERBINDLICH)
-- Primärfarbe: #323D5E (Dunkelblau-Grau)
+- Primärfarbe: #343f60 (Dunkelblau-Grau)
 - Design-Tokens verwenden (NICHT hardcoded)
 - bg-primary, text-primary, etc.
 

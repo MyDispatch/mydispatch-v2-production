@@ -5,12 +5,12 @@
  * Visuelle & logische Prüfung aus Nutzersicht
  */
 
-import type { KnowledgeEntry } from "./structure"
+import type { KnowledgeEntry } from './structure'
 
 export const UI_CONSISTENCY_DETAILED: KnowledgeEntry = {
-  id: "ui-consistency-detailed-001",
-  category: "design-guidelines",
-  title: "UI-Konsistenz Detailliert - Exakte Platzierung",
+  id: 'ui-consistency-detailed-001',
+  category: 'design-guidelines',
+  title: 'UI-Konsistenz Detailliert - Exakte Platzierung',
   content: `
 # UI-Konsistenz Detailliert - Exakte Platzierung
 
@@ -60,13 +60,13 @@ Jedes UI-Element muss an **EXAKT DER GLEICHEN STELLE** auf allen Seiten sein.
 ## FARBABSTIMMUNGEN
 
 ### Konsistenz
-- **Primärfarbe**: IMMER identisch (#323D5E)
+- **Primärfarbe**: IMMER identisch (#343f60)
 - **Sekundärfarbe**: IMMER identisch
 - **Akzentfarbe**: IMMER identisch
 - **Hover-States**: IMMER identisch
 
 ### Beispiel-Regel:
-- Primär-Button: #323D5E, Hover: #2A3449
+- Primär-Button: #343f60, Hover: #2A3449
 - Sekundär-Button: Grau, Hover: Dunkelgrau
 - **Diese Regel gilt für ALLE Buttons**
 
@@ -127,17 +127,17 @@ Jedes UI-Element muss an **EXAKT DER GLEICHEN STELLE** auf allen Seiten sein.
 - ✅ Exakt identische Anordnungen
 - ✅ Exakt identische Funktionen
 `,
-  tags: ["ui", "consistency", "placement", "critical"],
-  relatedEntries: ["ui-consistency-001", "quality-assurance-001"],
-  version: "1.0.0",
+  tags: ['ui', 'consistency', 'placement', 'critical'],
+  relatedEntries: ['ui-consistency-001', 'quality-assurance-001'],
+  version: '1.0.0',
   lastUpdated: new Date().toISOString(),
-  priority: "critical",
+  priority: 'critical',
 }
 
 export const VISUAL_LOGICAL_VALIDATION: KnowledgeEntry = {
-  id: "visual-logical-validation-001",
-  category: "best-practices",
-  title: "Visuelle & Logische Prüfung - Nutzersicht",
+  id: 'visual-logical-validation-001',
+  category: 'best-practices',
+  title: 'Visuelle & Logische Prüfung - Nutzersicht',
   content: `
 # Visuelle & Logische Prüfung - Nutzersicht
 
@@ -239,17 +239,17 @@ Nicht nur Datenwerte prüfen, sondern auch **visuell und logisch aus Nutzersicht
 - ✅ Funktionale Prüfung durchführen
 - ✅ Qualität bis ins kleinste Detail
 `,
-  tags: ["validation", "visual", "logical", "user-perspective", "critical"],
-  relatedEntries: ["ui-consistency-detailed-001", "quality-assurance-001"],
-  version: "1.0.0",
+  tags: ['validation', 'visual', 'logical', 'user-perspective', 'critical'],
+  relatedEntries: ['ui-consistency-detailed-001', 'quality-assurance-001'],
+  version: '1.0.0',
   lastUpdated: new Date().toISOString(),
-  priority: "critical",
+  priority: 'critical',
 }
 
 export const QUALITY_THINKING_DETAILED: KnowledgeEntry = {
-  id: "quality-thinking-detailed-001",
-  category: "best-practices",
-  title: "Qualitätsdenken bis ins kleinste Detail",
+  id: 'quality-thinking-detailed-001',
+  category: 'best-practices',
+  title: 'Qualitätsdenken bis ins kleinste Detail',
   content: `
 # Qualitätsdenken bis ins kleinste Detail
 
@@ -369,10 +369,9 @@ Qualitätsdenken ist ausnahmslos bis ins kleinste Detail an oberster Stelle zu s
 - ✅ Fehlerfreie Umsetzung
 - ✅ Professionelle Darstellung
 `,
-  tags: ["quality", "detail", "thinking", "critical"],
-  relatedEntries: ["mydispatch-core-values-001", "visual-logical-validation-001"],
-  version: "1.0.0",
+  tags: ['quality', 'detail', 'thinking', 'critical'],
+  relatedEntries: ['mydispatch-core-values-001', 'visual-logical-validation-001'],
+  version: '1.0.0',
   lastUpdated: new Date().toISOString(),
-  priority: "critical",
+  priority: 'critical',
 }
-

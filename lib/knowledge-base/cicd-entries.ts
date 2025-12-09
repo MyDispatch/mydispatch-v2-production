@@ -4,12 +4,12 @@
  * Alle Regeln und Vorgaben für die CI/CD-Pipeline
  */
 
-import type { KnowledgeEntry } from "./structure"
+import type { KnowledgeEntry } from './structure'
 
 export const CICD_RULES: KnowledgeEntry = {
-  id: "cicd-rules-001",
-  category: "ci-cd",
-  title: "CI/CD-Pipeline Regeln - OBLIGATORISCH",
+  id: 'cicd-rules-001',
+  category: 'ci-cd',
+  title: 'CI/CD-Pipeline Regeln - OBLIGATORISCH',
   content: `
 # CI/CD-Pipeline Regeln - OBLIGATORISCH
 
@@ -44,17 +44,17 @@ Priorität:
 - Keine Breaking Changes
 - Dokumentiere alle Fixes
   `,
-  tags: ["cicd", "rules", "obligatory", "bots"],
-  relatedEntries: ["rules-001", "design-guidelines-001"],
-  version: "1.0.0",
+  tags: ['cicd', 'rules', 'obligatory', 'bots'],
+  relatedEntries: ['rules-001', 'design-guidelines-001'],
+  version: '1.0.0',
   lastUpdated: new Date().toISOString(),
-  priority: "critical",
+  priority: 'critical',
 }
 
 export const CICD_VALIDATION_RULES: KnowledgeEntry = {
-  id: "cicd-validation-001",
-  category: "ci-cd",
-  title: "CI/CD Validierungs-Regeln",
+  id: 'cicd-validation-001',
+  category: 'ci-cd',
+  title: 'CI/CD Validierungs-Regeln',
   content: `
 # CI/CD Validierungs-Regeln
 
@@ -100,17 +100,17 @@ export const CICD_VALIDATION_RULES: KnowledgeEntry = {
 - Color-Contrast
 - Screen-Reader-Support
   `,
-  tags: ["cicd", "validation", "quality"],
-  relatedEntries: ["design-guidelines-001", "functionality-rules-001"],
-  version: "1.0.0",
+  tags: ['cicd', 'validation', 'quality'],
+  relatedEntries: ['design-guidelines-001', 'functionality-rules-001'],
+  version: '1.0.0',
   lastUpdated: new Date().toISOString(),
-  priority: "high",
+  priority: 'high',
 }
 
 export const CICD_ERROR_HANDLING: KnowledgeEntry = {
-  id: "cicd-error-handling-001",
-  category: "error-handling",
-  title: "CI/CD Fehlerbehandlung",
+  id: 'cicd-error-handling-001',
+  category: 'error-handling',
+  title: 'CI/CD Fehlerbehandlung',
   content: `
 # CI/CD Fehlerbehandlung
 
@@ -143,17 +143,17 @@ export const CICD_ERROR_HANDLING: KnowledgeEntry = {
 3. TypeScript/ESLint Auto-Fix
 4. Dokumentation wenn Fix nicht möglich
   `,
-  tags: ["cicd", "error-handling", "auto-fix"],
-  relatedEntries: ["cicd-rules-001", "rules-001"],
-  version: "1.0.0",
+  tags: ['cicd', 'error-handling', 'auto-fix'],
+  relatedEntries: ['cicd-rules-001', 'rules-001'],
+  version: '1.0.0',
   lastUpdated: new Date().toISOString(),
-  priority: "high",
+  priority: 'high',
 }
 
 export const CICD_MYDISPATCH_SPECIFIC: KnowledgeEntry = {
-  id: "cicd-mydispatch-001",
-  category: "ci-cd",
-  title: "MyDispatch-spezifische CI/CD-Regeln",
+  id: 'cicd-mydispatch-001',
+  category: 'ci-cd',
+  title: 'MyDispatch-spezifische CI/CD-Regeln',
   content: `
 # MyDispatch-spezifische CI/CD-Regeln
 
@@ -164,7 +164,7 @@ export const CICD_MYDISPATCH_SPECIFIC: KnowledgeEntry = {
 - Alle Accounts funktionieren gleich (keine Sonderregeln mehr)
 
 ## DESIGN-VORGABEN (UNVERÄNDERLICH)
-- Primärfarbe: #323D5E (nur als Design-Token bg-primary)
+- Primärfarbe: #343f60 (nur als Design-Token bg-primary)
 - Cards: rounded-2xl
 - Buttons: rounded-xl
 - Spacing: gap-5 als Standard
@@ -196,17 +196,16 @@ export const CICD_MYDISPATCH_SPECIFIC: KnowledgeEntry = {
 - Nur markierte Daten werden an Partner übermittelt
 - Checkbox-System für Datenauswahl
   `,
-  tags: ["cicd", "mydispatch", "specific", "rules"],
+  tags: ['cicd', 'mydispatch', 'specific', 'rules'],
   relatedEntries: [
-    "account-rules-001",
-    "design-guidelines-001",
-    "forbidden-terms-001",
-    "pdf-generation-001",
-    "email-templates-001",
-    "partner-forwarding-001",
+    'account-rules-001',
+    'design-guidelines-001',
+    'forbidden-terms-001',
+    'pdf-generation-001',
+    'email-templates-001',
+    'partner-forwarding-001',
   ],
-  version: "1.0.0",
+  version: '1.0.0',
   lastUpdated: new Date().toISOString(),
-  priority: "critical",
+  priority: 'critical',
 }
-
