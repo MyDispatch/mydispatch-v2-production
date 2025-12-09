@@ -2,51 +2,36 @@
 
 import { useCallback } from 'react'
 import { supabase } from '@/lib/utils/api-client'
-import type { Database } from '@/types/database.types'
 
+/**
+ * useSupabase Hook - Generische Supabase-Operationen
+ * Hinweis: Für typisierte Operationen sollte @/lib/supabase/client verwendet werden
+ */
 export function useSupabase() {
   const select = useCallback(
-    async <K extends keyof Database['public']['Tables']>(
-      table: K,
-      options?: { limit?: number; filter?: Record<string, unknown> }
-    ) => {
-      let query = supabase.from(table).select('*')
+    async (table: string, options?: { limit?: number; filter?: Record<string, unknown> }) => {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      let query = (supabase as any).from(table).select('*')
       if (options?.limit) query = query.limit(options.limit)
       return query
     },
     []
   )
 
-  const insert = useCallback(
-    async <K extends keyof Database['public']['Tables']>(
-      table: K,
-      data: any
-    ) => {
-      return supabase.from(table).insert([data])
-    },
-    []
-  )
+  const insert = useCallback(async (table: string, data: Record<string, unknown>) => {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    return (supabase as any).from(table).insert([data])
+  }, [])
 
-  const update = useCallback(
-    async <K extends keyof Database['public']['Tables']>(
-      table: K,
-      data: any,
-      id: string
-    ) => {
-      return supabase.from(table).update(data).eq('id' as any, id)
-    },
-    []
-  )
+  const update = useCallback(async (table: string, data: Record<string, unknown>, id: string) => {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    return (supabase as any).from(table).update(data).eq('id', id)
+  }, [])
 
-  const delete_ = useCallback(
-    async <K extends keyof Database['public']['Tables']>(
-      table: K,
-      id: string
-    ) => {
-      return supabase.from(table).delete().eq('id' as any, id)
-    },
-    []
-  )
+  const delete_ = useCallback(async (table: string, id: string) => {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    return (supabase as any).from(table).delete().eq('id', id)
+  }, [])
 
   return { select, insert, update, delete: delete_ }
 }

@@ -277,6 +277,31 @@ export function useVideoCall(
       // PeerConnection erstellen
       const pc = await createPeerConnection(targetId)
 
+      // Offer erstellen
+      const offer = await pc.createOffer()
+      await pc.setLocalDescription(offer)
+
+      // Offer senden
+      await supabase.channel(`calls:${companyId}:${targetId}`).send({
+        type: 'broadcast',
+        event: 'call_offer',
+        payload: {
+          callId: crypto.randomUUID(),
+          caller: { id: callerId, name: callerName, type: callerType },
+          offer: { type: offer.type, sdp: offer.sdp },
+        },
+      })
+    },
+    [companyId, callerId, callerName, callerType, createPeerConnection, startLocalStream, supabase]
+  )
+
+  // Anruf annehmen
+  const acceptCall = useCallback(
+    async (config: CallConfig = { video: true, audio: true }) => {
+      if (!incomingCall) return
+
+      setCallState((prev) => ({ ...prev, status: 'calling', error: null }))
+
       // Lokalen Stream starten
       await startLocalStream(config)
 
@@ -320,40 +345,6 @@ export function useVideoCall(
 
     setIncomingCall(null)
   }, [incomingCall, companyId, supabase])
-
-  // Anruf beenden
-  const endCall = useCallback(() => {
-    // Lokalen Stream stoppen
-    localStreamRef.current?.getTracks().forEach((track) => track.stop())
-    localStreamRef.current = null
-
-    // PeerConnection schließen
-    peerConnection.current?.close()
-    peerConnection.current = null
-
-    // Timer stoppen
-    if (durationTimer.current) {
-      clearInterval(durationTimer.current)
-      durationTimer.current = null
-    }
-
-    // Status zurücksetzen
-    setCallState({
-      status: 'ended',
-      localStream: null,
-      remoteStream: null,
-      isVideoEnabled: true,
-      isAudioEnabled: true,
-      duration: 0,
-      error: null,
-    })
-    setIncomingCall(null)
-
-    // Nach kurzer Zeit auf idle
-    setTimeout(() => {
-      setCallState((prev) => ({ ...prev, status: 'idle' }))
-    }, 2000)
-  }, [])
 
   // Video an/aus
   const toggleVideo = useCallback(() => {

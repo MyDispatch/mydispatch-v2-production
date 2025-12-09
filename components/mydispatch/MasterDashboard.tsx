@@ -187,16 +187,11 @@ export function MasterDashboard({
               companies={companies}
               stats={stats}
               revenuePerCompany={revenuePerCompany}
-              bookings={bookings}
-              drivers={drivers}
             />
           ) : (
             <OperatorDashboard
               contactRequests={contactRequests}
               customers={customers}
-              companies={companies}
-              bookings={bookings}
-              invoices={invoices}
               stats={stats}
               revenuePerCompany={revenuePerCompany}
             />

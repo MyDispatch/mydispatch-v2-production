@@ -5,6 +5,12 @@
  * Integriert mit Hugging Face API
  */
 
+// Import für lokale Verwendung
+import { MasterBot as MasterBotClass } from './master-bot'
+import { SystemBot as SystemBotClass } from './system-bot'
+import { QualityBot as QualityBotClass } from './quality-bot'
+import { PromptOptimizationBot as PromptOptimizationBotClass } from './prompt-optimization-bot'
+
 // Base Bot & Utilities
 export { BaseBot, formatBotResponse } from './base-bot'
 export type { BotTask, BotResponse, ChangeRequest } from './base-bot'
@@ -30,16 +36,16 @@ export type { PromptAnalysis, TestResult } from './prompt-optimization-bot'
 export function createBot(type: 'master' | 'system' | 'quality' | 'prompt') {
   switch (type) {
     case 'master': {
-      return new MasterBot()
+      return new MasterBotClass()
     }
     case 'system': {
-      return new SystemBot()
+      return new SystemBotClass()
     }
     case 'quality': {
-      return new QualityBot()
+      return new QualityBotClass()
     }
     case 'prompt': {
-      return new PromptOptimizationBot()
+      return new PromptOptimizationBotClass()
     }
     default:
       throw new Error(`Unknown bot type: ${type}`)
