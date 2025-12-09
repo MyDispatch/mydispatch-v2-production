@@ -3,7 +3,7 @@
  * Generated from Supabase Project: ykfufejycdgwonrlbhzn
  */
 
-export type Json = string | number | boolean | null | { [key: string]: Json } | Json[]
+export type Json = string | number | boolean | null | Record<string, Json> | Json[]
 
 export interface Database {
   public: {
@@ -132,11 +132,11 @@ export interface Database {
         Relationships: []
       }
     }
-    Views: {}
-    Functions: {}
+    Views: Record<string, never>
+    Functions: Record<string, never>
     Enums: {
-      user_role: "admin" | "driver" | "customer" | "partner"
-      user_status: "active" | "inactive" | "suspended"
+      user_role: 'admin' | 'driver' | 'customer' | 'partner'
+      user_status: 'active' | 'inactive' | 'suspended'
     }
   }
 }

@@ -1,12 +1,12 @@
-"use client"
+'use client'
 
-import type React from "react"
-import { useState, useEffect, useCallback } from "react"
+import type React from 'react'
+import { useState, useEffect, useCallback } from 'react'
 
 interface BeforeInstallPromptEvent extends Event {
   readonly platforms: string[]
   readonly userChoice: Promise<{
-    outcome: "accepted" | "dismissed"
+    outcome: 'accepted' | 'dismissed'
     platform: string
   }>
   prompt(): Promise<void>
@@ -26,7 +26,7 @@ interface PWAInstallButtonProps {
 }
 
 export function PWAInstallButton({
-  className = "",
+  className = '',
   children,
   showIcon = true,
 }: PWAInstallButtonProps) {
@@ -40,7 +40,7 @@ export function PWAInstallButton({
   useEffect(() => {
     setIsMounted(true)
 
-    if (typeof window === "undefined") return
+    if (typeof window === 'undefined') return
 
     // iOS Detection
     const userAgent = navigator.userAgent.toLowerCase()
@@ -49,7 +49,8 @@ export function PWAInstallButton({
 
     // Check if already installed
     const isInStandaloneMode =
-      window.matchMedia("(display-mode: standalone)").matches || (window.navigator as any).standalone === true
+      window.matchMedia('(display-mode: standalone)').matches ||
+      (window.navigator as any).standalone === true
     setIsInstalled(isInStandaloneMode)
 
     // Check for existing prompt
@@ -59,72 +60,72 @@ export function PWAInstallButton({
 
     // Listen for beforeinstallprompt - WICHTIG: preventDefault() verhindert automatischen Prompt
     const handleBeforeInstallPrompt = (e: Event) => {
-      console.log("[PWA] beforeinstallprompt event received!")
+      console.log('[PWA] beforeinstallprompt event received!')
       e.preventDefault() // Verhindert automatischen Browser-Prompt
       const promptEvent = e as BeforeInstallPromptEvent
       window.deferredPWAPrompt = promptEvent
       setPrompt(promptEvent)
-      console.log("[PWA] Prompt stored and ready to use")
+      console.log('[PWA] Prompt stored and ready to use')
     }
 
     // Listen for app installed
     const handleAppInstalled = () => {
-      console.log("[PWA] App installed")
+      console.log('[PWA] App installed')
       setIsInstalled(true)
       setPrompt(null)
       window.deferredPWAPrompt = null
     }
 
-    window.addEventListener("beforeinstallprompt", handleBeforeInstallPrompt)
-    window.addEventListener("appinstalled", handleAppInstalled)
+    window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt)
+    window.addEventListener('appinstalled', handleAppInstalled)
 
     return () => {
-      window.removeEventListener("beforeinstallprompt", handleBeforeInstallPrompt)
-      window.removeEventListener("appinstalled", handleAppInstalled)
+      window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt)
+      window.removeEventListener('appinstalled', handleAppInstalled)
     }
   }, [])
 
   const handleInstallClick = useCallback(async () => {
-    console.log("[PWA] Button clicked")
-    
-    if (typeof window === "undefined") return
+    console.log('[PWA] Button clicked')
+
+    if (typeof window === 'undefined') return
 
     // iOS: Show modal with instructions
     if (isIOS) {
-      console.log("[PWA] iOS detected - showing modal")
+      console.log('[PWA] iOS detected - showing modal')
       setShowModal(true)
       return
     }
 
     // Get prompt - prüfe zuerst window, dann state
     const currentPrompt = window.deferredPWAPrompt || prompt
-    
-    console.log("[PWA] Current prompt:", currentPrompt)
-    console.log("[PWA] window.deferredPWAPrompt:", window.deferredPWAPrompt)
-    console.log("[PWA] state prompt:", prompt)
+
+    console.log('[PWA] Current prompt:', currentPrompt)
+    console.log('[PWA] window.deferredPWAPrompt:', window.deferredPWAPrompt)
+    console.log('[PWA] state prompt:', prompt)
 
     // If prompt available, trigger it immediately
     if (currentPrompt) {
-      console.log("[PWA] Triggering prompt...")
+      console.log('[PWA] Triggering prompt...')
       setIsInstalling(true)
       try {
         // WICHTIG: prompt() muss aufgerufen werden, um den Browser-Dialog zu öffnen
         await currentPrompt.prompt()
-        console.log("[PWA] Prompt shown, waiting for user choice...")
-        
+        console.log('[PWA] Prompt shown, waiting for user choice...')
+
         const { outcome } = await currentPrompt.userChoice
-        console.log("[PWA] User choice:", outcome)
-        
-        if (outcome === "accepted") {
-          console.log("[PWA] Installation accepted")
+        console.log('[PWA] User choice:', outcome)
+
+        if (outcome === 'accepted') {
+          console.log('[PWA] Installation accepted')
           setPrompt(null)
           window.deferredPWAPrompt = null
           setIsInstalled(true)
         } else {
-          console.log("[PWA] Installation dismissed")
+          console.log('[PWA] Installation dismissed')
         }
       } catch (error) {
-        console.error("[PWA] Error triggering prompt:", error)
+        console.error('[PWA] Error triggering prompt:', error)
         // Prompt might be invalid - clear it
         setPrompt(null)
         window.deferredPWAPrompt = null
@@ -136,12 +137,14 @@ export function PWAInstallButton({
     }
 
     // No prompt available - show modal
-    console.warn("[PWA] No prompt available - showing modal")
-    console.warn("[PWA] Possible reasons:")
-    console.warn("[PWA] 1. PWA already installed")
+    console.warn('[PWA] No prompt available - showing modal')
+    console.warn('[PWA] Possible reasons:')
+    console.warn('[PWA] 1. PWA already installed')
     console.warn("[PWA] 2. Browser doesn't support PWA")
-    console.warn("[PWA] 3. beforeinstallprompt event not fired (needs HTTPS + valid manifest + service worker)")
-    console.warn("[PWA] 4. Running in preview/development environment")
+    console.warn(
+      '[PWA] 3. beforeinstallprompt event not fired (needs HTTPS + valid manifest + service worker)'
+    )
+    console.warn('[PWA] 4. Running in preview/development environment')
     setShowModal(true)
   }, [prompt, isIOS])
 
@@ -165,7 +168,11 @@ export function PWAInstallButton({
   const SpinnerIcon = () => (
     <svg className="w-5 h-5 animate-spin" viewBox="0 0 24 24" fill="none">
       <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+      <path
+        className="opacity-75"
+        fill="currentColor"
+        d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
+      />
     </svg>
   )
 
@@ -210,7 +217,7 @@ export function PWAInstallButton({
               <p className="font-medium mb-2">Für iOS (iPhone/iPad):</p>
               <ol className="list-decimal list-inside space-y-1 text-sm text-muted-foreground">
                 <li>Tippen Sie auf das Teilen-Symbol</li>
-                <li>Wählen Sie "Zum Home-Bildschirm"</li>
+                <li>Wählen Sie &quot;Zum Home-Bildschirm&quot;</li>
                 <li>Bestätigen Sie die Installation</li>
               </ol>
             </div>
@@ -221,14 +228,18 @@ export function PWAInstallButton({
               <p className="font-medium mb-2">Für Android/Desktop:</p>
               <ol className="list-decimal list-inside space-y-1 text-sm text-muted-foreground">
                 <li>Tippen Sie auf das Menü (3 Punkte)</li>
-                <li>Wählen Sie "App installieren" oder "Zum Startbildschirm hinzufügen"</li>
+                <li>
+                  Wählen Sie &quot;App installieren&quot; oder &quot;Zum Startbildschirm
+                  hinzufügen&quot;
+                </li>
                 <li>Bestätigen Sie die Installation</li>
               </ol>
             </div>
             <div className="p-3 bg-warning/10 border border-warning rounded-xl text-sm">
               <p className="font-medium text-amber-900">Hinweis</p>
               <p className="text-amber-800 mt-1">
-                Die Installation ist nur auf der Live-Website (my-dispatch.de) möglich. In der Vorschau-Umgebung ist diese Funktion nicht verfügbar.
+                Die Installation ist nur auf der Live-Website (my-dispatch.de) möglich. In der
+                Vorschau-Umgebung ist diese Funktion nicht verfügbar.
               </p>
             </div>
           </div>
@@ -248,7 +259,7 @@ export function PWAInstallButton({
   if (!isMounted) {
     return (
       <button type="button" className={className} disabled>
-        {children || "App installieren"}
+        {children || 'App installieren'}
         {showIcon && <DownloadIcon />}
       </button>
     )
@@ -265,7 +276,7 @@ export function PWAInstallButton({
         onClick={handleInstallClick}
         disabled={isInstalling}
         className={className}
-        title={isInstalled ? "App bereits installiert - Anleitung anzeigen" : "App installieren"}
+        title={isInstalled ? 'App bereits installiert - Anleitung anzeigen' : 'App installieren'}
       >
         {isInstalling ? (
           <>
@@ -274,7 +285,7 @@ export function PWAInstallButton({
           </>
         ) : (
           <>
-            {children || (isInstalled ? "Installationsanleitung" : "App installieren")}
+            {children || (isInstalled ? 'Installationsanleitung' : 'App installieren')}
             {showIcon && <DownloadIcon />}
           </>
         )}

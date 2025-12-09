@@ -20,7 +20,6 @@ export async function GET(request: Request) {
   try {
     // Importiere System-Bot und Quality-Bot dynamisch
     const { SystemBot } = await import('@/lib/ai/bots/system-bot')
-    const { QualityBot: _QualityBot } = await import('@/lib/ai/bots/quality-bot') // Für zukünftige Optimierungen
 
     const systemBot = new SystemBot()
     // const _qualityBot = new QualityBot(); // Für zukünftige Quality-Checks

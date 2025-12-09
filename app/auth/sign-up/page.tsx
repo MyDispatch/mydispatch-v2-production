@@ -1,17 +1,22 @@
-"use client"
+'use client'
 
-import type React from "react"
-import { useState, useEffect } from "react"
-import { useRouter, useSearchParams } from "next/navigation"
-import Link from "next/link"
-import Image from "next/image"
-import { createBrowserClient } from "@/lib/supabase/client"
-import { createSubscription } from "@/app/actions/create-subscription"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Checkbox } from "@/components/ui/checkbox"
-import { Badge } from "@/components/ui/badge"
-import { ArrowLeft, ArrowRight, Loader2, Eye, EyeOff, Plus, Minus, Sparkles } from "lucide-react"
-import { SUBSCRIPTION_PLANS } from "@/lib/subscription"
+import type React from 'react'
+import { useState, useEffect } from 'react'
+import { useRouter, useSearchParams } from 'next/navigation'
+import Link from 'next/link'
+import Image from 'next/image'
+import { createSubscription } from '@/app/actions/create-subscription'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import { Checkbox } from '@/components/ui/checkbox'
+import { Badge } from '@/components/ui/badge'
+import { ArrowLeft, ArrowRight, Loader2, Eye, EyeOff, Plus, Minus, Sparkles } from 'lucide-react'
+import { SUBSCRIPTION_PLANS } from '@/lib/subscription'
 
 // =============================================================================
 // DESIGN-GUIDELINES: Harmonisiert mit Login Seite
@@ -20,11 +25,9 @@ import { SUBSCRIPTION_PLANS } from "@/lib/subscription"
 // - Gleiche Typografie und Icon-Styles
 // =============================================================================
 
-const supabase = createBrowserClient()
-
 function CheckIcon({ className }: { className?: string }) {
   return (
-    <svg className={className || "h-4 w-4"} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <svg className={className || 'h-4 w-4'} fill="none" stroke="currentColor" viewBox="0 0 24 24">
       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
     </svg>
   )
@@ -33,11 +36,11 @@ function CheckIcon({ className }: { className?: string }) {
 export default function SignUpPage() {
   const router = useRouter()
   const searchParams = useSearchParams()
-  const canceled = searchParams.get("canceled")
+  const canceled = searchParams.get('canceled')
 
   const [step, setStep] = useState(1)
   const totalSteps = 4
-  const stepTitles = ["Zugangsdaten", "Persönliche Daten", "Unternehmen", "Tarif wählen"]
+  const stepTitles = ['Zugangsdaten', 'Persönliche Daten', 'Unternehmen', 'Tarif wählen']
 
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -46,34 +49,34 @@ export default function SignUpPage() {
 
   const [formData, setFormData] = useState({
     // Step 1: Zugangsdaten
-    email: "",
-    password: "",
-    confirmPassword: "",
+    email: '',
+    password: '',
+    confirmPassword: '',
     // Step 2: Persönliche Daten
-    salutation: "",
-    title: "",
-    firstName: "",
-    lastName: "",
+    salutation: '',
+    title: '',
+    firstName: '',
+    lastName: '',
     // Step 3: Unternehmen
-    companyName: "",
-    address: "",
-    zip: "",
-    city: "",
-    country: "Deutschland",
-    vatId: "",
-    taxNumber: "",
+    companyName: '',
+    address: '',
+    zip: '',
+    city: '',
+    country: 'Deutschland',
+    vatId: '',
+    taxNumber: '',
     isSmallBusiness: false,
     // Step 4: Tarif
-    plan: "starter" as "starter" | "business" | "enterprise",
-    billingInterval: "monthly" as "monthly" | "yearly",
+    plan: 'starter' as 'starter' | 'business' | 'enterprise',
+    billingInterval: 'monthly' as 'monthly' | 'yearly',
     addOnQuantity: 0,
     acceptTerms: false,
     acceptPrivacy: false,
   })
 
   useEffect(() => {
-    if (canceled === "true") {
-      setError("Zahlung wurde abgebrochen. Bitte versuchen Sie es erneut.")
+    if (canceled === 'true') {
+      setError('Zahlung wurde abgebrochen. Bitte versuchen Sie es erneut.')
     }
   }, [canceled])
 
@@ -86,40 +89,40 @@ export default function SignUpPage() {
 
     if (step === 1) {
       if (!formData.email || !formData.password || !formData.confirmPassword) {
-        setError("Bitte füllen Sie alle Pflichtfelder aus")
+        setError('Bitte füllen Sie alle Pflichtfelder aus')
         return false
       }
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
-        setError("Bitte geben Sie eine gültige E-Mail-Adresse ein")
+        setError('Bitte geben Sie eine gültige E-Mail-Adresse ein')
         return false
       }
       if (formData.password.length < 8) {
-        setError("Das Passwort muss mindestens 8 Zeichen lang sein")
+        setError('Das Passwort muss mindestens 8 Zeichen lang sein')
         return false
       }
       if (formData.password !== formData.confirmPassword) {
-        setError("Die Passwörter stimmen nicht überein")
+        setError('Die Passwörter stimmen nicht überein')
         return false
       }
     }
 
     if (step === 2) {
       if (!formData.salutation || !formData.firstName || !formData.lastName) {
-        setError("Bitte füllen Sie alle Pflichtfelder aus")
+        setError('Bitte füllen Sie alle Pflichtfelder aus')
         return false
       }
     }
 
     if (step === 3) {
       if (!formData.companyName || !formData.address || !formData.zip || !formData.city) {
-        setError("Bitte füllen Sie alle Pflichtfelder aus")
+        setError('Bitte füllen Sie alle Pflichtfelder aus')
         return false
       }
     }
 
     if (step === 4) {
       if (!formData.acceptTerms || !formData.acceptPrivacy) {
-        setError("Bitte akzeptieren Sie die AGB und Datenschutzbestimmungen")
+        setError('Bitte akzeptieren Sie die AGB und Datenschutzbestimmungen')
         return false
       }
     }
@@ -167,12 +170,12 @@ export default function SignUpPage() {
       if (result.success && result.checkoutUrl) {
         window.location.href = result.checkoutUrl
       } else if (result.redirectToContact) {
-        router.push("/kontakt?subject=enterprise")
+        router.push('/kontakt?subject=enterprise')
       } else {
-        setError(result.error || "Ein Fehler ist aufgetreten")
+        setError(result.error || 'Ein Fehler ist aufgetreten')
       }
-    } catch (err) {
-      setError("Ein unerwarteter Fehler ist aufgetreten")
+    } catch (_err) {
+      setError('Ein unerwarteter Fehler ist aufgetreten')
     } finally {
       setIsLoading(false)
     }
@@ -182,7 +185,7 @@ export default function SignUpPage() {
     const plan = SUBSCRIPTION_PLANS[formData.plan]
     if (!plan) return { basePrice: 0, addOnPrice: 0, total: 0 }
 
-    const basePrice = formData.billingInterval === "yearly" ? plan.yearlyPrice : plan.monthlyPrice
+    const basePrice = formData.billingInterval === 'yearly' ? plan.yearlyPrice : plan.monthlyPrice
     const addOnPrice = formData.addOnQuantity * 10
     const total = basePrice + addOnPrice
 
@@ -219,7 +222,9 @@ export default function SignUpPage() {
               </div>
               <div>
                 <p className="font-medium">Sofort einsatzbereit</p>
-                <p className="text-primary-foreground/60 text-sm">Nach Registrierung direkt loslegen</p>
+                <p className="text-primary-foreground/60 text-sm">
+                  Nach Registrierung direkt loslegen
+                </p>
               </div>
             </div>
 
@@ -229,7 +234,9 @@ export default function SignUpPage() {
               </div>
               <div>
                 <p className="font-medium">Schnelle Einrichtung</p>
-                <p className="text-primary-foreground/60 text-sm">In weniger als 5 Minuten einsatzbereit</p>
+                <p className="text-primary-foreground/60 text-sm">
+                  In weniger als 5 Minuten einsatzbereit
+                </p>
               </div>
             </div>
 
@@ -239,7 +246,9 @@ export default function SignUpPage() {
               </div>
               <div>
                 <p className="font-medium">100% DSGVO-konform</p>
-                <p className="text-primary-foreground/60 text-sm">Hosting in Deutschland, Ihre Daten sind sicher</p>
+                <p className="text-primary-foreground/60 text-sm">
+                  Hosting in Deutschland, Ihre Daten sind sicher
+                </p>
               </div>
             </div>
           </div>
@@ -294,14 +303,16 @@ export default function SignUpPage() {
                   <div key={stepNum} className="flex items-center">
                     {/* Step Circle */}
                     <div className="relative">
-                      {isActive && <div className="absolute inset-0 -m-1 rounded-full border-2 border-primary" />}
+                      {isActive && (
+                        <div className="absolute inset-0 -m-1 rounded-full border-2 border-primary" />
+                      )}
                       <div
                         className={`w-8 h-8 sm:w-10 sm:h-10 rounded-full flex items-center justify-center text-sm sm:text-base font-semibold transition-all ${
                           isActive
-                            ? "bg-primary text-primary-foreground"
+                            ? 'bg-primary text-primary-foreground'
                             : isCompleted
-                              ? "bg-primary text-primary-foreground"
-                              : "bg-muted text-muted-foreground"
+                            ? 'bg-primary text-primary-foreground'
+                            : 'bg-muted text-muted-foreground'
                         }`}
                       >
                         {stepNum}
@@ -309,7 +320,11 @@ export default function SignUpPage() {
                     </div>
                     {/* Connector Line */}
                     {stepNum < totalSteps && (
-                      <div className={`w-6 sm:w-10 h-0.5 mx-1 sm:mx-2 ${stepNum < step ? "bg-primary" : "bg-muted"}`} />
+                      <div
+                        className={`w-6 sm:w-10 h-0.5 mx-1 sm:mx-2 ${
+                          stepNum < step ? 'bg-primary' : 'bg-muted'
+                        }`}
+                      />
                     )}
                   </div>
                 )
@@ -336,7 +351,10 @@ export default function SignUpPage() {
               {step === 1 && (
                 <div className="space-y-4">
                   <div>
-                    <label htmlFor="email" className="block text-sm font-medium text-foreground mb-1.5">
+                    <label
+                      htmlFor="email"
+                      className="block text-sm font-medium text-foreground mb-1.5"
+                    >
                       E-Mail Adresse *
                     </label>
                     <input
@@ -345,23 +363,26 @@ export default function SignUpPage() {
                       placeholder="ihre@email.de"
                       required
                       value={formData.email}
-                      onChange={(e) => updateForm("email", e.target.value)}
+                      onChange={(e) => updateForm('email', e.target.value)}
                       className="w-full px-3 py-2.5 border border-input rounded-xl bg-background focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent text-sm"
                     />
                   </div>
 
                   <div>
-                    <label htmlFor="password" className="block text-sm font-medium text-foreground mb-1.5">
+                    <label
+                      htmlFor="password"
+                      className="block text-sm font-medium text-foreground mb-1.5"
+                    >
                       Passwort *
                     </label>
                     <div className="relative">
                       <input
                         id="password"
-                        type={showPassword ? "text" : "password"}
+                        type={showPassword ? 'text' : 'password'}
                         placeholder="Mindestens 8 Zeichen"
                         required
                         value={formData.password}
-                        onChange={(e) => updateForm("password", e.target.value)}
+                        onChange={(e) => updateForm('password', e.target.value)}
                         className="w-full px-3 py-2.5 pr-10 border border-input rounded-xl bg-background focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent text-sm"
                       />
                       <button
@@ -369,23 +390,30 @@ export default function SignUpPage() {
                         onClick={() => setShowPassword(!showPassword)}
                         className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
                       >
-                        {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                        {showPassword ? (
+                          <EyeOff className="h-4 w-4" />
+                        ) : (
+                          <Eye className="h-4 w-4" />
+                        )}
                       </button>
                     </div>
                   </div>
 
                   <div>
-                    <label htmlFor="confirmPassword" className="block text-sm font-medium text-foreground mb-1.5">
+                    <label
+                      htmlFor="confirmPassword"
+                      className="block text-sm font-medium text-foreground mb-1.5"
+                    >
                       Passwort bestätigen *
                     </label>
                     <div className="relative">
                       <input
                         id="confirmPassword"
-                        type={showConfirmPassword ? "text" : "password"}
+                        type={showConfirmPassword ? 'text' : 'password'}
                         placeholder="Passwort wiederholen"
                         required
                         value={formData.confirmPassword}
-                        onChange={(e) => updateForm("confirmPassword", e.target.value)}
+                        onChange={(e) => updateForm('confirmPassword', e.target.value)}
                         className="w-full px-3 py-2.5 pr-10 border border-input rounded-xl bg-background focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent text-sm"
                       />
                       <button
@@ -393,7 +421,11 @@ export default function SignUpPage() {
                         onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                         className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
                       >
-                        {showConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                        {showConfirmPassword ? (
+                          <EyeOff className="h-4 w-4" />
+                        ) : (
+                          <Eye className="h-4 w-4" />
+                        )}
                       </button>
                     </div>
                   </div>
@@ -405,10 +437,16 @@ export default function SignUpPage() {
                 <div className="space-y-4">
                   <div className="grid grid-cols-2 gap-5">
                     <div>
-                      <label htmlFor="salutation" className="block text-sm font-medium text-foreground mb-1.5">
+                      <label
+                        htmlFor="salutation"
+                        className="block text-sm font-medium text-foreground mb-1.5"
+                      >
                         Anrede *
                       </label>
-                      <Select value={formData.salutation} onValueChange={(v) => updateForm("salutation", v)}>
+                      <Select
+                        value={formData.salutation}
+                        onValueChange={(v) => updateForm('salutation', v)}
+                      >
                         <SelectTrigger>
                           <SelectValue placeholder="Wählen..." />
                         </SelectTrigger>
@@ -420,10 +458,13 @@ export default function SignUpPage() {
                       </Select>
                     </div>
                     <div>
-                      <label htmlFor="title" className="block text-sm font-medium text-foreground mb-1.5">
+                      <label
+                        htmlFor="title"
+                        className="block text-sm font-medium text-foreground mb-1.5"
+                      >
                         Titel
                       </label>
-                      <Select value={formData.title} onValueChange={(v) => updateForm("title", v)}>
+                      <Select value={formData.title} onValueChange={(v) => updateForm('title', v)}>
                         <SelectTrigger>
                           <SelectValue placeholder="Optional" />
                         </SelectTrigger>
@@ -438,7 +479,10 @@ export default function SignUpPage() {
                   </div>
 
                   <div>
-                    <label htmlFor="firstName" className="block text-sm font-medium text-foreground mb-1.5">
+                    <label
+                      htmlFor="firstName"
+                      className="block text-sm font-medium text-foreground mb-1.5"
+                    >
                       Vorname *
                     </label>
                     <input
@@ -447,13 +491,16 @@ export default function SignUpPage() {
                       placeholder="Max"
                       required
                       value={formData.firstName}
-                      onChange={(e) => updateForm("firstName", e.target.value)}
+                      onChange={(e) => updateForm('firstName', e.target.value)}
                       className="w-full px-3 py-2.5 border border-input rounded-xl bg-background focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent text-sm"
                     />
                   </div>
 
                   <div>
-                    <label htmlFor="lastName" className="block text-sm font-medium text-foreground mb-1.5">
+                    <label
+                      htmlFor="lastName"
+                      className="block text-sm font-medium text-foreground mb-1.5"
+                    >
                       Nachname *
                     </label>
                     <input
@@ -462,7 +509,7 @@ export default function SignUpPage() {
                       placeholder="Mustermann"
                       required
                       value={formData.lastName}
-                      onChange={(e) => updateForm("lastName", e.target.value)}
+                      onChange={(e) => updateForm('lastName', e.target.value)}
                       className="w-full px-3 py-2.5 border border-input rounded-xl bg-background focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent text-sm"
                     />
                   </div>
@@ -473,7 +520,10 @@ export default function SignUpPage() {
               {step === 3 && (
                 <div className="space-y-4">
                   <div>
-                    <label htmlFor="companyName" className="block text-sm font-medium text-foreground mb-1.5">
+                    <label
+                      htmlFor="companyName"
+                      className="block text-sm font-medium text-foreground mb-1.5"
+                    >
                       Firmenname *
                     </label>
                     <input
@@ -482,13 +532,16 @@ export default function SignUpPage() {
                       placeholder="Muster GmbH"
                       required
                       value={formData.companyName}
-                      onChange={(e) => updateForm("companyName", e.target.value)}
+                      onChange={(e) => updateForm('companyName', e.target.value)}
                       className="w-full px-3 py-2.5 border border-input rounded-xl bg-background focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent text-sm"
                     />
                   </div>
 
                   <div>
-                    <label htmlFor="address" className="block text-sm font-medium text-foreground mb-1.5">
+                    <label
+                      htmlFor="address"
+                      className="block text-sm font-medium text-foreground mb-1.5"
+                    >
                       Straße und Hausnummer *
                     </label>
                     <input
@@ -497,14 +550,17 @@ export default function SignUpPage() {
                       placeholder="Musterstraße 123"
                       required
                       value={formData.address}
-                      onChange={(e) => updateForm("address", e.target.value)}
+                      onChange={(e) => updateForm('address', e.target.value)}
                       className="w-full px-3 py-2.5 border border-input rounded-xl bg-background focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent text-sm"
                     />
                   </div>
 
                   <div className="grid grid-cols-3 gap-5">
                     <div>
-                      <label htmlFor="zip" className="block text-sm font-medium text-foreground mb-1.5">
+                      <label
+                        htmlFor="zip"
+                        className="block text-sm font-medium text-foreground mb-1.5"
+                      >
                         PLZ *
                       </label>
                       <input
@@ -513,12 +569,15 @@ export default function SignUpPage() {
                         placeholder="12345"
                         required
                         value={formData.zip}
-                        onChange={(e) => updateForm("zip", e.target.value)}
+                        onChange={(e) => updateForm('zip', e.target.value)}
                         className="w-full px-3 py-2.5 border border-input rounded-xl bg-background focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent text-sm"
                       />
                     </div>
                     <div className="col-span-2">
-                      <label htmlFor="city" className="block text-sm font-medium text-foreground mb-1.5">
+                      <label
+                        htmlFor="city"
+                        className="block text-sm font-medium text-foreground mb-1.5"
+                      >
                         Stadt *
                       </label>
                       <input
@@ -527,17 +586,23 @@ export default function SignUpPage() {
                         placeholder="Berlin"
                         required
                         value={formData.city}
-                        onChange={(e) => updateForm("city", e.target.value)}
+                        onChange={(e) => updateForm('city', e.target.value)}
                         className="w-full px-3 py-2.5 border border-input rounded-xl bg-background focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent text-sm"
                       />
                     </div>
                   </div>
 
                   <div>
-                    <label htmlFor="country" className="block text-sm font-medium text-foreground mb-1.5">
+                    <label
+                      htmlFor="country"
+                      className="block text-sm font-medium text-foreground mb-1.5"
+                    >
                       Land *
                     </label>
-                    <Select value={formData.country} onValueChange={(v) => updateForm("country", v)}>
+                    <Select
+                      value={formData.country}
+                      onValueChange={(v) => updateForm('country', v)}
+                    >
                       <SelectTrigger>
                         <SelectValue />
                       </SelectTrigger>
@@ -550,7 +615,10 @@ export default function SignUpPage() {
                   </div>
 
                   <div>
-                    <label htmlFor="vatId" className="block text-sm font-medium text-foreground mb-1.5">
+                    <label
+                      htmlFor="vatId"
+                      className="block text-sm font-medium text-foreground mb-1.5"
+                    >
                       USt-IdNr. (optional)
                     </label>
                     <input
@@ -558,7 +626,7 @@ export default function SignUpPage() {
                       type="text"
                       placeholder="DE123456789"
                       value={formData.vatId}
-                      onChange={(e) => updateForm("vatId", e.target.value.toUpperCase())}
+                      onChange={(e) => updateForm('vatId', e.target.value.toUpperCase())}
                       className="w-full px-3 py-2.5 border border-input rounded-xl bg-background focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent text-sm"
                     />
                   </div>
@@ -567,7 +635,7 @@ export default function SignUpPage() {
                     <Checkbox
                       id="isSmallBusiness"
                       checked={formData.isSmallBusiness}
-                      onCheckedChange={(checked) => updateForm("isSmallBusiness", !!checked)}
+                      onCheckedChange={(checked) => updateForm('isSmallBusiness', !!checked)}
                     />
                     <label htmlFor="isSmallBusiness" className="text-sm font-normal cursor-pointer">
                       Kleinunternehmerregelung nach §19 UStG
@@ -583,22 +651,22 @@ export default function SignUpPage() {
                   <div className="flex gap-2 p-1 bg-muted rounded-xl">
                     <button
                       type="button"
-                      onClick={() => updateForm("billingInterval", "monthly")}
+                      onClick={() => updateForm('billingInterval', 'monthly')}
                       className={`flex-1 py-2 px-4 rounded-xl text-sm font-medium transition-all ${
-                        formData.billingInterval === "monthly"
-                          ? "bg-background shadow text-foreground"
-                          : "text-muted-foreground hover:text-foreground"
+                        formData.billingInterval === 'monthly'
+                          ? 'bg-background shadow text-foreground'
+                          : 'text-muted-foreground hover:text-foreground'
                       }`}
                     >
                       Monatlich
                     </button>
                     <button
                       type="button"
-                      onClick={() => updateForm("billingInterval", "yearly")}
+                      onClick={() => updateForm('billingInterval', 'yearly')}
                       className={`flex-1 py-2 px-4 rounded-xl text-sm font-medium transition-all ${
-                        formData.billingInterval === "yearly"
-                          ? "bg-background shadow text-foreground"
-                          : "text-muted-foreground hover:text-foreground"
+                        formData.billingInterval === 'yearly'
+                          ? 'bg-background shadow text-foreground'
+                          : 'text-muted-foreground hover:text-foreground'
                       }`}
                     >
                       Jährlich
@@ -612,21 +680,23 @@ export default function SignUpPage() {
                   <div className="space-y-3">
                     {/* Starter Plan */}
                     <div
-                      onClick={() => updateForm("plan", "starter")}
+                      onClick={() => updateForm('plan', 'starter')}
                       className={`p-4 border rounded-xl cursor-pointer transition-all ${
-                        formData.plan === "starter"
-                          ? "border-primary bg-primary/5 ring-2 ring-primary/20"
-                          : "border-border hover:border-primary/50"
+                        formData.plan === 'starter'
+                          ? 'border-primary bg-primary/5 ring-2 ring-primary/20'
+                          : 'border-border hover:border-primary/50'
                       }`}
                     >
                       <div className="flex items-center justify-between">
                         <div>
                           <h3 className="font-semibold">Starter</h3>
-                          <p className="text-sm text-muted-foreground">Bis zu 3 Fahrer & 3 Fahrzeuge</p>
+                          <p className="text-sm text-muted-foreground">
+                            Bis zu 3 Fahrer & 3 Fahrzeuge
+                          </p>
                         </div>
                         <div className="text-right">
                           <div className="text-2xl font-bold">
-                            {formData.billingInterval === "yearly" ? "31,20" : "39"}€
+                            {formData.billingInterval === 'yearly' ? '31,20' : '39'}€
                           </div>
                           <div className="text-xs text-muted-foreground">/Monat</div>
                         </div>
@@ -635,11 +705,11 @@ export default function SignUpPage() {
 
                     {/* Business Plan */}
                     <div
-                      onClick={() => updateForm("plan", "business")}
+                      onClick={() => updateForm('plan', 'business')}
                       className={`p-4 border rounded-xl cursor-pointer transition-all relative ${
-                        formData.plan === "business"
-                          ? "border-primary bg-primary/5 ring-2 ring-primary/20"
-                          : "border-border hover:border-primary/50"
+                        formData.plan === 'business'
+                          ? 'border-primary bg-primary/5 ring-2 ring-primary/20'
+                          : 'border-border hover:border-primary/50'
                       }`}
                     >
                       <Badge className="absolute -top-2 right-4 bg-primary">
@@ -649,11 +719,13 @@ export default function SignUpPage() {
                       <div className="flex items-center justify-between">
                         <div>
                           <h3 className="font-semibold">Business</h3>
-                          <p className="text-sm text-muted-foreground">Unbegrenzte Fahrer & Fahrzeuge</p>
+                          <p className="text-sm text-muted-foreground">
+                            Unbegrenzte Fahrer & Fahrzeuge
+                          </p>
                         </div>
                         <div className="text-right">
                           <div className="text-2xl font-bold">
-                            {formData.billingInterval === "yearly" ? "79,20" : "99"}€
+                            {formData.billingInterval === 'yearly' ? '79,20' : '99'}€
                           </div>
                           <div className="text-xs text-muted-foreground">/Monat</div>
                         </div>
@@ -662,26 +734,32 @@ export default function SignUpPage() {
                   </div>
 
                   {/* Add-On for Starter */}
-                  {formData.plan === "starter" && (
+                  {formData.plan === 'starter' && (
                     <div className="p-4 bg-muted/50 rounded-xl">
                       <div className="flex items-center justify-between mb-2">
                         <div>
                           <h4 className="font-medium text-sm">Erweiterung</h4>
-                          <p className="text-xs text-muted-foreground">+1 Fahrer & +1 Fahrzeug für 10€/Monat</p>
+                          <p className="text-xs text-muted-foreground">
+                            +1 Fahrer & +1 Fahrzeug für 10€/Monat
+                          </p>
                         </div>
                         <div className="flex items-center gap-2">
                           <button
                             type="button"
-                            onClick={() => updateForm("addOnQuantity", Math.max(0, formData.addOnQuantity - 1))}
+                            onClick={() =>
+                              updateForm('addOnQuantity', Math.max(0, formData.addOnQuantity - 1))
+                            }
                             disabled={formData.addOnQuantity === 0}
                             className="h-8 w-8 rounded-xl border border-input bg-background flex items-center justify-center hover:bg-muted disabled:opacity-50"
                           >
                             <Minus className="h-4 w-4" />
                           </button>
-                          <span className="w-8 text-center font-medium">{formData.addOnQuantity}</span>
+                          <span className="w-8 text-center font-medium">
+                            {formData.addOnQuantity}
+                          </span>
                           <button
                             type="button"
-                            onClick={() => updateForm("addOnQuantity", formData.addOnQuantity + 1)}
+                            onClick={() => updateForm('addOnQuantity', formData.addOnQuantity + 1)}
                             className="h-8 w-8 rounded-xl border border-input bg-background flex items-center justify-center hover:bg-muted"
                           >
                             <Plus className="h-4 w-4" />
@@ -715,15 +793,22 @@ export default function SignUpPage() {
                       <Checkbox
                         id="acceptTerms"
                         checked={formData.acceptTerms}
-                        onCheckedChange={(checked) => updateForm("acceptTerms", !!checked)}
+                        onCheckedChange={(checked) => updateForm('acceptTerms', !!checked)}
                       />
-                      <label htmlFor="acceptTerms" className="text-sm font-normal cursor-pointer leading-tight">
-                        Ich akzeptiere die{" "}
+                      <label
+                        htmlFor="acceptTerms"
+                        className="text-sm font-normal cursor-pointer leading-tight"
+                      >
+                        Ich akzeptiere die{' '}
                         <Link href="/agb" className="text-primary hover:underline" target="_blank">
                           AGB
-                        </Link>{" "}
-                        und{" "}
-                        <Link href="/nutzungsbedingungen" className="text-primary hover:underline" target="_blank">
+                        </Link>{' '}
+                        und{' '}
+                        <Link
+                          href="/nutzungsbedingungen"
+                          className="text-primary hover:underline"
+                          target="_blank"
+                        >
                           Nutzungsbedingungen
                         </Link>
                         *
@@ -733,13 +818,20 @@ export default function SignUpPage() {
                       <Checkbox
                         id="acceptPrivacy"
                         checked={formData.acceptPrivacy}
-                        onCheckedChange={(checked) => updateForm("acceptPrivacy", !!checked)}
+                        onCheckedChange={(checked) => updateForm('acceptPrivacy', !!checked)}
                       />
-                      <label htmlFor="acceptPrivacy" className="text-sm font-normal cursor-pointer leading-tight">
-                        Ich habe die{" "}
-                        <Link href="/datenschutz" className="text-primary hover:underline" target="_blank">
+                      <label
+                        htmlFor="acceptPrivacy"
+                        className="text-sm font-normal cursor-pointer leading-tight"
+                      >
+                        Ich habe die{' '}
+                        <Link
+                          href="/datenschutz"
+                          className="text-primary hover:underline"
+                          target="_blank"
+                        >
                           Datenschutzerklärung
-                        </Link>{" "}
+                        </Link>{' '}
                         gelesen und akzeptiere diese *
                       </label>
                     </div>
@@ -780,7 +872,7 @@ export default function SignUpPage() {
                         Wird verarbeitet...
                       </>
                     ) : (
-                      "Zur Zahlung"
+                      'Zur Zahlung'
                     )}
                   </button>
                 )}
@@ -789,7 +881,7 @@ export default function SignUpPage() {
           </div>
 
           <p className="mt-6 text-center text-sm text-muted-foreground">
-            Bereits ein Konto?{" "}
+            Bereits ein Konto?{' '}
             <Link href="/auth/login" className="text-primary font-medium hover:underline">
               Jetzt anmelden
             </Link>

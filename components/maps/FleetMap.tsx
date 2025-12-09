@@ -1,17 +1,17 @@
-"use client"
+'use client'
 
-import { useEffect, useRef, useState } from "react"
-import { MAP_STYLES, VEHICLE_MARKER_COLORS } from "@/lib/google-maps/config"
-import { MapPin, Car, Loader2 } from "lucide-react"
+import { useEffect, useRef, useState, useCallback } from 'react'
+import { MAP_STYLES, VEHICLE_MARKER_COLORS } from '@/lib/google-maps/config'
+import { MapPin, Car, Loader2 } from 'lucide-react'
 
-const GOOGLE_MAPS_API_KEY = "AIzaSyBHoar8mdasmJ7jpbv5HCudrI5Jnt9H6A8"
+const GOOGLE_MAPS_API_KEY = 'AIzaSyBHoar8mdasmJ7jpbv5HCudrI5Jnt9H6A8'
 
 interface Vehicle {
   id: string
   licensePlate: string
   make?: string
   model?: string
-  status: "available" | "busy" | "offline" | "maintenance"
+  status: 'available' | 'busy' | 'offline' | 'maintenance'
   location?: {
     lat: number
     lng: number
@@ -38,7 +38,10 @@ declare global {
 function MapFallback({
   vehicles,
   onVehicleClick,
-}: { vehicles: Vehicle[]; onVehicleClick?: (vehicle: Vehicle) => void }) {
+}: {
+  vehicles: Vehicle[]
+  onVehicleClick?: (vehicle: Vehicle) => void
+}) {
   return (
     <div className="w-full h-full min-h-[400px] bg-muted/30 flex flex-col">
       {/* Vehicle list as fallback */}
@@ -57,29 +60,31 @@ function MapFallback({
                   </div>
                   <div>
                     <p className="text-sm font-medium">{vehicle.licensePlate}</p>
-                    {vehicle.driverName && <p className="text-xs text-muted-foreground">{vehicle.driverName}</p>}
+                    {vehicle.driverName && (
+                      <p className="text-xs text-muted-foreground">{vehicle.driverName}</p>
+                    )}
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
                   <span
                     className={`w-2 h-2 rounded-full ${
-                      vehicle.status === "available"
-                        ? "bg-success"
-                        : vehicle.status === "busy"
-                          ? "bg-warning"
-                          : vehicle.status === "maintenance"
-                            ? "bg-destructive"
-                            : "bg-muted-foreground"
+                      vehicle.status === 'available'
+                        ? 'bg-success'
+                        : vehicle.status === 'busy'
+                        ? 'bg-warning'
+                        : vehicle.status === 'maintenance'
+                        ? 'bg-destructive'
+                        : 'bg-muted-foreground'
                     }`}
                   />
                   <span className="text-xs text-muted-foreground capitalize">
-                    {vehicle.status === "available"
-                      ? "Frei"
-                      : vehicle.status === "busy"
-                        ? "Besetzt"
-                        : vehicle.status === "maintenance"
-                          ? "Wartung"
-                          : "Offline"}
+                    {vehicle.status === 'available'
+                      ? 'Frei'
+                      : vehicle.status === 'busy'
+                      ? 'Besetzt'
+                      : vehicle.status === 'maintenance'
+                      ? 'Wartung'
+                      : 'Offline'}
                   </span>
                   {vehicle.location && <MapPin className="w-3 h-3 text-muted-foreground" />}
                 </div>
@@ -122,7 +127,7 @@ function MapFallback({
 export function FleetMap({
   vehicles,
   onVehicleClick,
-  className = "",
+  className = '',
   showTraffic = true,
   darkMode = false,
   apiKey: propApiKey,
@@ -138,31 +143,54 @@ export function FleetMap({
   const apiKey = propApiKey || GOOGLE_MAPS_API_KEY
 
   // Load Google Maps script
+  const createVehicleIcon = useCallback((status: Vehicle['status']) => {
+    const color = VEHICLE_MARKER_COLORS[status] || VEHICLE_MARKER_COLORS.offline
+
+    return {
+      path: 'M12 2C7.58 2 4 5.58 4 10c0 5.25 8 13 8 13s8-7.75 8-13c0-4.42-3.58-8-8-8zm0 11c-1.66 0-3-1.34-3-3s1.34-3 3-3 3 1.34 3 3-1.34 3-3 3z',
+      fillColor: color,
+      fillOpacity: 1,
+      strokeColor: '#ffffff',
+      strokeWeight: 2,
+      scale: 1.5,
+      anchor: new window.google.maps.Point(12, 24),
+    }
+  }, [])
   useEffect(() => {
     if (window.google?.maps) {
-      setIsLoaded(true)
+      if (!isLoaded) {
+        const timer = window.setTimeout(() => setIsLoaded(true))
+        return () => window.clearTimeout(timer)
+      }
       return
     }
 
-    const script = document.createElement("script")
+    let mounted = true
+    const script = document.createElement('script')
     script.src = `https://maps.googleapis.com/maps/api/js?key=${apiKey}&libraries=places,geometry,drawing&language=de&callback=initFleetMap`
     script.async = true
     script.defer = true
 
     script.onerror = () => {
-      setLoadError(true)
+      if (mounted) {
+        setLoadError(true)
+      }
     }
 
     window.initFleetMap = () => {
-      setIsLoaded(true)
+      if (mounted) {
+        setIsLoaded(true)
+      }
     }
 
     document.head.appendChild(script)
 
     return () => {
+      mounted = false
       window.initFleetMap = undefined as unknown as () => void
+      document.head.removeChild(script)
     }
-  }, [apiKey])
+  }, [apiKey, isLoaded])
 
   // Initialize map
   useEffect(() => {
@@ -187,8 +215,8 @@ export function FleetMap({
         trafficLayerRef.current.setMap(mapInstanceRef.current)
       }
     } catch (err) {
-      console.error("[v0] Error initializing Google Maps:", err)
-      setLoadError(true)
+      console.error('[v0] Error initializing Google Maps:', err)
+      window.setTimeout(() => setLoadError(true))
     }
   }, [isLoaded, darkMode, showTraffic, loadError])
 
@@ -224,10 +252,10 @@ export function FleetMap({
           position,
           map: mapInstanceRef.current,
           icon: createVehicleIcon(vehicle.status),
-          title: `${vehicle.licensePlate} - ${vehicle.driverName || "Kein Fahrer"}`,
+          title: `${vehicle.licensePlate} - ${vehicle.driverName || 'Kein Fahrer'}`,
         })
 
-        marker.addListener("click", () => {
+        marker.addListener('click', () => {
           setSelectedVehicle(vehicle)
           onVehicleClick?.(vehicle)
         })
@@ -239,28 +267,14 @@ export function FleetMap({
     if (hasValidLocations && vehicles.length > 0) {
       mapInstanceRef.current.fitBounds(bounds)
 
-      const listener = window.google.maps.event.addListener(mapInstanceRef.current, "idle", () => {
+      const listener = window.google.maps.event.addListener(mapInstanceRef.current, 'idle', () => {
         if (mapInstanceRef.current.getZoom() > 15) {
           mapInstanceRef.current.setZoom(15)
         }
         window.google.maps.event.removeListener(listener)
       })
     }
-  }, [isLoaded, vehicles, onVehicleClick, loadError])
-
-  function createVehicleIcon(status: Vehicle["status"]) {
-    const color = VEHICLE_MARKER_COLORS[status] || VEHICLE_MARKER_COLORS.offline
-
-    return {
-      path: "M12 2C7.58 2 4 5.58 4 10c0 5.25 8 13 8 13s8-7.75 8-13c0-4.42-3.58-8-8-8zm0 11c-1.66 0-3-1.34-3-3s1.34-3 3-3 3 1.34 3 3-1.34 3-3 3z",
-      fillColor: color,
-      fillOpacity: 1,
-      strokeColor: "#ffffff",
-      strokeWeight: 2,
-      scale: 1.5,
-      anchor: new window.google.maps.Point(12, 24),
-    }
-  }
+  }, [isLoaded, vehicles, onVehicleClick, loadError, createVehicleIcon])
 
   if (loadError) {
     return (
@@ -291,19 +305,31 @@ export function FleetMap({
           <div className="font-medium mb-2">Fahrzeugstatus</div>
           <div className="space-y-1">
             <div className="flex items-center gap-2">
-              <div className="w-3 h-3 rounded-full" style={{ backgroundColor: VEHICLE_MARKER_COLORS.available }} />
+              <div
+                className="w-3 h-3 rounded-full"
+                style={{ backgroundColor: VEHICLE_MARKER_COLORS.available }}
+              />
               <span>Verfuegbar</span>
             </div>
             <div className="flex items-center gap-2">
-              <div className="w-3 h-3 rounded-full" style={{ backgroundColor: VEHICLE_MARKER_COLORS.busy }} />
+              <div
+                className="w-3 h-3 rounded-full"
+                style={{ backgroundColor: VEHICLE_MARKER_COLORS.busy }}
+              />
               <span>Im Einsatz</span>
             </div>
             <div className="flex items-center gap-2">
-              <div className="w-3 h-3 rounded-full" style={{ backgroundColor: VEHICLE_MARKER_COLORS.offline }} />
+              <div
+                className="w-3 h-3 rounded-full"
+                style={{ backgroundColor: VEHICLE_MARKER_COLORS.offline }}
+              />
               <span>Offline</span>
             </div>
             <div className="flex items-center gap-2">
-              <div className="w-3 h-3 rounded-full" style={{ backgroundColor: VEHICLE_MARKER_COLORS.maintenance }} />
+              <div
+                className="w-3 h-3 rounded-full"
+                style={{ backgroundColor: VEHICLE_MARKER_COLORS.maintenance }}
+              />
               <span>Wartung</span>
             </div>
           </div>
@@ -315,9 +341,17 @@ export function FleetMap({
         <div className="absolute top-4 right-4 bg-background/90 backdrop-blur-sm rounded-xl p-4 max-w-xs">
           <div className="flex items-center justify-between mb-2">
             <span className="font-bold">{selectedVehicle.licensePlate}</span>
-            <button onClick={() => setSelectedVehicle(null)} className="p-1 hover:bg-accent rounded">
+            <button
+              onClick={() => setSelectedVehicle(null)}
+              className="p-1 hover:bg-accent rounded"
+            >
               <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M6 18L18 6M6 6l12 12"
+                />
               </svg>
             </button>
           </div>
@@ -326,7 +360,9 @@ export function FleetMap({
               {selectedVehicle.make} {selectedVehicle.model}
             </div>
           )}
-          {selectedVehicle.driverName && <div className="text-sm">Fahrer: {selectedVehicle.driverName}</div>}
+          {selectedVehicle.driverName && (
+            <div className="text-sm">Fahrer: {selectedVehicle.driverName}</div>
+          )}
           <div className="mt-2 flex items-center gap-2">
             <div
               className="w-2 h-2 rounded-full"

@@ -397,6 +397,7 @@ function Footer() {
 // FAQ ITEM COMPONENT
 // =============================================================================
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 function FAQItem({ question, answer }: { question: string; answer: string }) {
   const [isOpen, setIsOpen] = useState(false)
   return (

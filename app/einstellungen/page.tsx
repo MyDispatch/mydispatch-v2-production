@@ -1,11 +1,11 @@
-import { redirect } from "next/navigation"
-import { createClient } from "@/lib/supabase/server"
-import { MainLayout } from "@/components/layout/MainLayout"
-import { SettingsPageClient } from "@/components/settings/SettingsPageClient"
-import type { SupabaseClient } from "@supabase/supabase-js"
-import type { User } from "@supabase/supabase-js"
+import { redirect } from 'next/navigation'
+import { createClient } from '@/lib/supabase/server'
+import { MainLayout } from '@/components/layout/MainLayout'
+import { SettingsPageClient } from '@/components/settings/SettingsPageClient'
+import type { SupabaseClient } from '@supabase/supabase-js'
+import type { User } from '@supabase/supabase-js'
 
-export const dynamic = "force-dynamic"
+export const dynamic = 'force-dynamic'
 
 /**
  * EINSTELLUNGEN-SEITE
@@ -44,8 +44,8 @@ export default async function SettingsPage() {
   try {
     supabase = await createClient()
   } catch (error) {
-    console.error("[v0] Supabase client creation failed:", error)
-    redirect("/auth/login")
+    console.error('[v0] Supabase client creation failed:', error)
+    redirect('/auth/login')
   }
 
   let user: User | undefined
@@ -57,59 +57,59 @@ export default async function SettingsPage() {
     })
     user = result.user
   } catch (error) {
-    console.error("[v0] Auth error after retries:", error)
-    redirect("/auth/login")
+    console.error('[v0] Auth error after retries:', error)
+    redirect('/auth/login')
   }
 
   if (!user) {
-    redirect("/auth/login")
+    redirect('/auth/login')
   }
 
   let profile: Profile | null
   try {
     const result = await withRetry(async () => {
       const { data, error } = await supabase
-        .from("profiles")
-        .select("company_id, role, full_name, email, phone, avatar_url")
-        .eq("id", user!.id)
+        .from('profiles')
+        .select('company_id, role, full_name, email, phone, avatar_url')
+        .eq('id', user!.id)
         .maybeSingle()
       if (error) throw error
       return data as Profile | null
     })
     profile = result
   } catch (error) {
-    console.warn("[v0] Profile fetch failed, using fallback:", error)
+    console.warn('[v0] Profile fetch failed, using fallback:', error)
     profile = null
   }
 
   // Kein Profil? Erstelle eines
   if (!profile) {
-    console.log("[v0] No profile found, creating default profile for user:", user!.id)
+    console.log('[v0] No profile found, creating default profile for user:', user!.id)
 
     try {
       const { data: newProfile } = await withRetry(async () => {
         return await supabase
-          .from("profiles")
+          .from('profiles')
           .insert({
             id: user!.id,
             email: user!.email,
-            full_name: user!.user_metadata?.full_name || user!.email?.split("@")[0] || "Benutzer",
-            role: "owner",
+            full_name: user!.user_metadata?.full_name || user!.email?.split('@')[0] || 'Benutzer',
+            role: 'owner',
             company_id: null,
           })
-          .select("company_id, role, full_name, email, phone, avatar_url")
+          .select('company_id, role, full_name, email, phone, avatar_url')
           .single()
       })
       profile = newProfile
     } catch (error) {
-      console.error("[v0] Could not create profile:", error)
+      console.error('[v0] Could not create profile:', error)
     }
 
     const fallbackProfile: Profile = {
       company_id: null,
-      role: "owner",
-      full_name: user!.email?.split("@")[0] || "Benutzer",
-      email: user!.email || "",
+      role: 'owner',
+      full_name: user!.email?.split('@')[0] || 'Benutzer',
+      email: user!.email || '',
       phone: null,
       avatar_url: null,
     }
@@ -119,12 +119,12 @@ export default async function SettingsPage() {
   try {
     return await renderSettingsPage(supabase, profile, user)
   } catch (error: any) {
-    console.error("[Settings] Page error:", error)
+    console.error('[Settings] Page error:', error)
     throw error
   }
 }
 
-async function renderSettingsPage(supabase: SupabaseClient, profile: Profile, user: User) {
+async function renderSettingsPage(supabase: SupabaseClient, profile: Profile, _user: User) {
   let company = null
   let teamMembers: any[] = []
   let driversCount = 0
@@ -134,13 +134,13 @@ async function renderSettingsPage(supabase: SupabaseClient, profile: Profile, us
   if (profile.company_id) {
     try {
       const { data: companyData, error: companyError } = await supabase
-        .from("companies")
-        .select("*")
-        .eq("id", profile.company_id)
+        .from('companies')
+        .select('*')
+        .eq('id', profile.company_id)
         .maybeSingle()
 
       if (companyError) {
-        console.error("[Settings] Company fetch error:", companyError)
+        console.error('[Settings] Company fetch error:', companyError)
       }
 
       company = companyData
@@ -149,22 +149,24 @@ async function renderSettingsPage(supabase: SupabaseClient, profile: Profile, us
         // Fetch team members mit allen erweiterten Profil-Feldern (Migration 034)
         try {
           const { data: teamData, error: teamError } = await supabase
-            .from("profiles")
-            .select(`
+            .from('profiles')
+            .select(
+              `
               id, full_name, email, role, avatar_url, created_at,
               salutation, title, date_of_birth, nationality,
               phone, phone_mobile, address_data, employment_data
-            `)
-            .eq("company_id", profile.company_id)
-            .order("created_at", { ascending: true })
+            `
+            )
+            .eq('company_id', profile.company_id)
+            .order('created_at', { ascending: true })
 
           if (teamError) {
-            console.error("[Settings] Team members fetch error:", teamError)
+            console.error('[Settings] Team members fetch error:', teamError)
           }
 
           teamMembers = teamData || []
         } catch (error) {
-          console.error("[Settings] Team members fetch failed:", error)
+          console.error('[Settings] Team members fetch failed:', error)
           teamMembers = []
         }
 
@@ -172,28 +174,28 @@ async function renderSettingsPage(supabase: SupabaseClient, profile: Profile, us
         try {
           const [driversResult, vehiclesResult, bookingsResult] = await Promise.all([
             supabase
-              .from("drivers")
-              .select("*", { count: "exact", head: true })
-              .eq("company_id", profile.company_id),
+              .from('drivers')
+              .select('*', { count: 'exact', head: true })
+              .eq('company_id', profile.company_id),
             supabase
-              .from("vehicles")
-              .select("*", { count: "exact", head: true })
-              .eq("company_id", profile.company_id),
+              .from('vehicles')
+              .select('*', { count: 'exact', head: true })
+              .eq('company_id', profile.company_id),
             supabase
-              .from("bookings")
-              .select("*", { count: "exact", head: true })
-              .eq("company_id", profile.company_id),
+              .from('bookings')
+              .select('*', { count: 'exact', head: true })
+              .eq('company_id', profile.company_id),
           ])
 
           driversCount = driversResult.count || 0
           vehiclesCount = vehiclesResult.count || 0
           bookingsCount = bookingsResult.count || 0
         } catch (error) {
-          console.error("[Settings] Usage stats fetch failed:", error)
+          console.error('[Settings] Usage stats fetch failed:', error)
         }
       }
     } catch (error) {
-      console.error("[Settings] Company data fetch failed:", error)
+      console.error('[Settings] Company data fetch failed:', error)
     }
   }
 

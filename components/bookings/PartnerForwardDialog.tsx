@@ -1,6 +1,6 @@
-"use client"
+'use client'
 
-import { useState } from "react"
+import { useState } from 'react'
 import {
   Dialog,
   DialogContent,
@@ -8,18 +8,24 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog"
-import { Button } from "@/components/ui/button"
-import { Checkbox } from "@/components/ui/checkbox"
-import { Label } from "@/components/ui/label"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { createClient } from "@/lib/supabase/client"
-import { toast } from "sonner"
-import { downloadPDF, type PDFData } from "@/lib/pdf/pdf-generator"
-import { format } from "date-fns"
-import { de } from "date-fns/locale"
-import { Send, FileText, Printer } from "lucide-react"
+} from '@/components/ui/dialog'
+import { Button } from '@/components/ui/button'
+import { Checkbox } from '@/components/ui/checkbox'
+import { Label } from '@/components/ui/label'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { createClient } from '@/lib/supabase/client'
+import { toast } from 'sonner'
+import { downloadPDF, type PDFData } from '@/lib/pdf/pdf-generator'
+import { format } from 'date-fns'
+import { de } from 'date-fns/locale'
+import { Send, FileText, Printer } from 'lucide-react'
 
 interface Booking {
   id: string
@@ -78,20 +84,24 @@ interface PartnerForwardDialogProps {
 
 // Verfügbare Datenfelder für Partner-Weiterleitung
 const AVAILABLE_FIELDS = [
-  { id: "id", label: "ID", description: "Auftrags-ID" },
-  { id: "date", label: "Datum", description: "Auftrag Zeitpunkt (Datum)" },
-  { id: "time", label: "Uhrzeit", description: "Auftrag Zeitpunkt (Uhrzeit)" },
-  { id: "customer", label: "Kunde", description: "Anrede, Vorname NAME" },
-  { id: "pickup", label: "Abhol-Adresse", description: "Abholadresse" },
-  { id: "dropoff", label: "Ziel-Adresse", description: "Zieladresse" },
-  { id: "passengers", label: "Passagier Anzahl", description: "Anzahl der Passagiere" },
-  { id: "passenger_names", label: "Passagier Name/n", description: "Namen der Passagiere" },
-  { id: "vehicle_category", label: "Fahrzeug Kategorie", description: "Fahrzeugklasse" },
-  { id: "flight_train_origin", label: "Flug / Zug aus", description: "Abflug-Flughafen / Abfahrt-Bahnhof" },
-  { id: "flight_train_number", label: "Flug / Zug Nummer", description: "Flug- oder Zugnummer" },
-  { id: "driver", label: "Fahrer", description: "Zugewiesener Fahrer" },
-  { id: "vehicle", label: "Fahrzeug Kennzeichen", description: "Kennzeichen des Fahrzeugs" },
-  { id: "price", label: "Fahrpreis", description: "Preis der Fahrt" },
+  { id: 'id', label: 'ID', description: 'Auftrags-ID' },
+  { id: 'date', label: 'Datum', description: 'Auftrag Zeitpunkt (Datum)' },
+  { id: 'time', label: 'Uhrzeit', description: 'Auftrag Zeitpunkt (Uhrzeit)' },
+  { id: 'customer', label: 'Kunde', description: 'Anrede, Vorname NAME' },
+  { id: 'pickup', label: 'Abhol-Adresse', description: 'Abholadresse' },
+  { id: 'dropoff', label: 'Ziel-Adresse', description: 'Zieladresse' },
+  { id: 'passengers', label: 'Passagier Anzahl', description: 'Anzahl der Passagiere' },
+  { id: 'passenger_names', label: 'Passagier Name/n', description: 'Namen der Passagiere' },
+  { id: 'vehicle_category', label: 'Fahrzeug Kategorie', description: 'Fahrzeugklasse' },
+  {
+    id: 'flight_train_origin',
+    label: 'Flug / Zug aus',
+    description: 'Abflug-Flughafen / Abfahrt-Bahnhof',
+  },
+  { id: 'flight_train_number', label: 'Flug / Zug Nummer', description: 'Flug- oder Zugnummer' },
+  { id: 'driver', label: 'Fahrer', description: 'Zugewiesener Fahrer' },
+  { id: 'vehicle', label: 'Fahrzeug Kennzeichen', description: 'Kennzeichen des Fahrzeugs' },
+  { id: 'price', label: 'Fahrpreis', description: 'Preis der Fahrt' },
 ]
 
 export function PartnerForwardDialog({
@@ -102,29 +112,30 @@ export function PartnerForwardDialog({
   partners = [],
 }: PartnerForwardDialogProps) {
   const [selectedFields, setSelectedFields] = useState<string[]>([
-    "id",
-    "date",
-    "time",
-    "customer",
-    "pickup",
-    "dropoff",
-    "passengers",
+    'id',
+    'date',
+    'time',
+    'customer',
+    'pickup',
+    'dropoff',
+    'passengers',
   ])
-  const [selectedPartnerId, setSelectedPartnerId] = useState<string>("")
-  const [forwardMethod, setForwardMethod] = useState<"email" | "pdf" | "both">("email")
+  const [selectedPartnerId, setSelectedPartnerId] = useState<string>('')
+  const [forwardMethod, setForwardMethod] = useState<'email' | 'pdf' | 'both'>('email')
   const [isProcessing, setIsProcessing] = useState(false)
-  const supabase = createClient()
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const _supabase = createClient()
 
   const toggleField = (fieldId: string) => {
     setSelectedFields((prev) =>
-      prev.includes(fieldId) ? prev.filter((id) => id !== fieldId) : [...prev, fieldId],
+      prev.includes(fieldId) ? prev.filter((id) => id !== fieldId) : [...prev, fieldId]
     )
   }
 
   const handleForward = async () => {
-    if (forwardMethod === "email" || forwardMethod === "both") {
+    if (forwardMethod === 'email' || forwardMethod === 'both') {
       if (!selectedPartnerId) {
-        toast.error("Bitte waehlen Sie einen Partner aus")
+        toast.error('Bitte waehlen Sie einen Partner aus')
         return
       }
     }
@@ -133,12 +144,12 @@ export function PartnerForwardDialog({
 
     try {
       // Partner-Weiterleitung per E-Mail
-      if ((forwardMethod === "email" || forwardMethod === "both") && selectedPartnerId) {
+      if ((forwardMethod === 'email' || forwardMethod === 'both') && selectedPartnerId) {
         const partner = partners.find((p) => p.id === selectedPartnerId)
         if (partner?.email) {
-          const { error } = await fetch("/api/bookings/forward-to-partner", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
+          const { error } = await fetch('/api/bookings/forward-to-partner', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
               bookingId: booking.id,
               partnerId: selectedPartnerId,
@@ -153,21 +164,21 @@ export function PartnerForwardDialog({
       }
 
       // PDF-Generierung
-      if (forwardMethod === "pdf" || forwardMethod === "both") {
+      if (forwardMethod === 'pdf' || forwardMethod === 'both') {
         const pdfData: PDFData = {
-          type: "partner",
+          type: 'partner',
           company,
           content: booking,
           selectedFields,
         }
         downloadPDF(pdfData)
-        toast.success("PDF erfolgreich generiert")
+        toast.success('PDF erfolgreich generiert')
       }
 
       onOpenChange(false)
     } catch (error: any) {
-      console.error("Error forwarding booking:", error)
-      toast.error(error?.message || "Fehler beim Weiterleiten des Auftrags")
+      console.error('Error forwarding booking:', error)
+      toast.error(error?.message || 'Fehler beim Weiterleiten des Auftrags')
     } finally {
       setIsProcessing(false)
     }
@@ -179,7 +190,8 @@ export function PartnerForwardDialog({
         <DialogHeader>
           <DialogTitle>Auftrag an Partner weiterleiten</DialogTitle>
           <DialogDescription>
-            Waehlen Sie die Daten aus, die dem Partner uebermittelt oder im PDF ausgedruckt werden sollen.
+            Waehlen Sie die Daten aus, die dem Partner uebermittelt oder im PDF ausgedruckt werden
+            sollen.
           </DialogDescription>
         </DialogHeader>
 
@@ -200,7 +212,7 @@ export function PartnerForwardDialog({
           </div>
 
           {/* Partner-Auswahl (nur bei E-Mail) */}
-          {(forwardMethod === "email" || forwardMethod === "both") && (
+          {(forwardMethod === 'email' || forwardMethod === 'both') && (
             <div className="space-y-3">
               <Label>Partner auswaehlen *</Label>
               <Select value={selectedPartnerId} onValueChange={setSelectedPartnerId}>
@@ -224,14 +236,17 @@ export function PartnerForwardDialog({
             <CardHeader>
               <CardTitle>Datenauswahl</CardTitle>
               <CardDescription>
-                Markieren Sie die Daten, die uebermittelt oder ausgedruckt werden sollen. Alle markierten Daten sind
-                standardmaessig in Ihrem Account sichtbar.
+                Markieren Sie die Daten, die uebermittelt oder ausgedruckt werden sollen. Alle
+                markierten Daten sind standardmaessig in Ihrem Account sichtbar.
               </CardDescription>
             </CardHeader>
             <CardContent>
               <div className="grid gap-3">
                 {AVAILABLE_FIELDS.map((field) => (
-                  <div key={field.id} className="flex items-start gap-3 p-3 rounded-xl border border-border hover:bg-accent/30 transition-colors">
+                  <div
+                    key={field.id}
+                    className="flex items-start gap-3 p-3 rounded-xl border border-border hover:bg-accent/30 transition-colors"
+                  >
                     <Checkbox
                       id={`field-${field.id}`}
                       checked={selectedFields.includes(field.id)}
@@ -258,80 +273,89 @@ export function PartnerForwardDialog({
             </CardHeader>
             <CardContent>
               <div className="space-y-2 text-sm">
-                {selectedFields.includes("id") && (
+                {selectedFields.includes('id') && (
                   <div>
                     <span className="font-medium">ID:</span> {booking.id}
                   </div>
                 )}
-                {selectedFields.includes("date") && (
+                {selectedFields.includes('date') && (
                   <div>
-                    <span className="font-medium">Datum:</span>{" "}
-                    {format(new Date(booking.pickup_time), "dd.MM.yyyy", { locale: de })}
+                    <span className="font-medium">Datum:</span>{' '}
+                    {format(new Date(booking.pickup_time), 'dd.MM.yyyy', { locale: de })}
                   </div>
                 )}
-                {selectedFields.includes("time") && (
+                {selectedFields.includes('time') && (
                   <div>
-                    <span className="font-medium">Uhrzeit:</span>{" "}
-                    {format(new Date(booking.pickup_time), "HH:mm", { locale: de })} Uhr
+                    <span className="font-medium">Uhrzeit:</span>{' '}
+                    {format(new Date(booking.pickup_time), 'HH:mm', { locale: de })} Uhr
                   </div>
                 )}
-                {selectedFields.includes("customer") && booking.customer && (
+                {selectedFields.includes('customer') && booking.customer && (
                   <div>
-                    <span className="font-medium">Kunde:</span>{" "}
-                    {[booking.customer.salutation, booking.customer.first_name, booking.customer.last_name]
+                    <span className="font-medium">Kunde:</span>{' '}
+                    {[
+                      booking.customer.salutation,
+                      booking.customer.first_name,
+                      booking.customer.last_name,
+                    ]
                       .filter(Boolean)
-                      .join(" ")}
+                      .join(' ')}
                   </div>
                 )}
-                {selectedFields.includes("pickup") && (
+                {selectedFields.includes('pickup') && (
                   <div>
                     <span className="font-medium">Abhol-Adresse:</span> {booking.pickup_address}
                   </div>
                 )}
-                {selectedFields.includes("dropoff") && (
+                {selectedFields.includes('dropoff') && (
                   <div>
                     <span className="font-medium">Ziel-Adresse:</span> {booking.dropoff_address}
                   </div>
                 )}
-                {selectedFields.includes("passengers") && (
+                {selectedFields.includes('passengers') && (
                   <div>
                     <span className="font-medium">Passagier Anzahl:</span> {booking.passengers || 1}
                   </div>
                 )}
-                {selectedFields.includes("passenger_names") && booking.passenger_name && (
+                {selectedFields.includes('passenger_names') && booking.passenger_name && (
                   <div>
                     <span className="font-medium">Passagier Name/n:</span> {booking.passenger_name}
                   </div>
                 )}
-                {selectedFields.includes("vehicle_category") && booking.vehicle_category && (
+                {selectedFields.includes('vehicle_category') && booking.vehicle_category && (
                   <div>
-                    <span className="font-medium">Fahrzeug Kategorie:</span> {booking.vehicle_category}
+                    <span className="font-medium">Fahrzeug Kategorie:</span>{' '}
+                    {booking.vehicle_category}
                   </div>
                 )}
-                {selectedFields.includes("flight_train_origin") && booking.flight_train_origin && (
+                {selectedFields.includes('flight_train_origin') && booking.flight_train_origin && (
                   <div>
-                    <span className="font-medium">Flug / Zug aus:</span> {booking.flight_train_origin}
+                    <span className="font-medium">Flug / Zug aus:</span>{' '}
+                    {booking.flight_train_origin}
                   </div>
                 )}
-                {selectedFields.includes("flight_train_number") && booking.flight_train_number && (
+                {selectedFields.includes('flight_train_number') && booking.flight_train_number && (
                   <div>
-                    <span className="font-medium">Flug / Zug Nummer:</span> {booking.flight_train_number}
+                    <span className="font-medium">Flug / Zug Nummer:</span>{' '}
+                    {booking.flight_train_number}
                   </div>
                 )}
-                {selectedFields.includes("driver") && booking.driver && (
+                {selectedFields.includes('driver') && booking.driver && (
                   <div>
-                    <span className="font-medium">Fahrer:</span> {booking.driver.first_name} {booking.driver.last_name}
+                    <span className="font-medium">Fahrer:</span> {booking.driver.first_name}{' '}
+                    {booking.driver.last_name}
                   </div>
                 )}
-                {selectedFields.includes("vehicle") && booking.vehicle && (
+                {selectedFields.includes('vehicle') && booking.vehicle && (
                   <div>
-                    <span className="font-medium">Fahrzeug Kennzeichen:</span> {booking.vehicle.license_plate}
+                    <span className="font-medium">Fahrzeug Kennzeichen:</span>{' '}
+                    {booking.vehicle.license_plate}
                   </div>
                 )}
-                {selectedFields.includes("price") && booking.price && (
+                {selectedFields.includes('price') && booking.price && (
                   <div>
-                    <span className="font-medium">Fahrpreis:</span>{" "}
-                    {booking.price.toLocaleString("de-DE", { style: "currency", currency: "EUR" })}
+                    <span className="font-medium">Fahrpreis:</span>{' '}
+                    {booking.price.toLocaleString('de-DE', { style: 'currency', currency: 'EUR' })}
                   </div>
                 )}
               </div>
@@ -345,7 +369,10 @@ export function PartnerForwardDialog({
           </Button>
           <Button
             onClick={handleForward}
-            disabled={isProcessing || ((forwardMethod === "email" || forwardMethod === "both") && !selectedPartnerId)}
+            disabled={
+              isProcessing ||
+              ((forwardMethod === 'email' || forwardMethod === 'both') && !selectedPartnerId)
+            }
             className="gap-2"
           >
             {isProcessing ? (
@@ -355,14 +382,18 @@ export function PartnerForwardDialog({
               </>
             ) : (
               <>
-                {forwardMethod === "email" ? (
+                {forwardMethod === 'email' ? (
                   <Send className="h-4 w-4" />
-                ) : forwardMethod === "pdf" ? (
+                ) : forwardMethod === 'pdf' ? (
                   <FileText className="h-4 w-4" />
                 ) : (
                   <Send className="h-4 w-4" />
                 )}
-                {forwardMethod === "email" ? "Weiterleiten" : forwardMethod === "pdf" ? "PDF erstellen" : "Weiterleiten & PDF"}
+                {forwardMethod === 'email'
+                  ? 'Weiterleiten'
+                  : forwardMethod === 'pdf'
+                  ? 'PDF erstellen'
+                  : 'Weiterleiten & PDF'}
               </>
             )}
           </Button>
@@ -371,4 +402,3 @@ export function PartnerForwardDialog({
     </Dialog>
   )
 }
-

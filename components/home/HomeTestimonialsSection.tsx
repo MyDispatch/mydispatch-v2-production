@@ -1,11 +1,11 @@
-"use client"
+'use client'
 
-import { useState, useEffect } from "react"
-import { V28MarketingSection } from "@/components/design-system/V28MarketingSection"
-import { V28MarketingCard } from "@/components/design-system/V28MarketingCard"
-import { V28SliderControls } from "@/components/home/V28SliderControls"
-import { testimonials } from "@/data/testimonials"
-import { cn } from "@/lib/utils"
+import { useState, useEffect } from 'react'
+import { V28MarketingSection } from '@/components/design-system/V28MarketingSection'
+import { V28MarketingCard } from '@/components/design-system/V28MarketingCard'
+import { V28SliderControls } from '@/components/home/V28SliderControls'
+import { testimonials } from '@/data/testimonials'
+import { cn } from '@/lib/utils'
 
 const Building2Icon = ({ className }: { className?: string }) => (
   <svg
@@ -33,7 +33,7 @@ interface StarIconProps {
   stroke?: string
 }
 
-const StarIcon = ({ className, fill = "none", stroke = "currentColor" }: StarIconProps) => (
+const StarIcon = ({ className, fill = 'none', stroke = 'currentColor' }: StarIconProps) => (
   <svg
     className={className}
     viewBox="0 0 24 24"
@@ -77,9 +77,9 @@ export const HomeTestimonialsSection = () => {
               <V28MarketingCard
                 key={idx}
                 className={cn(
-                  "transition-all duration-300",
-                  "hover:shadow-2xl hover:scale-[1.02]",
-                  "relative overflow-hidden group",
+                  'transition-all duration-300',
+                  'hover:shadow-2xl hover:scale-[1.02]',
+                  'relative overflow-hidden group'
                 )}
                 onMouseEnter={() => setIsSliderPaused(true)}
                 onMouseLeave={() => setIsSliderPaused(false)}
@@ -92,21 +92,23 @@ export const HomeTestimonialsSection = () => {
                       <StarIcon
                         key={i}
                         className="w-4 h-4"
-                        fill={i < testimonial.rating ? "#475569" : "none"}
-                        stroke={i < testimonial.rating ? "#475569" : "#cbd5e1"}
+                        fill={i < testimonial.rating ? '#475569' : 'none'}
+                        stroke={i < testimonial.rating ? '#475569' : '#cbd5e1'}
                       />
                     ))}
                   </div>
 
                   <p className="font-sans text-sm leading-relaxed mb-4 italic text-muted-foreground">
-                    "{testimonial.quote}"
+                    &quot;{testimonial.quote}&quot;
                   </p>
 
                   <div className="flex items-center gap-2">
                     <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center">
                       <Building2Icon className="w-4 h-4 text-primary" />
                     </div>
-                    <p className="font-sans text-sm font-semibold text-foreground">{testimonial.company}</p>
+                    <p className="font-sans text-sm font-semibold text-foreground">
+                      {testimonial.company}
+                    </p>
                   </div>
                 </div>
               </V28MarketingCard>

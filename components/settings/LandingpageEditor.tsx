@@ -1,16 +1,27 @@
-"use client"
+'use client'
 
-import { useState } from "react"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Textarea } from "@/components/ui/textarea"
-import { Switch } from "@/components/ui/switch"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Badge } from "@/components/ui/badge"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
+import { useState } from 'react'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { Textarea } from '@/components/ui/textarea'
+import { Switch } from '@/components/ui/switch'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { Badge } from '@/components/ui/badge'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from '@/components/ui/accordion'
 import {
   Globe,
   Palette,
@@ -41,36 +52,36 @@ import {
   Award,
   CheckCircle,
   Sparkles,
-} from "lucide-react"
-import Link from "next/link"
+} from 'lucide-react'
+import Link from 'next/link'
 
 // Constants
 const VEHICLE_CATEGORIES = [
-  { value: "sedan", label: "Limousine" },
-  { value: "van", label: "Van / Kleinbus" },
-  { value: "suv", label: "SUV" },
-  { value: "luxury", label: "Luxusklasse" },
-  { value: "electric", label: "Elektrofahrzeug" },
+  { value: 'sedan', label: 'Limousine' },
+  { value: 'van', label: 'Van / Kleinbus' },
+  { value: 'suv', label: 'SUV' },
+  { value: 'luxury', label: 'Luxusklasse' },
+  { value: 'electric', label: 'Elektrofahrzeug' },
 ]
 
 const COLOR_PRESETS = [
-  { name: "MyDispatch", primary: "#323D5E", secondary: "#4A5568", accent: "#F59E0B" },
-  { name: "Klassisch", primary: "#1a1a2e", secondary: "#16213e", accent: "#e94560" },
-  { name: "Modern", primary: "#0f172a", secondary: "#1e293b", accent: "#3b82f6" },
-  { name: "Elegant", primary: "#18181b", secondary: "#27272a", accent: "#f97316" },
+  { name: 'MyDispatch', primary: '#323D5E', secondary: '#4A5568', accent: '#F59E0B' },
+  { name: 'Klassisch', primary: '#1a1a2e', secondary: '#16213e', accent: '#e94560' },
+  { name: 'Modern', primary: '#0f172a', secondary: '#1e293b', accent: '#3b82f6' },
+  { name: 'Elegant', primary: '#18181b', secondary: '#27272a', accent: '#f97316' },
 ]
 
 const SERVICE_ICONS = [
-  { value: "car", label: "Auto", icon: Car },
-  { value: "users", label: "Personen", icon: Users },
-  { value: "clock", label: "Uhr", icon: Clock },
-  { value: "briefcase", label: "Business", icon: Briefcase },
-  { value: "shield", label: "Sicherheit", icon: Shield },
-  { value: "zap", label: "Schnell", icon: Zap },
-  { value: "heart", label: "Herz", icon: Heart },
-  { value: "award", label: "Auszeichnung", icon: Award },
-  { value: "star", label: "Stern", icon: Star },
-  { value: "check", label: "Check", icon: CheckCircle },
+  { value: 'car', label: 'Auto', icon: Car },
+  { value: 'users', label: 'Personen', icon: Users },
+  { value: 'clock', label: 'Uhr', icon: Clock },
+  { value: 'briefcase', label: 'Business', icon: Briefcase },
+  { value: 'shield', label: 'Sicherheit', icon: Shield },
+  { value: 'zap', label: 'Schnell', icon: Zap },
+  { value: 'heart', label: 'Herz', icon: Heart },
+  { value: 'award', label: 'Auszeichnung', icon: Award },
+  { value: 'star', label: 'Stern', icon: Star },
+  { value: 'check', label: 'Check', icon: CheckCircle },
 ]
 
 interface LandingpageSections {
@@ -82,7 +93,13 @@ interface LandingpageSections {
   about_text: string
   vehicles_enabled: boolean
   vehicles_title: string
-  vehicles: Array<{ id: string; name: string; category: string; passengers: number; image_url: string }>
+  vehicles: Array<{
+    id: string
+    name: string
+    category: string
+    passengers: number
+    image_url: string
+  }>
   testimonials_enabled: boolean
   testimonials_title: string
   testimonials: Array<{ id: string; name: string; text: string; rating: number }>
@@ -121,74 +138,90 @@ interface LandingpageEditorProps {
 
 const DEFAULT_SECTIONS: LandingpageSections = {
   services_enabled: true,
-  services_title: "Unsere Services",
+  services_title: 'Unsere Services',
   services: [
-    { id: "1", title: "Flughafentransfer", description: "Pünktlich und zuverlässig zum Flughafen", icon: "car" },
-    { id: "2", title: "Business-Fahrten", description: "Professioneller Chauffeurservice", icon: "briefcase" },
-    { id: "3", title: "Eventservice", description: "Für besondere Anlässe", icon: "star" },
-  ],
-  about_enabled: true,
-  about_title: "Über uns",
-  about_text: "Wir sind Ihr zuverlässiger Partner für erstklassige Transportlösungen.",
-  vehicles_enabled: true,
-  vehicles_title: "Unsere Fahrzeuge",
-  vehicles: [],
-  testimonials_enabled: true,
-  testimonials_title: "Kundenbewertungen",
-  testimonials: [],
-  faq_enabled: true,
-  faq_title: "Häufige Fragen",
-  faqs: [
     {
-      id: "1",
-      question: "Wie kann ich buchen?",
-      answer: "Sie können uns telefonisch oder über unser Kontaktformular erreichen.",
+      id: '1',
+      title: 'Flughafentransfer',
+      description: 'Pünktlich und zuverlässig zum Flughafen',
+      icon: 'car',
     },
     {
-      id: "2",
-      question: "Welche Zahlungsmethoden akzeptieren Sie?",
-      answer: "Wir akzeptieren Bargeld, EC-Karte und Kreditkarte.",
+      id: '2',
+      title: 'Business-Fahrten',
+      description: 'Professioneller Chauffeurservice',
+      icon: 'briefcase',
+    },
+    { id: '3', title: 'Eventservice', description: 'Für besondere Anlässe', icon: 'star' },
+  ],
+  about_enabled: true,
+  about_title: 'Über uns',
+  about_text: 'Wir sind Ihr zuverlässiger Partner für erstklassige Transportlösungen.',
+  vehicles_enabled: true,
+  vehicles_title: 'Unsere Fahrzeuge',
+  vehicles: [],
+  testimonials_enabled: true,
+  testimonials_title: 'Kundenbewertungen',
+  testimonials: [],
+  faq_enabled: true,
+  faq_title: 'Häufige Fragen',
+  faqs: [
+    {
+      id: '1',
+      question: 'Wie kann ich buchen?',
+      answer: 'Sie können uns telefonisch oder über unser Kontaktformular erreichen.',
+    },
+    {
+      id: '2',
+      question: 'Welche Zahlungsmethoden akzeptieren Sie?',
+      answer: 'Wir akzeptieren Bargeld, EC-Karte und Kreditkarte.',
     },
   ],
   cta_enabled: true,
-  cta_title: "Jetzt buchen",
-  cta_text: "Kontaktieren Sie uns für Ihre nächste Fahrt",
-  cta_button_text: "Kontakt aufnehmen",
-  contact_phone: "",
-  contact_email: "",
-  contact_address: "",
-  social_facebook: "",
-  social_instagram: "",
-  social_twitter: "",
-  social_linkedin: "",
+  cta_title: 'Jetzt buchen',
+  cta_text: 'Kontaktieren Sie uns für Ihre nächste Fahrt',
+  cta_button_text: 'Kontakt aufnehmen',
+  contact_phone: '',
+  contact_email: '',
+  contact_address: '',
+  social_facebook: '',
+  social_instagram: '',
+  social_twitter: '',
+  social_linkedin: '',
 }
 
 interface LandingpagePreviewProps {
-  formData: LandingpageEditorProps["formData"]
+  formData: LandingpageEditorProps['formData']
   sections: LandingpageSections
   companyName?: string
   logoUrl?: string
-  previewDevice: "desktop" | "tablet" | "mobile"
+  previewDevice: 'desktop' | 'tablet' | 'mobile'
 }
 
-function LandingpagePreview({ formData, sections, companyName, logoUrl, previewDevice }: LandingpagePreviewProps) {
+function LandingpagePreview({
+  formData,
+  sections,
+  companyName,
+  logoUrl,
+  previewDevice,
+}: LandingpagePreviewProps) {
   const { primary_color, secondary_color, accent_color } = formData
 
   const deviceStyles = {
-    desktop: { width: "100%", minHeight: "600px" },
+    desktop: { width: '100%', minHeight: '600px' },
     tablet: {
-      width: "768px",
-      minHeight: "600px",
-      margin: "0 auto",
-      boxShadow: "0 4px 20px rgba(0,0,0,0.15)",
-      borderRadius: "12px",
+      width: '768px',
+      minHeight: '600px',
+      margin: '0 auto',
+      boxShadow: '0 4px 20px rgba(0,0,0,0.15)',
+      borderRadius: '12px',
     },
     mobile: {
-      width: "375px",
-      minHeight: "600px",
-      margin: "0 auto",
-      boxShadow: "0 4px 20px rgba(0,0,0,0.15)",
-      borderRadius: "24px",
+      width: '375px',
+      minHeight: '600px',
+      margin: '0 auto',
+      boxShadow: '0 4px 20px rgba(0,0,0,0.15)',
+      borderRadius: '24px',
     },
   }
 
@@ -199,30 +232,40 @@ function LandingpagePreview({ formData, sections, companyName, logoUrl, previewD
       className="overflow-auto bg-card text-foreground rounded-xl"
       style={{
         ...previewStyle,
-        ["--preview-primary" as any]: primary_color || "#323D5E",
-        ["--preview-secondary" as any]: secondary_color || "#4A5568",
-        ["--preview-accent" as any]: accent_color || "#F59E0B",
+        ['--preview-primary' as any]: primary_color || '#323D5E',
+        ['--preview-secondary' as any]: secondary_color || '#4A5568',
+        ['--preview-accent' as any]: accent_color || '#F59E0B',
       }}
     >
       {/* Header */}
       <header
         className="sticky top-0 z-10 py-4 px-6 flex items-center justify-between border-b"
-        style={{ backgroundColor: primary_color || "#323D5E" }}
+        style={{ backgroundColor: primary_color || '#323D5E' }}
       >
         <div className="flex items-center gap-3">
           {logoUrl ? (
-            <img src={logoUrl || "/placeholder.svg"} alt={companyName} className="h-8 w-auto" />
+            <img src={logoUrl || '/placeholder.svg'} alt={companyName} className="h-8 w-auto" />
           ) : (
             <div className="h-8 w-8 rounded-full bg-card/20 flex items-center justify-center">
-              <span className="text-primary-foreground font-bold text-sm">{companyName?.charAt(0) || "M"}</span>
+              <span className="text-primary-foreground font-bold text-sm">
+                {companyName?.charAt(0) || 'M'}
+              </span>
             </div>
           )}
-          <span className="text-primary-foreground font-semibold text-sm">{companyName || "Ihr Unternehmen"}</span>
+          <span className="text-primary-foreground font-semibold text-sm">
+            {companyName || 'Ihr Unternehmen'}
+          </span>
         </div>
         <nav className="hidden md:flex items-center gap-5">
-          {sections.services_enabled && <span className="text-primary-foreground/80 text-xs">Services</span>}
-          {sections.about_enabled && <span className="text-primary-foreground/80 text-xs">Über uns</span>}
-          {sections.vehicles_enabled && <span className="text-primary-foreground/80 text-xs">Fahrzeuge</span>}
+          {sections.services_enabled && (
+            <span className="text-primary-foreground/80 text-xs">Services</span>
+          )}
+          {sections.about_enabled && (
+            <span className="text-primary-foreground/80 text-xs">Über uns</span>
+          )}
+          {sections.vehicles_enabled && (
+            <span className="text-primary-foreground/80 text-xs">Fahrzeuge</span>
+          )}
           <span className="text-primary-foreground/80 text-xs">Kontakt</span>
         </nav>
       </header>
@@ -231,19 +274,23 @@ function LandingpagePreview({ formData, sections, companyName, logoUrl, previewD
       <section
         className="relative py-16 px-6"
         style={{
-          background: `linear-gradient(135deg, ${primary_color || "#323D5E"} 0%, ${secondary_color || "#4A5568"} 100%)`,
+          background: `linear-gradient(135deg, ${primary_color || '#323D5E'} 0%, ${
+            secondary_color || '#4A5568'
+          } 100%)`,
         }}
       >
         <div className="max-w-4xl mx-auto text-center">
-          <h1 className="text-3xl md:text-4xl font-bold text-primary-foreground mb-4">{formData.title || "Willkommen"}</h1>
+          <h1 className="text-3xl md:text-4xl font-bold text-primary-foreground mb-4">
+            {formData.title || 'Willkommen'}
+          </h1>
           <p className="text-primary-foreground/80 text-lg mb-8 max-w-xl mx-auto">
-            {formData.subtitle || "Ihr zuverlässiger Partner für erstklassige Fahrdienstleistungen"}
+            {formData.subtitle || 'Ihr zuverlässiger Partner für erstklassige Fahrdienstleistungen'}
           </p>
           <button
             className="px-8 py-3 rounded-xl text-sm font-medium text-primary-foreground transition-all hover:opacity-90"
-            style={{ backgroundColor: accent_color || "#F59E0B" }}
+            style={{ backgroundColor: accent_color || '#F59E0B' }}
           >
-            {sections.cta_button_text || "Jetzt buchen"}
+            {sections.cta_button_text || 'Jetzt buchen'}
           </button>
         </div>
       </section>
@@ -253,11 +300,12 @@ function LandingpagePreview({ formData, sections, companyName, logoUrl, previewD
         <section className="py-12 px-6 bg-muted">
           <div className="max-w-4xl mx-auto">
             <h2 className="text-2xl font-bold text-center mb-8" style={{ color: primary_color }}>
-              {sections.services_title || "Unsere Services"}
+              {sections.services_title || 'Unsere Services'}
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
               {sections.services.slice(0, 6).map((service) => {
-                const IconComponent = SERVICE_ICONS.find((ic) => ic.value === service.icon)?.icon || Car
+                const IconComponent =
+                  SERVICE_ICONS.find((ic) => ic.value === service.icon)?.icon || Car
                 return (
                   <div key={service.id} className="bg-card p-6 rounded-xl shadow-sm border">
                     <div
@@ -281,10 +329,10 @@ function LandingpagePreview({ formData, sections, companyName, logoUrl, previewD
         <section className="py-12 px-6">
           <div className="max-w-4xl mx-auto text-center">
             <h2 className="text-2xl font-bold mb-4" style={{ color: primary_color }}>
-              {sections.about_title || "Über uns"}
+              {sections.about_title || 'Über uns'}
             </h2>
             <p className="text-foreground max-w-2xl mx-auto">
-              {sections.about_text || "Beschreibung Ihres Unternehmens..."}
+              {sections.about_text || 'Beschreibung Ihres Unternehmens...'}
             </p>
           </div>
         </section>
@@ -295,18 +343,21 @@ function LandingpagePreview({ formData, sections, companyName, logoUrl, previewD
         <section className="py-12 px-6 bg-background">
           <div className="max-w-4xl mx-auto">
             <h2 className="text-2xl font-bold text-center mb-8" style={{ color: primary_color }}>
-              {sections.vehicles_title || "Unsere Fahrzeuge"}
+              {sections.vehicles_title || 'Unsere Fahrzeuge'}
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
               {sections.vehicles.slice(0, 6).map((vehicle) => (
-                <div key={vehicle.id} className="bg-card p-6 rounded-xl shadow-sm border text-center">
+                <div
+                  key={vehicle.id}
+                  className="bg-card p-6 rounded-xl shadow-sm border text-center"
+                >
                   <div className="w-16 h-16 rounded-full bg-muted mx-auto mb-4 flex items-center justify-center">
                     <Car className="w-8 h-8 text-muted-foreground" />
                   </div>
                   <h3 className="font-semibold">{vehicle.name}</h3>
                   <p className="text-sm text-muted-foreground">
-                    {VEHICLE_CATEGORIES.find((c) => c.value === vehicle.category)?.label} • {vehicle.passengers}{" "}
-                    Passagiere
+                    {VEHICLE_CATEGORIES.find((c) => c.value === vehicle.category)?.label} •{' '}
+                    {vehicle.passengers} Passagiere
                   </p>
                 </div>
               ))}
@@ -320,7 +371,7 @@ function LandingpagePreview({ formData, sections, companyName, logoUrl, previewD
         <section className="py-12 px-6">
           <div className="max-w-4xl mx-auto">
             <h2 className="text-2xl font-bold text-center mb-8" style={{ color: primary_color }}>
-              {sections.testimonials_title || "Kundenbewertungen"}
+              {sections.testimonials_title || 'Kundenbewertungen'}
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               {sections.testimonials.slice(0, 4).map((testimonial) => (
@@ -329,11 +380,17 @@ function LandingpagePreview({ formData, sections, companyName, logoUrl, previewD
                     {[...Array(5)].map((_, i) => (
                       <Star
                         key={i}
-                        className={`w-4 h-4 ${i < testimonial.rating ? "text-warning fill-warning" : "text-muted-foreground"}`}
+                        className={`w-4 h-4 ${
+                          i < testimonial.rating
+                            ? 'text-warning fill-warning'
+                            : 'text-muted-foreground'
+                        }`}
                       />
                     ))}
                   </div>
-                  <p className="text-sm text-foreground mb-3 italic">"{testimonial.text}"</p>
+                  <p className="text-sm text-foreground mb-3 italic">
+                    &quot;{testimonial.text}&quot;
+                  </p>
                   <p className="text-sm font-medium">{testimonial.name}</p>
                 </div>
               ))}
@@ -347,7 +404,7 @@ function LandingpagePreview({ formData, sections, companyName, logoUrl, previewD
         <section className="py-12 px-6 bg-background">
           <div className="max-w-2xl mx-auto">
             <h2 className="text-2xl font-bold text-center mb-8" style={{ color: primary_color }}>
-              {sections.faq_title || "Häufige Fragen"}
+              {sections.faq_title || 'Häufige Fragen'}
             </h2>
             <div className="space-y-4">
               {sections.faqs.map((faq) => (
@@ -366,17 +423,23 @@ function LandingpagePreview({ formData, sections, companyName, logoUrl, previewD
         <section
           className="py-12 px-6"
           style={{
-            background: `linear-gradient(135deg, ${primary_color || "#323D5E"} 0%, ${secondary_color || "#4A5568"} 100%)`,
+            background: `linear-gradient(135deg, ${primary_color || '#323D5E'} 0%, ${
+              secondary_color || '#4A5568'
+            } 100%)`,
           }}
         >
           <div className="max-w-4xl mx-auto text-center">
-            <h2 className="text-2xl font-bold text-primary-foreground mb-3">{sections.cta_title || "Jetzt buchen"}</h2>
-            <p className="text-primary-foreground/80 mb-6">{sections.cta_text || "Kontaktieren Sie uns für Ihre nächste Fahrt"}</p>
+            <h2 className="text-2xl font-bold text-primary-foreground mb-3">
+              {sections.cta_title || 'Jetzt buchen'}
+            </h2>
+            <p className="text-primary-foreground/80 mb-6">
+              {sections.cta_text || 'Kontaktieren Sie uns für Ihre nächste Fahrt'}
+            </p>
             <button
               className="px-8 py-3 rounded-xl text-sm font-medium text-primary-foreground transition-all hover:opacity-90"
-              style={{ backgroundColor: accent_color || "#F59E0B" }}
+              style={{ backgroundColor: accent_color || '#F59E0B' }}
             >
-              {sections.cta_button_text || "Kontakt aufnehmen"}
+              {sections.cta_button_text || 'Kontakt aufnehmen'}
             </button>
           </div>
         </section>
@@ -387,8 +450,10 @@ function LandingpagePreview({ formData, sections, companyName, logoUrl, previewD
         <div className="max-w-4xl mx-auto">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             <div>
-              <h4 className="font-semibold mb-3">{companyName || "Ihr Unternehmen"}</h4>
-              <p className="text-sm text-muted-foreground">{formData.description || "Ihr zuverlässiger Partner"}</p>
+              <h4 className="font-semibold mb-3">{companyName || 'Ihr Unternehmen'}</h4>
+              <p className="text-sm text-muted-foreground">
+                {formData.description || 'Ihr zuverlässiger Partner'}
+              </p>
             </div>
             <div>
               <h4 className="font-semibold mb-3">Kontakt</h4>
@@ -402,14 +467,17 @@ function LandingpagePreview({ formData, sections, companyName, logoUrl, previewD
               <h4 className="font-semibold mb-3">Folgen Sie uns</h4>
               <div className="flex gap-3">
                 {sections.social_facebook && <Facebook className="w-5 h-5 text-muted-foreground" />}
-                {sections.social_instagram && <Instagram className="w-5 h-5 text-muted-foreground" />}
+                {sections.social_instagram && (
+                  <Instagram className="w-5 h-5 text-muted-foreground" />
+                )}
                 {sections.social_twitter && <Twitter className="w-5 h-5 text-muted-foreground" />}
                 {sections.social_linkedin && <Linkedin className="w-5 h-5 text-muted-foreground" />}
               </div>
             </div>
           </div>
           <div className="mt-8 pt-6 border-t border-gray-800 text-center text-sm text-muted-foreground">
-            © {new Date().getFullYear()} {companyName || "Ihr Unternehmen"}. Alle Rechte vorbehalten.
+            © {new Date().getFullYear()} {companyName || 'Ihr Unternehmen'}. Alle Rechte
+            vorbehalten.
           </div>
         </div>
       </footer>
@@ -417,10 +485,15 @@ function LandingpagePreview({ formData, sections, companyName, logoUrl, previewD
   )
 }
 
-export function LandingpageEditor({ formData, setFormData, companyName, logoUrl }: LandingpageEditorProps) {
+export function LandingpageEditor({
+  formData,
+  setFormData,
+  companyName,
+  logoUrl,
+}: LandingpageEditorProps) {
   const [showPreview, setShowPreview] = useState(true)
-  const [previewDevice, setPreviewDevice] = useState<"desktop" | "tablet" | "mobile">("desktop")
-  const [activeTab, setActiveTab] = useState("inhalt")
+  const [previewDevice, setPreviewDevice] = useState<'desktop' | 'tablet' | 'mobile'>('desktop')
+  const [activeTab, setActiveTab] = useState('inhalt')
 
   const sections = formData.landingpage_sections || DEFAULT_SECTIONS
 
@@ -433,7 +506,10 @@ export function LandingpageEditor({ formData, setFormData, companyName, logoUrl 
 
   const addService = () => {
     updateSections({
-      services: [...sections.services, { id: Date.now().toString(), title: "", description: "", icon: "car" }],
+      services: [
+        ...sections.services,
+        { id: Date.now().toString(), title: '', description: '', icon: 'car' },
+      ],
     })
   }
 
@@ -451,7 +527,7 @@ export function LandingpageEditor({ formData, setFormData, companyName, logoUrl 
     updateSections({
       vehicles: [
         ...sections.vehicles,
-        { id: Date.now().toString(), name: "", category: "sedan", passengers: 4, image_url: "" },
+        { id: Date.now().toString(), name: '', category: 'sedan', passengers: 4, image_url: '' },
       ],
     })
   }
@@ -468,7 +544,10 @@ export function LandingpageEditor({ formData, setFormData, companyName, logoUrl 
 
   const addTestimonial = () => {
     updateSections({
-      testimonials: [...sections.testimonials, { id: Date.now().toString(), name: "", text: "", rating: 5 }],
+      testimonials: [
+        ...sections.testimonials,
+        { id: Date.now().toString(), name: '', text: '', rating: 5 },
+      ],
     })
   }
 
@@ -484,7 +563,7 @@ export function LandingpageEditor({ formData, setFormData, companyName, logoUrl 
 
   const addFaq = () => {
     updateSections({
-      faqs: [...sections.faqs, { id: Date.now().toString(), question: "", answer: "" }],
+      faqs: [...sections.faqs, { id: Date.now().toString(), question: '', answer: '' }],
     })
   }
 
@@ -514,13 +593,13 @@ export function LandingpageEditor({ formData, setFormData, companyName, logoUrl 
           {formData.landingpage_enabled && (
             <div className="flex items-center gap-2">
               <Button
-                variant={showPreview ? "default" : "outline"}
+                variant={showPreview ? 'default' : 'outline'}
                 size="sm"
                 onClick={() => setShowPreview(!showPreview)}
                 className="gap-2"
               >
                 {showPreview ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                {showPreview ? "Vorschau ausblenden" : "Vorschau anzeigen"}
+                {showPreview ? 'Vorschau ausblenden' : 'Vorschau anzeigen'}
               </Button>
               <Link href={`/c/${formData.company_slug}`} target="_blank">
                 <Button variant="outline" size="sm" className="gap-2 bg-transparent">
@@ -538,44 +617,46 @@ export function LandingpageEditor({ formData, setFormData, companyName, logoUrl 
           <div className="space-y-1">
             <p className="font-medium">Landingpage aktivieren</p>
             <p className="text-sm text-muted-foreground">
-              Ihre Kunden finden Sie unter my-dispatch.de/c/{formData.company_slug || "ihr-slug"}
+              Ihre Kunden finden Sie unter my-dispatch.de/c/{formData.company_slug || 'ihr-slug'}
             </p>
           </div>
           <Switch
             checked={formData.landingpage_enabled}
-            onCheckedChange={(checked) => setFormData({ ...formData, landingpage_enabled: checked })}
+            onCheckedChange={(checked) =>
+              setFormData({ ...formData, landingpage_enabled: checked })
+            }
           />
         </div>
 
         {formData.landingpage_enabled && (
-          <div className={showPreview ? "grid grid-cols-1 xl:grid-cols-2 gap-5" : ""}>
+          <div className={showPreview ? 'grid grid-cols-1 xl:grid-cols-2 gap-5' : ''}>
             {/* Editor Panel */}
             <div className="space-y-6">
               {/* Device selector wenn Vorschau aktiv */}
               {showPreview && (
                 <div className="flex items-center justify-center gap-2 p-2 bg-muted rounded-xl xl:hidden">
                   <Button
-                    variant={previewDevice === "desktop" ? "default" : "ghost"}
+                    variant={previewDevice === 'desktop' ? 'default' : 'ghost'}
                     size="sm"
-                    onClick={() => setPreviewDevice("desktop")}
+                    onClick={() => setPreviewDevice('desktop')}
                     className="gap-2"
                   >
                     <Monitor className="w-4 h-4" />
                     Desktop
                   </Button>
                   <Button
-                    variant={previewDevice === "tablet" ? "default" : "ghost"}
+                    variant={previewDevice === 'tablet' ? 'default' : 'ghost'}
                     size="sm"
-                    onClick={() => setPreviewDevice("tablet")}
+                    onClick={() => setPreviewDevice('tablet')}
                     className="gap-2"
                   >
                     <Tablet className="w-4 h-4" />
                     Tablet
                   </Button>
                   <Button
-                    variant={previewDevice === "mobile" ? "default" : "ghost"}
+                    variant={previewDevice === 'mobile' ? 'default' : 'ghost'}
                     size="sm"
-                    onClick={() => setPreviewDevice("mobile")}
+                    onClick={() => setPreviewDevice('mobile')}
                     className="gap-2"
                   >
                     <Smartphone className="w-4 h-4" />
@@ -615,7 +696,7 @@ export function LandingpageEditor({ formData, setFormData, companyName, logoUrl 
                         onChange={(e) =>
                           setFormData({
                             ...formData,
-                            company_slug: e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ""),
+                            company_slug: e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ''),
                           })
                         }
                         placeholder="ihr-unternehmen"
@@ -659,8 +740,11 @@ export function LandingpageEditor({ formData, setFormData, companyName, logoUrl 
                         <div className="flex items-center gap-3">
                           <Briefcase className="w-4 h-4 text-primary" />
                           <span>Services</span>
-                          <Badge variant={sections.services_enabled ? "default" : "secondary"} className="ml-2">
-                            {sections.services_enabled ? "Aktiv" : "Inaktiv"}
+                          <Badge
+                            variant={sections.services_enabled ? 'default' : 'secondary'}
+                            className="ml-2"
+                          >
+                            {sections.services_enabled ? 'Aktiv' : 'Inaktiv'}
                           </Badge>
                         </div>
                       </AccordionTrigger>
@@ -669,7 +753,9 @@ export function LandingpageEditor({ formData, setFormData, companyName, logoUrl 
                           <Label>Sektion aktivieren</Label>
                           <Switch
                             checked={sections.services_enabled}
-                            onCheckedChange={(checked) => updateSections({ services_enabled: checked })}
+                            onCheckedChange={(checked) =>
+                              updateSections({ services_enabled: checked })
+                            }
                           />
                         </div>
                         <div className="space-y-2">
@@ -683,17 +769,27 @@ export function LandingpageEditor({ formData, setFormData, companyName, logoUrl 
                         <div className="space-y-3">
                           <div className="flex items-center justify-between">
                             <Label>Services ({sections.services.length})</Label>
-                            <Button variant="outline" size="sm" onClick={addService} className="gap-1 bg-transparent">
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={addService}
+                              className="gap-1 bg-transparent"
+                            >
                               <Plus className="w-3 h-3" />
                               Hinzufügen
                             </Button>
                           </div>
                           {sections.services.map((service) => (
-                            <div key={service.id} className="p-3 border rounded-xl space-y-2 bg-muted/30">
+                            <div
+                              key={service.id}
+                              className="p-3 border rounded-xl space-y-2 bg-muted/30"
+                            >
                               <div className="flex items-center gap-2">
                                 <Select
                                   value={service.icon}
-                                  onValueChange={(value) => updateService(service.id, { icon: value })}
+                                  onValueChange={(value) =>
+                                    updateService(service.id, { icon: value })
+                                  }
                                 >
                                   <SelectTrigger className="w-24">
                                     <SelectValue />
@@ -711,17 +807,25 @@ export function LandingpageEditor({ formData, setFormData, companyName, logoUrl 
                                 </Select>
                                 <Input
                                   value={service.title}
-                                  onChange={(e) => updateService(service.id, { title: e.target.value })}
+                                  onChange={(e) =>
+                                    updateService(service.id, { title: e.target.value })
+                                  }
                                   placeholder="Service-Titel"
                                   className="flex-1"
                                 />
-                                <Button variant="ghost" size="icon" onClick={() => removeService(service.id)}>
+                                <Button
+                                  variant="ghost"
+                                  size="icon"
+                                  onClick={() => removeService(service.id)}
+                                >
                                   <Trash2 className="w-4 h-4 text-destructive" />
                                 </Button>
                               </div>
                               <Textarea
                                 value={service.description}
-                                onChange={(e) => updateService(service.id, { description: e.target.value })}
+                                onChange={(e) =>
+                                  updateService(service.id, { description: e.target.value })
+                                }
                                 placeholder="Beschreibung..."
                                 rows={2}
                               />
@@ -737,8 +841,11 @@ export function LandingpageEditor({ formData, setFormData, companyName, logoUrl 
                         <div className="flex items-center gap-3">
                           <Users className="w-4 h-4 text-primary" />
                           <span>Über uns</span>
-                          <Badge variant={sections.about_enabled ? "default" : "secondary"} className="ml-2">
-                            {sections.about_enabled ? "Aktiv" : "Inaktiv"}
+                          <Badge
+                            variant={sections.about_enabled ? 'default' : 'secondary'}
+                            className="ml-2"
+                          >
+                            {sections.about_enabled ? 'Aktiv' : 'Inaktiv'}
                           </Badge>
                         </div>
                       </AccordionTrigger>
@@ -747,7 +854,9 @@ export function LandingpageEditor({ formData, setFormData, companyName, logoUrl 
                           <Label>Sektion aktivieren</Label>
                           <Switch
                             checked={sections.about_enabled}
-                            onCheckedChange={(checked) => updateSections({ about_enabled: checked })}
+                            onCheckedChange={(checked) =>
+                              updateSections({ about_enabled: checked })
+                            }
                           />
                         </div>
                         <div className="space-y-2">
@@ -776,8 +885,11 @@ export function LandingpageEditor({ formData, setFormData, companyName, logoUrl 
                         <div className="flex items-center gap-3">
                           <Car className="w-4 h-4 text-primary" />
                           <span>Fahrzeuge</span>
-                          <Badge variant={sections.vehicles_enabled ? "default" : "secondary"} className="ml-2">
-                            {sections.vehicles_enabled ? "Aktiv" : "Inaktiv"}
+                          <Badge
+                            variant={sections.vehicles_enabled ? 'default' : 'secondary'}
+                            className="ml-2"
+                          >
+                            {sections.vehicles_enabled ? 'Aktiv' : 'Inaktiv'}
                           </Badge>
                         </div>
                       </AccordionTrigger>
@@ -786,7 +898,9 @@ export function LandingpageEditor({ formData, setFormData, companyName, logoUrl 
                           <Label>Sektion aktivieren</Label>
                           <Switch
                             checked={sections.vehicles_enabled}
-                            onCheckedChange={(checked) => updateSections({ vehicles_enabled: checked })}
+                            onCheckedChange={(checked) =>
+                              updateSections({ vehicles_enabled: checked })
+                            }
                           />
                         </div>
                         <div className="space-y-2">
@@ -800,28 +914,44 @@ export function LandingpageEditor({ formData, setFormData, companyName, logoUrl 
                         <div className="space-y-3">
                           <div className="flex items-center justify-between">
                             <Label>Fahrzeuge ({sections.vehicles.length})</Label>
-                            <Button variant="outline" size="sm" onClick={addVehicle} className="gap-1 bg-transparent">
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={addVehicle}
+                              className="gap-1 bg-transparent"
+                            >
                               <Plus className="w-3 h-3" />
                               Hinzufügen
                             </Button>
                           </div>
                           {sections.vehicles.map((vehicle) => (
-                            <div key={vehicle.id} className="p-3 border rounded-xl space-y-2 bg-muted/30">
+                            <div
+                              key={vehicle.id}
+                              className="p-3 border rounded-xl space-y-2 bg-muted/30"
+                            >
                               <div className="flex items-center gap-2">
                                 <Input
                                   value={vehicle.name}
-                                  onChange={(e) => updateVehicle(vehicle.id, { name: e.target.value })}
+                                  onChange={(e) =>
+                                    updateVehicle(vehicle.id, { name: e.target.value })
+                                  }
                                   placeholder="Fahrzeugname"
                                   className="flex-1"
                                 />
-                                <Button variant="ghost" size="icon" onClick={() => removeVehicle(vehicle.id)}>
+                                <Button
+                                  variant="ghost"
+                                  size="icon"
+                                  onClick={() => removeVehicle(vehicle.id)}
+                                >
                                   <Trash2 className="w-4 h-4 text-destructive" />
                                 </Button>
                               </div>
                               <div className="grid grid-cols-2 gap-2">
                                 <Select
                                   value={vehicle.category}
-                                  onValueChange={(value) => updateVehicle(vehicle.id, { category: value })}
+                                  onValueChange={(value) =>
+                                    updateVehicle(vehicle.id, { category: value })
+                                  }
                                 >
                                   <SelectTrigger>
                                     <SelectValue placeholder="Kategorie" />
@@ -838,7 +968,9 @@ export function LandingpageEditor({ formData, setFormData, companyName, logoUrl 
                                   type="number"
                                   value={vehicle.passengers}
                                   onChange={(e) =>
-                                    updateVehicle(vehicle.id, { passengers: Number.parseInt(e.target.value) || 1 })
+                                    updateVehicle(vehicle.id, {
+                                      passengers: Number.parseInt(e.target.value) || 1,
+                                    })
                                   }
                                   placeholder="Passagiere"
                                   min={1}
@@ -857,8 +989,11 @@ export function LandingpageEditor({ formData, setFormData, companyName, logoUrl 
                         <div className="flex items-center gap-3">
                           <Star className="w-4 h-4 text-primary" />
                           <span>Bewertungen</span>
-                          <Badge variant={sections.testimonials_enabled ? "default" : "secondary"} className="ml-2">
-                            {sections.testimonials_enabled ? "Aktiv" : "Inaktiv"}
+                          <Badge
+                            variant={sections.testimonials_enabled ? 'default' : 'secondary'}
+                            className="ml-2"
+                          >
+                            {sections.testimonials_enabled ? 'Aktiv' : 'Inaktiv'}
                           </Badge>
                         </div>
                       </AccordionTrigger>
@@ -867,7 +1002,9 @@ export function LandingpageEditor({ formData, setFormData, companyName, logoUrl 
                           <Label>Sektion aktivieren</Label>
                           <Switch
                             checked={sections.testimonials_enabled}
-                            onCheckedChange={(checked) => updateSections({ testimonials_enabled: checked })}
+                            onCheckedChange={(checked) =>
+                              updateSections({ testimonials_enabled: checked })
+                            }
                           />
                         </div>
                         <div className="space-y-2">
@@ -892,18 +1029,25 @@ export function LandingpageEditor({ formData, setFormData, companyName, logoUrl 
                             </Button>
                           </div>
                           {sections.testimonials.map((testimonial) => (
-                            <div key={testimonial.id} className="p-3 border rounded-xl space-y-2 bg-muted/30">
+                            <div
+                              key={testimonial.id}
+                              className="p-3 border rounded-xl space-y-2 bg-muted/30"
+                            >
                               <div className="flex items-center gap-2">
                                 <Input
                                   value={testimonial.name}
-                                  onChange={(e) => updateTestimonial(testimonial.id, { name: e.target.value })}
+                                  onChange={(e) =>
+                                    updateTestimonial(testimonial.id, { name: e.target.value })
+                                  }
                                   placeholder="Kundenname"
                                   className="flex-1"
                                 />
                                 <Select
                                   value={testimonial.rating.toString()}
                                   onValueChange={(value) =>
-                                    updateTestimonial(testimonial.id, { rating: Number.parseInt(value) })
+                                    updateTestimonial(testimonial.id, {
+                                      rating: Number.parseInt(value),
+                                    })
                                   }
                                 >
                                   <SelectTrigger className="w-20">
@@ -917,13 +1061,19 @@ export function LandingpageEditor({ formData, setFormData, companyName, logoUrl 
                                     ))}
                                   </SelectContent>
                                 </Select>
-                                <Button variant="ghost" size="icon" onClick={() => removeTestimonial(testimonial.id)}>
+                                <Button
+                                  variant="ghost"
+                                  size="icon"
+                                  onClick={() => removeTestimonial(testimonial.id)}
+                                >
                                   <Trash2 className="w-4 h-4 text-destructive" />
                                 </Button>
                               </div>
                               <Textarea
                                 value={testimonial.text}
-                                onChange={(e) => updateTestimonial(testimonial.id, { text: e.target.value })}
+                                onChange={(e) =>
+                                  updateTestimonial(testimonial.id, { text: e.target.value })
+                                }
                                 placeholder="Bewertungstext..."
                                 rows={2}
                               />
@@ -939,8 +1089,11 @@ export function LandingpageEditor({ formData, setFormData, companyName, logoUrl 
                         <div className="flex items-center gap-3">
                           <HelpCircle className="w-4 h-4 text-primary" />
                           <span>FAQ</span>
-                          <Badge variant={sections.faq_enabled ? "default" : "secondary"} className="ml-2">
-                            {sections.faq_enabled ? "Aktiv" : "Inaktiv"}
+                          <Badge
+                            variant={sections.faq_enabled ? 'default' : 'secondary'}
+                            className="ml-2"
+                          >
+                            {sections.faq_enabled ? 'Aktiv' : 'Inaktiv'}
                           </Badge>
                         </div>
                       </AccordionTrigger>
@@ -963,13 +1116,21 @@ export function LandingpageEditor({ formData, setFormData, companyName, logoUrl 
                         <div className="space-y-3">
                           <div className="flex items-center justify-between">
                             <Label>Fragen ({sections.faqs.length})</Label>
-                            <Button variant="outline" size="sm" onClick={addFaq} className="gap-1 bg-transparent">
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={addFaq}
+                              className="gap-1 bg-transparent"
+                            >
                               <Plus className="w-3 h-3" />
                               Hinzufügen
                             </Button>
                           </div>
                           {sections.faqs.map((faq) => (
-                            <div key={faq.id} className="p-3 border rounded-xl space-y-2 bg-muted/30">
+                            <div
+                              key={faq.id}
+                              className="p-3 border rounded-xl space-y-2 bg-muted/30"
+                            >
                               <div className="flex items-center gap-2">
                                 <Input
                                   value={faq.question}
@@ -977,7 +1138,11 @@ export function LandingpageEditor({ formData, setFormData, companyName, logoUrl 
                                   placeholder="Frage"
                                   className="flex-1"
                                 />
-                                <Button variant="ghost" size="icon" onClick={() => removeFaq(faq.id)}>
+                                <Button
+                                  variant="ghost"
+                                  size="icon"
+                                  onClick={() => removeFaq(faq.id)}
+                                >
                                   <Trash2 className="w-4 h-4 text-destructive" />
                                 </Button>
                               </div>
@@ -999,8 +1164,11 @@ export function LandingpageEditor({ formData, setFormData, companyName, logoUrl 
                         <div className="flex items-center gap-3">
                           <Zap className="w-4 h-4 text-primary" />
                           <span>Call-to-Action</span>
-                          <Badge variant={sections.cta_enabled ? "default" : "secondary"} className="ml-2">
-                            {sections.cta_enabled ? "Aktiv" : "Inaktiv"}
+                          <Badge
+                            variant={sections.cta_enabled ? 'default' : 'secondary'}
+                            className="ml-2"
+                          >
+                            {sections.cta_enabled ? 'Aktiv' : 'Inaktiv'}
                           </Badge>
                         </div>
                       </AccordionTrigger>
@@ -1153,9 +1321,18 @@ export function LandingpageEditor({ formData, setFormData, companyName, logoUrl 
                           }
                         >
                           <div className="flex gap-2 mb-2">
-                            <div className="w-6 h-6 rounded" style={{ backgroundColor: preset.primary }} />
-                            <div className="w-6 h-6 rounded" style={{ backgroundColor: preset.secondary }} />
-                            <div className="w-6 h-6 rounded" style={{ backgroundColor: preset.accent }} />
+                            <div
+                              className="w-6 h-6 rounded"
+                              style={{ backgroundColor: preset.primary }}
+                            />
+                            <div
+                              className="w-6 h-6 rounded"
+                              style={{ backgroundColor: preset.secondary }}
+                            />
+                            <div
+                              className="w-6 h-6 rounded"
+                              style={{ backgroundColor: preset.accent }}
+                            />
                           </div>
                           <p className="text-sm font-medium">{preset.name}</p>
                         </button>
@@ -1171,13 +1348,17 @@ export function LandingpageEditor({ formData, setFormData, companyName, logoUrl 
                         <div className="flex gap-2">
                           <Input
                             type="color"
-                            value={formData.primary_color || "#323D5E"}
-                            onChange={(e) => setFormData({ ...formData, primary_color: e.target.value })}
+                            value={formData.primary_color || '#323D5E'}
+                            onChange={(e) =>
+                              setFormData({ ...formData, primary_color: e.target.value })
+                            }
                             className="w-12 h-10 p-1 cursor-pointer"
                           />
                           <Input
-                            value={formData.primary_color || "#323D5E"}
-                            onChange={(e) => setFormData({ ...formData, primary_color: e.target.value })}
+                            value={formData.primary_color || '#323D5E'}
+                            onChange={(e) =>
+                              setFormData({ ...formData, primary_color: e.target.value })
+                            }
                             placeholder="#323D5E"
                             className="flex-1"
                           />
@@ -1188,13 +1369,17 @@ export function LandingpageEditor({ formData, setFormData, companyName, logoUrl 
                         <div className="flex gap-2">
                           <Input
                             type="color"
-                            value={formData.secondary_color || "#4A5568"}
-                            onChange={(e) => setFormData({ ...formData, secondary_color: e.target.value })}
+                            value={formData.secondary_color || '#4A5568'}
+                            onChange={(e) =>
+                              setFormData({ ...formData, secondary_color: e.target.value })
+                            }
                             className="w-12 h-10 p-1 cursor-pointer"
                           />
                           <Input
-                            value={formData.secondary_color || "#4A5568"}
-                            onChange={(e) => setFormData({ ...formData, secondary_color: e.target.value })}
+                            value={formData.secondary_color || '#4A5568'}
+                            onChange={(e) =>
+                              setFormData({ ...formData, secondary_color: e.target.value })
+                            }
                             placeholder="#4A5568"
                             className="flex-1"
                           />
@@ -1205,13 +1390,17 @@ export function LandingpageEditor({ formData, setFormData, companyName, logoUrl 
                         <div className="flex gap-2">
                           <Input
                             type="color"
-                            value={formData.accent_color || "#F59E0B"}
-                            onChange={(e) => setFormData({ ...formData, accent_color: e.target.value })}
+                            value={formData.accent_color || '#F59E0B'}
+                            onChange={(e) =>
+                              setFormData({ ...formData, accent_color: e.target.value })
+                            }
                             className="w-12 h-10 p-1 cursor-pointer"
                           />
                           <Input
-                            value={formData.accent_color || "#F59E0B"}
-                            onChange={(e) => setFormData({ ...formData, accent_color: e.target.value })}
+                            value={formData.accent_color || '#F59E0B'}
+                            onChange={(e) =>
+                              setFormData({ ...formData, accent_color: e.target.value })
+                            }
                             placeholder="#F59E0B"
                             className="flex-1"
                           />
@@ -1234,26 +1423,26 @@ export function LandingpageEditor({ formData, setFormData, companyName, logoUrl 
                     </h4>
                     <div className="flex gap-1">
                       <Button
-                        variant={previewDevice === "desktop" ? "default" : "ghost"}
+                        variant={previewDevice === 'desktop' ? 'default' : 'ghost'}
                         size="icon"
                         className="h-8 w-8"
-                        onClick={() => setPreviewDevice("desktop")}
+                        onClick={() => setPreviewDevice('desktop')}
                       >
                         <Monitor className="w-4 h-4" />
                       </Button>
                       <Button
-                        variant={previewDevice === "tablet" ? "default" : "ghost"}
+                        variant={previewDevice === 'tablet' ? 'default' : 'ghost'}
                         size="icon"
                         className="h-8 w-8"
-                        onClick={() => setPreviewDevice("tablet")}
+                        onClick={() => setPreviewDevice('tablet')}
                       >
                         <Tablet className="w-4 h-4" />
                       </Button>
                       <Button
-                        variant={previewDevice === "mobile" ? "default" : "ghost"}
+                        variant={previewDevice === 'mobile' ? 'default' : 'ghost'}
                         size="icon"
                         className="h-8 w-8"
-                        onClick={() => setPreviewDevice("mobile")}
+                        onClick={() => setPreviewDevice('mobile')}
                       >
                         <Smartphone className="w-4 h-4" />
                       </Button>

@@ -1,18 +1,24 @@
-"use client"
+'use client'
 
 /* ==================================================================================
    HEADER V33.0 - STATISTIKEN-LINK GARANTIERT SICHTBAR + CI-KONFORM
    ================================================================================== */
 
-import { useState, useEffect } from "react"
-import Image from "next/image"
-import Link from "next/link"
-import { usePathname, useRouter } from "next/navigation"
-import { useAuth } from "@/hooks/use-auth"
-import { cn } from "@/lib/utils"
+import { useState, useEffect } from 'react'
+import Image from 'next/image'
+import Link from 'next/link'
+import { usePathname, useRouter } from 'next/navigation'
+import { useAuth } from '@/hooks/use-auth'
+import { cn } from '@/lib/utils'
 
 const DashboardIcon = ({ className }: { className?: string }) => (
-  <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+  <svg
+    className={className}
+    fill="none"
+    viewBox="0 0 24 24"
+    stroke="currentColor"
+    strokeWidth={1.5}
+  >
     <path
       strokeLinecap="round"
       strokeLinejoin="round"
@@ -22,7 +28,13 @@ const DashboardIcon = ({ className }: { className?: string }) => (
 )
 
 const OrdersIcon = ({ className }: { className?: string }) => (
-  <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+  <svg
+    className={className}
+    fill="none"
+    viewBox="0 0 24 24"
+    stroke="currentColor"
+    strokeWidth={1.5}
+  >
     <path
       strokeLinecap="round"
       strokeLinejoin="round"
@@ -32,7 +44,13 @@ const OrdersIcon = ({ className }: { className?: string }) => (
 )
 
 const PartnersIcon = ({ className }: { className?: string }) => (
-  <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+  <svg
+    className={className}
+    fill="none"
+    viewBox="0 0 24 24"
+    stroke="currentColor"
+    strokeWidth={1.5}
+  >
     <path
       strokeLinecap="round"
       strokeLinejoin="round"
@@ -42,7 +60,13 @@ const PartnersIcon = ({ className }: { className?: string }) => (
 )
 
 const CustomersIcon = ({ className }: { className?: string }) => (
-  <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+  <svg
+    className={className}
+    fill="none"
+    viewBox="0 0 24 24"
+    stroke="currentColor"
+    strokeWidth={1.5}
+  >
     <path
       strokeLinecap="round"
       strokeLinejoin="round"
@@ -52,7 +76,13 @@ const CustomersIcon = ({ className }: { className?: string }) => (
 )
 
 const FleetIcon = ({ className }: { className?: string }) => (
-  <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+  <svg
+    className={className}
+    fill="none"
+    viewBox="0 0 24 24"
+    stroke="currentColor"
+    strokeWidth={1.5}
+  >
     <path
       strokeLinecap="round"
       strokeLinejoin="round"
@@ -62,7 +92,13 @@ const FleetIcon = ({ className }: { className?: string }) => (
 )
 
 const FinanceIcon = ({ className }: { className?: string }) => (
-  <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+  <svg
+    className={className}
+    fill="none"
+    viewBox="0 0 24 24"
+    stroke="currentColor"
+    strokeWidth={1.5}
+  >
     <path
       strokeLinecap="round"
       strokeLinejoin="round"
@@ -72,7 +108,13 @@ const FinanceIcon = ({ className }: { className?: string }) => (
 )
 
 const SettingsIcon = ({ className }: { className?: string }) => (
-  <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+  <svg
+    className={className}
+    fill="none"
+    viewBox="0 0 24 24"
+    stroke="currentColor"
+    strokeWidth={1.5}
+  >
     <path
       strokeLinecap="round"
       strokeLinejoin="round"
@@ -83,7 +125,13 @@ const SettingsIcon = ({ className }: { className?: string }) => (
 )
 
 const LogoutIcon = ({ className }: { className?: string }) => (
-  <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+  <svg
+    className={className}
+    fill="none"
+    viewBox="0 0 24 24"
+    stroke="currentColor"
+    strokeWidth={1.5}
+  >
     <path
       strokeLinecap="round"
       strokeLinejoin="round"
@@ -93,7 +141,13 @@ const LogoutIcon = ({ className }: { className?: string }) => (
 )
 
 const StatisticsIcon = ({ className }: { className?: string }) => (
-  <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+  <svg
+    className={className}
+    fill="none"
+    viewBox="0 0 24 24"
+    stroke="currentColor"
+    strokeWidth={1.5}
+  >
     <path
       strokeLinecap="round"
       strokeLinejoin="round"
@@ -103,14 +157,14 @@ const StatisticsIcon = ({ className }: { className?: string }) => (
 )
 
 const navigationItems = [
-  { href: "/dashboard", label: "Dashboard", icon: DashboardIcon },
-  { href: "/auftraege", label: "Aufträge", icon: OrdersIcon },
-  { href: "/partner", label: "Partner", icon: PartnersIcon },
-  { href: "/fleet", label: "Fleet", icon: FleetIcon },
-  { href: "/kunden", label: "Kunden", icon: CustomersIcon },
-  { href: "/finanzen", label: "Finanzen", icon: FinanceIcon },
-  { href: "/statistiken", label: "Statistiken", icon: StatisticsIcon },
-  { href: "/einstellungen", label: "Einstellungen", icon: SettingsIcon },
+  { href: '/dashboard', label: 'Dashboard', icon: DashboardIcon },
+  { href: '/auftraege', label: 'Aufträge', icon: OrdersIcon },
+  { href: '/partner', label: 'Partner', icon: PartnersIcon },
+  { href: '/fleet', label: 'Fleet', icon: FleetIcon },
+  { href: '/kunden', label: 'Kunden', icon: CustomersIcon },
+  { href: '/finanzen', label: 'Finanzen', icon: FinanceIcon },
+  { href: '/statistiken', label: 'Statistiken', icon: StatisticsIcon },
+  { href: '/einstellungen', label: 'Einstellungen', icon: SettingsIcon },
 ]
 
 export function Header() {
@@ -120,31 +174,34 @@ export function Header() {
   const { user, profile, logout } = useAuth()
 
   useEffect(() => {
-    setMenuOpen(false)
-  }, [pathname])
+    if (!menuOpen) return
+
+    const timer = window.setTimeout(() => setMenuOpen(false))
+    return () => window.clearTimeout(timer)
+  }, [pathname, menuOpen])
 
   useEffect(() => {
     const handleEscape = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setMenuOpen(false)
+      if (e.key === 'Escape') setMenuOpen(false)
     }
-    document.addEventListener("keydown", handleEscape)
-    return () => document.removeEventListener("keydown", handleEscape)
+    document.addEventListener('keydown', handleEscape)
+    return () => document.removeEventListener('keydown', handleEscape)
   }, [])
 
   useEffect(() => {
     if (menuOpen) {
-      document.body.style.overflow = "hidden"
+      document.body.style.overflow = 'hidden'
     } else {
-      document.body.style.overflow = ""
+      document.body.style.overflow = ''
     }
     return () => {
-      document.body.style.overflow = ""
+      document.body.style.overflow = ''
     }
   }, [menuOpen])
 
   const handleLogout = async () => {
     await logout()
-    router.push("/auth/login")
+    router.push('/auth/login')
   }
 
   return (
@@ -168,16 +225,16 @@ export function Header() {
           {/* Desktop Navigation - Centered */}
           <nav className="hidden lg:flex items-center gap-1 absolute left-1/2 -translate-x-1/2">
             {navigationItems.map((item) => {
-              const isActive = pathname === item.href || pathname.startsWith(item.href + "/")
+              const isActive = pathname === item.href || pathname.startsWith(item.href + '/')
               return (
                 <Link
                   key={item.href}
                   href={item.href}
                   className={cn(
-                    "flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-all duration-200",
+                    'flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-all duration-200',
                     isActive
-                      ? "bg-primary text-primary-foreground shadow-sm"
-                      : "text-muted-foreground hover:text-foreground hover:bg-accent",
+                      ? 'bg-primary text-primary-foreground shadow-sm'
+                      : 'text-muted-foreground hover:text-foreground hover:bg-accent'
                   )}
                 >
                   <item.icon className="w-4 h-4" />
@@ -191,28 +248,28 @@ export function Header() {
           <button
             onClick={() => setMenuOpen(!menuOpen)}
             className={cn(
-              "relative w-10 h-10 rounded-xl flex items-center justify-center transition-all duration-200",
-              menuOpen ? "bg-primary text-primary-foreground" : "hover:bg-accent",
+              'relative w-10 h-10 rounded-xl flex items-center justify-center transition-all duration-200',
+              menuOpen ? 'bg-primary text-primary-foreground' : 'hover:bg-accent'
             )}
-            aria-label={menuOpen ? "Menü schließen" : "Menü öffnen"}
+            aria-label={menuOpen ? 'Menü schließen' : 'Menü öffnen'}
           >
             <div className="w-5 h-4 flex flex-col justify-between">
               <span
                 className={cn(
-                  "block h-0.5 rounded-full transition-all duration-300 origin-center",
-                  menuOpen ? "bg-primary-foreground rotate-45 translate-y-[7px]" : "bg-current",
+                  'block h-0.5 rounded-full transition-all duration-300 origin-center',
+                  menuOpen ? 'bg-primary-foreground rotate-45 translate-y-[7px]' : 'bg-current'
                 )}
               />
               <span
                 className={cn(
-                  "block h-0.5 rounded-full transition-all duration-300",
-                  menuOpen ? "opacity-0 scale-0" : "bg-current",
+                  'block h-0.5 rounded-full transition-all duration-300',
+                  menuOpen ? 'opacity-0 scale-0' : 'bg-current'
                 )}
               />
               <span
                 className={cn(
-                  "block h-0.5 rounded-full transition-all duration-300 origin-center",
-                  menuOpen ? "bg-primary-foreground -rotate-45 -translate-y-[7px]" : "bg-current",
+                  'block h-0.5 rounded-full transition-all duration-300 origin-center',
+                  menuOpen ? 'bg-primary-foreground -rotate-45 -translate-y-[7px]' : 'bg-current'
                 )}
               />
             </div>
@@ -222,15 +279,15 @@ export function Header() {
 
       <div
         className={cn(
-          "fixed inset-0 z-40 transition-all duration-300",
-          menuOpen ? "pointer-events-auto" : "pointer-events-none",
+          'fixed inset-0 z-40 transition-all duration-300',
+          menuOpen ? 'pointer-events-auto' : 'pointer-events-none'
         )}
       >
         {/* Backdrop */}
         <div
           className={cn(
-            "absolute inset-0 bg-black/40 backdrop-blur-sm transition-opacity duration-300",
-            menuOpen ? "opacity-100" : "opacity-0",
+            'absolute inset-0 bg-black/40 backdrop-blur-sm transition-opacity duration-300',
+            menuOpen ? 'opacity-100' : 'opacity-0'
           )}
           onClick={() => setMenuOpen(false)}
         />
@@ -238,8 +295,8 @@ export function Header() {
         {/* Menu Panel */}
         <div
           className={cn(
-            "absolute top-16 right-0 w-full sm:w-80 bg-card border-l border-b border-border shadow-xl transition-all duration-300 max-h-[calc(100vh-4rem)] overflow-y-auto",
-            menuOpen ? "translate-x-0 opacity-100" : "translate-x-full opacity-0",
+            'absolute top-16 right-0 w-full sm:w-80 bg-card border-l border-b border-border shadow-xl transition-all duration-300 max-h-[calc(100vh-4rem)] overflow-y-auto',
+            menuOpen ? 'translate-x-0 opacity-100' : 'translate-x-full opacity-0'
           )}
         >
           {/* User Info Section */}
@@ -248,11 +305,13 @@ export function Header() {
               <div className="flex items-center gap-5">
                 <div className="w-12 h-12 rounded-full bg-primary flex items-center justify-center shrink-0">
                   <span className="text-lg font-semibold text-primary-foreground">
-                    {(profile?.full_name || user.email || "U").charAt(0).toUpperCase()}
+                    {(profile?.full_name || user.email || 'U').charAt(0).toUpperCase()}
                   </span>
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm font-semibold text-foreground truncate">{profile?.full_name || "Benutzer"}</p>
+                  <p className="text-sm font-semibold text-foreground truncate">
+                    {profile?.full_name || 'Benutzer'}
+                  </p>
                   <p className="text-xs text-muted-foreground truncate">{user.email}</p>
                 </div>
               </div>
@@ -266,20 +325,24 @@ export function Header() {
             </p>
             <div className="space-y-1">
               {navigationItems.map((item) => {
-                const isActive = pathname === item.href || pathname.startsWith(item.href + "/")
+                const isActive = pathname === item.href || pathname.startsWith(item.href + '/')
                 return (
                   <Link
                     key={item.href}
                     href={item.href}
                     className={cn(
-                      "flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-200",
-                      isActive ? "bg-primary text-primary-foreground" : "text-foreground hover:bg-accent",
+                      'flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-200',
+                      isActive
+                        ? 'bg-primary text-primary-foreground'
+                        : 'text-foreground hover:bg-accent'
                     )}
                     onClick={() => setMenuOpen(false)}
                   >
                     <item.icon className="w-5 h-5" />
                     <span>{item.label}</span>
-                    {isActive && <div className="ml-auto w-1.5 h-1.5 rounded-full bg-primary-foreground" />}
+                    {isActive && (
+                      <div className="ml-auto w-1.5 h-1.5 rounded-full bg-primary-foreground" />
+                    )}
                   </Link>
                 )
               })}

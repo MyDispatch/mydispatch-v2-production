@@ -1,18 +1,28 @@
-"use client"
+'use client'
 
-import type React from "react"
+import type React from 'react'
 
-import { useState } from "react"
-import Link from "next/link"
-import Image from "next/image"
-import { useRouter } from "next/navigation"
-import { createBrowserClient } from "@supabase/ssr"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Alert, AlertDescription } from "@/components/ui/alert"
-import { ArrowLeft, Loader2, CheckCircle, AlertCircle, Save, Mail, Phone, User, Lock } from "lucide-react"
+import { useState } from 'react'
+import Link from 'next/link'
+import Image from 'next/image'
+import { useRouter } from 'next/navigation'
+import { createBrowserClient } from '@supabase/ssr'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Alert, AlertDescription } from '@/components/ui/alert'
+import {
+  ArrowLeft,
+  Loader2,
+  CheckCircle,
+  AlertCircle,
+  Save,
+  Mail,
+  Phone,
+  User,
+  Lock,
+} from 'lucide-react'
 
 interface Company {
   id: string
@@ -38,10 +48,17 @@ interface TenantCustomerSettingsProps {
 }
 
 function getSupabaseClient() {
-  return createBrowserClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!)
+  return createBrowserClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+  )
 }
 
-export function TenantCustomerSettings({ company, customer, userEmail }: TenantCustomerSettingsProps) {
+export function TenantCustomerSettings({
+  company,
+  customer,
+  userEmail,
+}: TenantCustomerSettingsProps) {
   const router = useRouter()
   const [isLoading, setIsLoading] = useState(false)
   const [success, setSuccess] = useState<string | null>(null)
@@ -50,17 +67,17 @@ export function TenantCustomerSettings({ company, customer, userEmail }: TenantC
   // Form State
   const [firstName, setFirstName] = useState(customer.first_name)
   const [lastName, setLastName] = useState(customer.last_name)
-  const [phone, setPhone] = useState(customer.phone || "")
-  const [address, setAddress] = useState(customer.address || "")
+  const [phone, setPhone] = useState(customer.phone || '')
+  const [address, setAddress] = useState(customer.address || '')
 
   // Password State
-  const [currentPassword, setCurrentPassword] = useState("")
-  const [newPassword, setNewPassword] = useState("")
-  const [confirmPassword, setConfirmPassword] = useState("")
+  const [_currentPassword, _setCurrentPassword] = useState('')
+  const [newPassword, setNewPassword] = useState('')
+  const [confirmPassword, setConfirmPassword] = useState('')
   const [isPasswordLoading, setIsPasswordLoading] = useState(false)
 
   const branding = (company.branding || {}) as Record<string, string>
-  const primaryColor = branding.primary_color || branding.primaryColor || "#343f60"
+  const primaryColor = branding.primary_color || branding.primaryColor || '#343f60'
 
   const handleUpdateProfile = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -72,7 +89,7 @@ export function TenantCustomerSettings({ company, customer, userEmail }: TenantC
       const supabase = getSupabaseClient()
 
       const { error: updateError } = await supabase
-        .from("customers")
+        .from('customers')
         .update({
           first_name: firstName,
           last_name: lastName,
@@ -80,19 +97,19 @@ export function TenantCustomerSettings({ company, customer, userEmail }: TenantC
           address: address || null,
           updated_at: new Date().toISOString(),
         })
-        .eq("id", customer.id)
+        .eq('id', customer.id)
 
       if (updateError) {
-        throw new Error("Profil konnte nicht aktualisiert werden: " + updateError.message)
+        throw new Error('Profil konnte nicht aktualisiert werden: ' + updateError.message)
       }
 
-      setSuccess("Profil erfolgreich aktualisiert!")
+      setSuccess('Profil erfolgreich aktualisiert!')
       router.refresh()
     } catch (err: unknown) {
       if (err instanceof Error) {
         setError(err.message)
       } else {
-        setError("Ein Fehler ist aufgetreten")
+        setError('Ein Fehler ist aufgetreten')
       }
     } finally {
       setIsLoading(false)
@@ -107,11 +124,11 @@ export function TenantCustomerSettings({ company, customer, userEmail }: TenantC
 
     try {
       if (newPassword !== confirmPassword) {
-        throw new Error("Die Passwoerter stimmen nicht ueberein.")
+        throw new Error('Die Passwoerter stimmen nicht ueberein.')
       }
 
       if (newPassword.length < 8) {
-        throw new Error("Das Passwort muss mindestens 8 Zeichen lang sein.")
+        throw new Error('Das Passwort muss mindestens 8 Zeichen lang sein.')
       }
 
       const supabase = getSupabaseClient()
@@ -121,18 +138,18 @@ export function TenantCustomerSettings({ company, customer, userEmail }: TenantC
       })
 
       if (passwordError) {
-        throw new Error("Passwort konnte nicht geaendert werden: " + passwordError.message)
+        throw new Error('Passwort konnte nicht geaendert werden: ' + passwordError.message)
       }
 
-      setSuccess("Passwort erfolgreich geaendert!")
-      setCurrentPassword("")
-      setNewPassword("")
-      setConfirmPassword("")
+      setSuccess('Passwort erfolgreich geaendert!')
+      setCurrentPassword('')
+      setNewPassword('')
+      setConfirmPassword('')
     } catch (err: unknown) {
       if (err instanceof Error) {
         setError(err.message)
       } else {
-        setError("Ein Fehler ist aufgetreten")
+        setError('Ein Fehler ist aufgetreten')
       }
     } finally {
       setIsPasswordLoading(false)
@@ -153,7 +170,7 @@ export function TenantCustomerSettings({ company, customer, userEmail }: TenantC
             <div className="flex items-center gap-3">
               {company.logo_url ? (
                 <Image
-                  src={company.logo_url || "/placeholder.svg"}
+                  src={company.logo_url || '/placeholder.svg'}
                   alt={company.name}
                   width={32}
                   height={32}
@@ -205,11 +222,21 @@ export function TenantCustomerSettings({ company, customer, userEmail }: TenantC
               <div className="grid grid-cols-2 gap-5">
                 <div className="space-y-2">
                   <Label htmlFor="firstName">Vorname</Label>
-                  <Input id="firstName" value={firstName} onChange={(e) => setFirstName(e.target.value)} required />
+                  <Input
+                    id="firstName"
+                    value={firstName}
+                    onChange={(e) => setFirstName(e.target.value)}
+                    required
+                  />
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="lastName">Nachname</Label>
-                  <Input id="lastName" value={lastName} onChange={(e) => setLastName(e.target.value)} required />
+                  <Input
+                    id="lastName"
+                    value={lastName}
+                    onChange={(e) => setLastName(e.target.value)}
+                    required
+                  />
                 </div>
               </div>
 
@@ -303,14 +330,19 @@ export function TenantCustomerSettings({ company, customer, userEmail }: TenantC
                 />
               </div>
 
-              <Button type="submit" variant="outline" className="w-full bg-transparent" disabled={isPasswordLoading}>
+              <Button
+                type="submit"
+                variant="outline"
+                className="w-full bg-transparent"
+                disabled={isPasswordLoading}
+              >
                 {isPasswordLoading ? (
                   <>
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                     Wird geaendert...
                   </>
                 ) : (
-                  "Passwort aendern"
+                  'Passwort aendern'
                 )}
               </Button>
             </form>

@@ -1,8 +1,16 @@
-"use client"
+'use client'
 
-import { TrendingUp, Euro } from "lucide-react"
-import { Area, AreaChart, ResponsiveContainer, XAxis, YAxis, Tooltip, CartesianGrid } from "recharts"
-import { useEffect, useState } from "react"
+import { TrendingUp, Euro } from 'lucide-react'
+import {
+  Area,
+  AreaChart,
+  ResponsiveContainer,
+  XAxis,
+  YAxis,
+  Tooltip,
+  CartesianGrid,
+} from 'recharts'
+import { useMemo } from 'react'
 
 interface RevenueDataPoint {
   date: string
@@ -16,15 +24,19 @@ interface DashboardChartsProps {
 }
 
 function useChartColors() {
-  const [colors, setColors] = useState({
-    primary: "hsl(225 30% 29%)", // #343f60
-    border: "hsl(225 15% 88%)", // Design-Token
-    mutedForeground: "hsl(225 10% 45%)", // Design-Token
-    card: "hsl(0 0% 100%)", // Design-Token
-    foreground: "hsl(240 10% 10%)", // Design-Token
-  })
+  return useMemo(() => {
+    const defaultColors = {
+      primary: 'hsl(225 30% 29%)', // #343f60
+      border: 'hsl(225 15% 88%)', // Design-Token
+      mutedForeground: 'hsl(225 10% 45%)', // Design-Token
+      card: 'hsl(0 0% 100%)', // Design-Token
+      foreground: 'hsl(240 10% 10%)', // Design-Token
+    }
 
-  useEffect(() => {
+    if (typeof document === 'undefined') {
+      return defaultColors
+    }
+
     const root = document.documentElement
     const computedStyle = getComputedStyle(root)
 
@@ -38,23 +50,24 @@ function useChartColors() {
       return value
     }
 
-    setColors({
-      primary: getColor("--primary", "hsl(225 30% 29%)"), // #343f60
-      border: getColor("--border", "hsl(225 15% 88%)"), // Design-Token
-      mutedForeground: getColor("--muted-foreground", "hsl(225 10% 45%)"), // Design-Token
-      card: getColor("--card", "hsl(0 0% 100%)"), // Design-Token
-      foreground: getColor("--foreground", "hsl(240 10% 10%)"), // Design-Token
-    })
+    return {
+      primary: getColor('--primary', defaultColors.primary), // #343f60
+      border: getColor('--border', defaultColors.border), // Design-Token
+      mutedForeground: getColor('--muted-foreground', defaultColors.mutedForeground), // Design-Token
+      card: getColor('--card', defaultColors.card), // Design-Token
+      foreground: getColor('--foreground', defaultColors.foreground), // Design-Token
+    }
   }, [])
-
-  return colors
 }
 
 export function DashboardCharts({ revenueData = [], totalRevenue = 0 }: DashboardChartsProps) {
   const colors = useChartColors()
 
   // Berechne Durchschnitt und Maximum
-  const avgRevenue = revenueData.length > 0 ? revenueData.reduce((sum, d) => sum + d.amount, 0) / revenueData.length : 0
+  const avgRevenue =
+    revenueData.length > 0
+      ? revenueData.reduce((sum, d) => sum + d.amount, 0) / revenueData.length
+      : 0
   const maxRevenue = revenueData.length > 0 ? Math.max(...revenueData.map((d) => d.amount)) : 0
   const bestDay = revenueData.find((d) => d.amount === maxRevenue)
 
@@ -73,7 +86,11 @@ export function DashboardCharts({ revenueData = [], totalRevenue = 0 }: Dashboar
           </div>
           <div className="text-right">
             <p className="text-2xl font-bold text-foreground">
-              {totalRevenue.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} EUR
+              {totalRevenue.toLocaleString('de-DE', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2,
+              })}{' '}
+              EUR
             </p>
             <p className="text-xs text-muted-foreground">Gesamtumsatz</p>
           </div>
@@ -86,19 +103,29 @@ export function DashboardCharts({ revenueData = [], totalRevenue = 0 }: Dashboar
           <div className="bg-muted/30 rounded-xl p-3">
             <p className="text-xs text-muted-foreground mb-1">Durchschnitt/Tag</p>
             <p className="text-lg font-semibold">
-              {avgRevenue.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} EUR
+              {avgRevenue.toLocaleString('de-DE', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2,
+              })}{' '}
+              EUR
             </p>
           </div>
           <div className="bg-muted/30 rounded-xl p-3">
             <p className="text-xs text-muted-foreground mb-1">Bester Tag</p>
             <p className="text-lg font-semibold">
-              {maxRevenue.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} EUR
+              {maxRevenue.toLocaleString('de-DE', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2,
+              })}{' '}
+              EUR
             </p>
             {bestDay && <p className="text-[10px] text-muted-foreground">{bestDay.label}</p>}
           </div>
           <div className="bg-muted/30 rounded-xl p-3">
             <p className="text-xs text-muted-foreground mb-1">Tage mit Umsatz</p>
-            <p className="text-lg font-semibold">{revenueData.filter((d) => d.amount > 0).length} / 30</p>
+            <p className="text-lg font-semibold">
+              {revenueData.filter((d) => d.amount > 0).length} / 30
+            </p>
           </div>
         </div>
 
@@ -133,12 +160,12 @@ export function DashboardCharts({ revenueData = [], totalRevenue = 0 }: Dashboar
                   contentStyle={{
                     backgroundColor: colors.card,
                     border: `1px solid ${colors.border}`,
-                    borderRadius: "8px",
-                    fontSize: "12px",
+                    borderRadius: '8px',
+                    fontSize: '12px',
                   }}
                   formatter={(value: number) => [
-                    `${value.toLocaleString("de-DE", { minimumFractionDigits: 2 })} EUR`,
-                    "Umsatz",
+                    `${value.toLocaleString('de-DE', { minimumFractionDigits: 2 })} EUR`,
+                    'Umsatz',
                   ]}
                   labelStyle={{ color: colors.foreground, fontWeight: 600 }}
                 />
@@ -158,7 +185,9 @@ export function DashboardCharts({ revenueData = [], totalRevenue = 0 }: Dashboar
                   <Euro className="w-6 h-6 text-muted-foreground" />
                 </div>
                 <p className="text-sm text-muted-foreground">Keine Umsatzdaten vorhanden</p>
-                <p className="text-xs text-muted-foreground mt-1">Abgeschlossene Auftraege werden hier angezeigt</p>
+                <p className="text-xs text-muted-foreground mt-1">
+                  Abgeschlossene Auftraege werden hier angezeigt
+                </p>
               </div>
             </div>
           )}

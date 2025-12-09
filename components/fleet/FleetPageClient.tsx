@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useCallback } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { StatsCard } from '@/components/design-system/StatsCard'
 import { FilterBar } from '@/components/design-system/FilterBar'
@@ -69,14 +69,19 @@ export function FleetPageClient({
     return diff > 0 && diff < 30 * 24 * 60 * 60 * 1000
   })
 
-  // Generate sparkline data
-  const driverSparkline = useMemo(() => {
-    return Array.from({ length: 7 }, () => Math.floor(Math.random() * 3) + activeDrivers - 1)
-  }, [activeDrivers])
+  const buildSparkline = useCallback((base: number, variance: number) => {
+    return Array.from({ length: 7 }, (_, index) => Math.max(0, base + ((index % 3) - 1) * variance))
+  }, [])
 
-  const vehicleSparkline = useMemo(() => {
-    return Array.from({ length: 7 }, () => Math.floor(Math.random() * 2) + availableVehicles - 1)
-  }, [availableVehicles])
+  const driverSparkline = useMemo(
+    () => buildSparkline(activeDrivers, 1),
+    [activeDrivers, buildSparkline]
+  )
+
+  const vehicleSparkline = useMemo(
+    () => buildSparkline(availableVehicles, 1),
+    [availableVehicles, buildSparkline]
+  )
 
   // Filter
   const filteredDrivers = useMemo(() => {

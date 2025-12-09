@@ -1,3 +1,7 @@
+/* eslint-disable */
+/* eslint-env node */
+/* eslint-disable no-console */
+/* eslint-disable @typescript-eslint/no-var-requires */
 /**
  * MYDISPATCH ENCODING FIXER
  * =========================
@@ -6,10 +10,10 @@
  * Ausfuehrung: node scripts/quality/fix-encoding.js
  */
 
-const fs = require('fs');
-const path = require('path');
+const fs = require('fs')
+const path = require('path')
 
-const ROOT = process.cwd();
+const ROOT = process.cwd()
 
 // Mojibake zu korrekten Zeichen Mapping (hex escaped)
 const REPLACEMENTS = [
@@ -28,76 +32,78 @@ const REPLACEMENTS = [
   ['\u00C2\u00A9', '\u00A9'], // copyright
   // Stray C2
   ['\u00C2 ', ' '],
-];
+]
 
-let fixedFiles = 0;
-let totalReplacements = 0;
+let fixedFiles = 0
+let totalReplacements = 0
 
 function fixFile(filePath) {
   try {
-    let content = fs.readFileSync(filePath, 'utf8');
-    const originalContent = content;
-    let fileReplacements = 0;
+    let content = fs.readFileSync(filePath, 'utf8')
+    const originalContent = content
+    let fileReplacements = 0
 
-    REPLACEMENTS.forEach(function(pair) {
-      const bad = pair[0];
-      const good = pair[1];
-      let count = 0;
+    REPLACEMENTS.forEach(function (pair) {
+      const bad = pair[0]
+      const good = pair[1]
+      let count = 0
       while (content.indexOf(bad) !== -1) {
-        content = content.replace(bad, good);
-        count++;
+        content = content.replace(bad, good)
+        count++
       }
-      fileReplacements += count;
-    });
+      fileReplacements += count
+    })
 
     if (content !== originalContent) {
-      fs.writeFileSync(filePath, content, 'utf8');
-      console.log('Fixed: ' + path.relative(ROOT, filePath) + ' (' + fileReplacements + ' replacements)');
-      fixedFiles++;
-      totalReplacements += fileReplacements;
+      fs.writeFileSync(filePath, content, 'utf8')
+      console.log(
+        'Fixed: ' + path.relative(ROOT, filePath) + ' (' + fileReplacements + ' replacements)'
+      )
+      fixedFiles++
+      totalReplacements += fileReplacements
     }
   } catch (error) {
-    console.error('Error processing ' + filePath + ': ' + error.message);
+    console.error('Error processing ' + filePath + ': ' + error.message)
   }
 }
 
 function scanDirectory(dir) {
-  if (!fs.existsSync(dir)) return;
+  if (!fs.existsSync(dir)) return
 
-  const items = fs.readdirSync(dir);
+  const items = fs.readdirSync(dir)
 
-  items.forEach(function(item) {
-    const fullPath = path.join(dir, item);
+  items.forEach(function (item) {
+    const fullPath = path.join(dir, item)
 
     try {
-      const stat = fs.statSync(fullPath);
+      const stat = fs.statSync(fullPath)
 
       if (stat.isDirectory()) {
         if (!item.startsWith('.') && item !== 'node_modules' && item !== '.next') {
-          scanDirectory(fullPath);
+          scanDirectory(fullPath)
         }
       } else if (item.endsWith('.tsx') || item.endsWith('.ts')) {
-        fixFile(fullPath);
+        fixFile(fullPath)
       }
-    } catch (error) {
+    } catch (_error) {
       // Skip inaccessible files
     }
-  });
+  })
 }
 
-console.log('\n========================================');
-console.log('  MYDISPATCH ENCODING FIXER');
-console.log('  Korrigiert UTF-8 Mojibake');
-console.log('========================================\n');
+console.log('\n========================================')
+console.log('  MYDISPATCH ENCODING FIXER')
+console.log('  Korrigiert UTF-8 Mojibake')
+console.log('========================================\n')
 
 // Scan directories
-scanDirectory(path.join(ROOT, 'app'));
-scanDirectory(path.join(ROOT, 'components'));
-scanDirectory(path.join(ROOT, 'lib'));
+scanDirectory(path.join(ROOT, 'app'))
+scanDirectory(path.join(ROOT, 'components'))
+scanDirectory(path.join(ROOT, 'lib'))
 
-console.log('\n========================================');
-console.log('  ERGEBNIS');
-console.log('========================================');
-console.log('Dateien korrigiert: ' + fixedFiles);
-console.log('Ersetzungen gesamt: ' + totalReplacements);
-console.log('========================================\n');
+console.log('\n========================================')
+console.log('  ERGEBNIS')
+console.log('========================================')
+console.log('Dateien korrigiert: ' + fixedFiles)
+console.log('Ersetzungen gesamt: ' + totalReplacements)
+console.log('========================================\n')

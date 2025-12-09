@@ -1,0 +1,293 @@
+{
+  "$schema": "https://my-dispatch.de/schemas/mcp-config.json",
+  "version": "2.0.0",
+  "name": "mydispatch-mcp-unified",
+  "description": "Zentrale MCP Server Konfiguration für MyDispatch - Alle Dienste konsolidiert",
+  "lastUpdated": "2025-12-09",
+
+  "mcpServers": {
+    "supabase": {
+      "name": "Supabase Database & Auth",
+      "provider": "supabase",
+      "url": "https://mcp.supabase.com/mcp",
+      "params": {
+        "project_ref": "ykfufejycdgwonrlbhzn",
+        "region": "eu-central-1",
+        "features": "docs,account,database,debugging,development,functions,branching,storage"
+      },
+      "env": {
+        "SUPABASE_URL": "https://ykfufejycdgwonrlbhzn.supabase.co",
+        "SUPABASE_ANON_KEY": "${NEXT_PUBLIC_SUPABASE_ANON_KEY}",
+        "SUPABASE_SERVICE_ROLE_KEY": "${SUPABASE_SERVICE_ROLE_KEY}"
+      },
+      "capabilities": ["database", "auth", "storage", "edge-functions", "realtime", "rls-policies"],
+      "healthCheck": {
+        "endpoint": "/rest/v1/",
+        "interval": 30000,
+        "timeout": 5000
+      },
+      "priority": 1
+    },
+
+    "huggingface": {
+      "name": "Hugging Face AI Models",
+      "provider": "huggingface",
+      "url": "https://huggingface.co/mcp",
+      "auth": {
+        "type": "bearer",
+        "token": "${HUGGINGFACE_READ_TOKEN}"
+      },
+      "models": {
+        "primary": "deepseek-ai/DeepSeek-V3",
+        "fallback": ["Qwen/Qwen2.5-72B-Instruct", "mistralai/Mistral-7B-Instruct-v0.3"]
+      },
+      "capabilities": ["text-generation", "chat", "embeddings", "code-completion"],
+      "rateLimit": {
+        "requestsPerMinute": 60,
+        "tokensPerMinute": 100000
+      },
+      "priority": 2
+    },
+
+    "vercel": {
+      "name": "Vercel Deployment Platform",
+      "provider": "vercel",
+      "projectId": "mydispatch-v2-production-k7xy",
+      "teamId": "mydispatchs-projects",
+      "environments": {
+        "production": {
+          "domain": "my-dispatch.de",
+          "branch": "main",
+          "url": "https://my-dispatch.de"
+        },
+        "preview": {
+          "domain": "*.vercel.app",
+          "branch": "*"
+        },
+        "development": {
+          "domain": "localhost:3000",
+          "branch": "dev"
+        }
+      },
+      "oidc": {
+        "issuer": "https://oidc.vercel.com/mydispatchs-projects",
+        "audience": "https://vercel.com/mydispatchs-projects"
+      },
+      "capabilities": ["deployments", "edge-functions", "analytics", "environment-variables"],
+      "priority": 3
+    },
+
+    "github": {
+      "name": "GitHub Repository",
+      "provider": "github",
+      "repository": "MyDispatch/mydispatch-v2-production",
+      "defaultBranch": "main",
+      "auth": {
+        "type": "oauth",
+        "token": "${GITHUB_TOKEN}"
+      },
+      "capabilities": ["source-control", "pull-requests", "issues", "actions", "copilot"],
+      "workflows": {
+        "ci": ".github/workflows/ci.yml",
+        "deploy": ".github/workflows/deploy.yml"
+      },
+      "priority": 4
+    },
+
+    "stripe": {
+      "name": "Stripe Payments",
+      "provider": "stripe",
+      "mode": "live",
+      "env": {
+        "STRIPE_SECRET_KEY": "${STRIPE_SECRET_KEY}",
+        "STRIPE_WEBHOOK_SECRET": "${STRIPE_WEBHOOK_SECRET}",
+        "STRIPE_PUBLISHABLE_KEY": "${NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY}"
+      },
+      "webhookEndpoint": "/api/webhooks/stripe",
+      "billingPortalId": "bpc_1RxQ0jLX5M8TT990YlRPctFy",
+      "products": {
+        "starter": {
+          "priceId": "price_starter_monthly",
+          "name": "Starter",
+          "limits": {
+            "vehicles": 3,
+            "drivers": 3,
+            "customers": 50,
+            "bookingsPerMonth": 100
+          }
+        },
+        "business": {
+          "priceId": "price_business_monthly",
+          "name": "Business",
+          "limits": {
+            "vehicles": -1,
+            "drivers": -1,
+            "customers": -1,
+            "bookingsPerMonth": -1
+          }
+        },
+        "enterprise": {
+          "priceId": "price_enterprise_custom",
+          "name": "Enterprise",
+          "limits": {
+            "vehicles": -1,
+            "drivers": -1,
+            "customers": -1,
+            "bookingsPerMonth": -1
+          }
+        }
+      },
+      "capabilities": ["subscriptions", "invoices", "webhooks", "customer-portal"],
+      "priority": 5
+    },
+
+    "resend": {
+      "name": "Resend Email Service",
+      "provider": "resend",
+      "env": {
+        "RESEND_API_KEY": "${RESEND_API_KEY}"
+      },
+      "config": {
+        "fromAddress": "noreply@my-dispatch.de",
+        "replyTo": "support@my-dispatch.de",
+        "edgeFunction": "send-email"
+      },
+      "templates": {
+        "welcome": "welcome-email",
+        "booking-confirmation": "booking-confirmed",
+        "invoice": "invoice-created",
+        "team-invite": "team-invitation"
+      },
+      "capabilities": ["transactional-emails", "templates", "webhooks"],
+      "priority": 6
+    },
+
+    "cloudflare": {
+      "name": "Cloudflare AI Gateway",
+      "provider": "cloudflare",
+      "env": {
+        "CLOUDFLARE_AI_GATEWAY_KEY": "${CLOUDFLARE_AI_GATEWAY_KEY}"
+      },
+      "gateway": "vck_6o9Uo7apryD9ulOUA2sSwA4rnWDavnt96qH1JPWJbi4LyXtc5R0Itg1v",
+      "capabilities": ["ai-gateway", "rate-limiting", "caching", "analytics"],
+      "priority": 7
+    },
+
+    "playwright": {
+      "name": "Playwright Browser Automation",
+      "provider": "microsoft",
+      "capabilities": ["browser-automation", "screenshots", "accessibility-testing", "e2e-testing"],
+      "config": {
+        "browsers": ["chromium", "firefox", "webkit"],
+        "headless": true,
+        "baseUrl": "http://localhost:3000"
+      },
+      "priority": 8
+    }
+  },
+
+  "connections": {
+    "auth-to-database": {
+      "from": "supabase.auth",
+      "to": "supabase.database",
+      "trigger": "user_signup",
+      "action": "create_profile",
+      "description": "User authentication triggers profile creation in profiles table"
+    },
+    "stripe-to-database": {
+      "from": "stripe.webhooks",
+      "to": "supabase.database",
+      "trigger": "subscription.updated",
+      "action": "update_subscription_status",
+      "description": "Payment events update companies.subscription_status"
+    },
+    "auth-to-email": {
+      "from": "supabase.auth",
+      "to": "resend",
+      "trigger": "user_signup",
+      "action": "send_welcome_email",
+      "description": "New user signup triggers welcome email"
+    },
+    "booking-to-email": {
+      "from": "supabase.database",
+      "to": "resend",
+      "trigger": "booking_confirmed",
+      "action": "send_booking_confirmation",
+      "description": "Booking confirmation triggers email to customer"
+    },
+    "ai-to-database": {
+      "from": "huggingface",
+      "to": "supabase.database",
+      "trigger": "chat_response",
+      "action": "log_conversation",
+      "description": "AI chat interactions logged to database"
+    },
+    "github-to-vercel": {
+      "from": "github.push",
+      "to": "vercel.deploy",
+      "trigger": "main_branch_push",
+      "action": "trigger_deployment",
+      "description": "Git push to main triggers Vercel production deployment"
+    }
+  },
+
+  "healthChecks": {
+    "enabled": true,
+    "interval": 60000,
+    "timeout": 10000,
+    "retries": 3,
+    "endpoints": [
+      {
+        "name": "Supabase API",
+        "url": "https://ykfufejycdgwonrlbhzn.supabase.co/rest/v1/",
+        "expectedStatus": 200,
+        "critical": true
+      },
+      {
+        "name": "Supabase Auth",
+        "url": "https://ykfufejycdgwonrlbhzn.supabase.co/auth/v1/health",
+        "expectedStatus": 200,
+        "critical": true
+      },
+      {
+        "name": "Production Site",
+        "url": "https://my-dispatch.de/api/health",
+        "expectedStatus": 200,
+        "critical": true
+      },
+      {
+        "name": "Stripe API",
+        "url": "https://api.stripe.com/v1/",
+        "expectedStatus": 401,
+        "critical": false
+      }
+    ]
+  },
+
+  "security": {
+    "multiTenant": {
+      "enabled": true,
+      "isolationLayers": ["middleware", "api-routes", "rls-policies"],
+      "companyIdSource": "profiles.company_id",
+      "masterAccount": "nexify.login@gmail.com"
+    },
+    "secrets": {
+      "storage": "vercel-environment-variables",
+      "rotation": "manual",
+      "audit": true
+    }
+  },
+
+  "monitoring": {
+    "logs": {
+      "level": "info",
+      "retention": "30d",
+      "destinations": ["vercel", "supabase"]
+    },
+    "errors": {
+      "reporting": true,
+      "alerting": true,
+      "channel": "email"
+    }
+  }
+}

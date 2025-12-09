@@ -16,7 +16,7 @@
  * - Persistente Unterhaltung
  */
 
-import { useState, useRef, useEffect, FormEvent, ChangeEvent, useCallback } from 'react'
+import { useState, useRef, useEffect, FormEvent, ChangeEvent, useCallback, RefObject } from 'react'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -244,6 +244,23 @@ const CONTEXT_CONFIG: Record<
   },
 }
 
+type ChatConfig = (typeof CONTEXT_CONFIG)[ChatContext]
+
+interface ChatContentProps {
+  config: ChatConfig
+  messages: ChatMessage[]
+  isLoading: boolean
+  variant: IntelligentChatbotProps['variant']
+  position: IntelligentChatbotProps['position']
+  input: string
+  onSubmit: (event: FormEvent<HTMLFormElement>) => void
+  onInputChange: (event: ChangeEvent<HTMLInputElement>) => void
+  onQuickAction: (action: QuickAction) => void
+  onClose?: () => void
+  formatMessage: (content: string) => string
+  messagesEndRef: RefObject<HTMLDivElement>
+}
+
 // =============================================================================
 // CHAT HOOK
 // =============================================================================
@@ -334,74 +351,21 @@ function useChat(options: { api: string; context: ChatContext; systemPrompt: str
   }
 }
 
-// =============================================================================
-// HAUPTKOMPONENTE
-// =============================================================================
-
-export function IntelligentChatbot({
-  context,
-  userId: _userId,
-  companyId: _companyId,
-  userName: _userName,
-  variant = 'floating',
-  position = 'bottom-right',
-  className,
-}: IntelligentChatbotProps) {
-  const [isOpen, setIsOpen] = useState(false)
-  const messagesEndRef = useRef<HTMLDivElement>(null)
-  const config = CONTEXT_CONFIG[context]
-
-  const { messages, input, handleInputChange, handleSubmit, isLoading, sendMessage } = useChat({
-    api: '/api/ai/chat',
-    context,
-    systemPrompt: config.systemPrompt,
-  })
-
-  const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
-  }
-
-  useEffect(() => {
-    scrollToBottom()
-  }, [messages])
-
-  const handleQuickAction = (action: QuickAction) => {
-    if (!isLoading) {
-      sendMessage(action.prompt)
-    }
-  }
-
-  // Formatiere Nachricht (entferne Markdown)
-  const formatMessage = (content: string): string => {
-    return content
-      .replace(/\*\*\*/g, '')
-      .replace(/\*\*/g, '')
-      .replace(/\*/g, '')
-      .replace(/^#+\s*/gm, '')
-      .replace(/^[-•]\s*/gm, '• ')
-      .replace(/`([^`]+)`/g, '$1')
-      .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
-      .replace(/\n{3,}/g, '\n\n')
-      .trim()
-  }
-
-  // Floating Button
-  if (variant === 'floating' && !isOpen) {
-    return (
-      <Button
-        onClick={() => setIsOpen(true)}
-        className={cn(
-          'fixed z-50 h-14 w-14 rounded-full shadow-lg hover:scale-105 transition-transform',
-          position === 'bottom-right' ? 'bottom-6 right-6' : 'bottom-6 left-6'
-        )}
-        aria-label="Chat öffnen"
-      >
-        <Bot className="w-6 h-6" />
-      </Button>
-    )
-  }
-
-  const ChatContent = () => (
+function ChatContent({
+  config,
+  messages,
+  isLoading,
+  variant,
+  position: _position,
+  input,
+  onSubmit,
+  onInputChange,
+  onQuickAction,
+  onClose,
+  formatMessage,
+  messagesEndRef,
+}: ChatContentProps) {
+  return (
     <>
       {/* Header */}
       <CardHeader className="px-4 py-3 bg-primary text-primary-foreground rounded-t-xl shrink-0">
@@ -415,11 +379,11 @@ export function IntelligentChatbot({
               <p className="text-xs opacity-90">{config.subtitle}</p>
             </div>
           </div>
-          {variant === 'floating' && (
+          {variant === 'floating' && onClose && (
             <Button
               variant="ghost"
               size="icon"
-              onClick={() => setIsOpen(false)}
+              onClick={onClose}
               className="text-primary-foreground hover:bg-primary-foreground/20"
             >
               <X className="w-5 h-5" />
@@ -451,7 +415,7 @@ export function IntelligentChatbot({
                       key={i}
                       variant="outline"
                       size="sm"
-                      onClick={() => handleQuickAction(action)}
+                      onClick={() => onQuickAction(action)}
                       disabled={isLoading}
                       className="justify-start gap-2 h-auto py-2 px-3 text-left"
                     >
@@ -527,11 +491,11 @@ export function IntelligentChatbot({
         </ScrollArea>
 
         {/* Input */}
-        <form onSubmit={handleSubmit} className="p-4 border-t border-border shrink-0">
+        <form onSubmit={onSubmit} className="p-4 border-t border-border shrink-0">
           <div className="flex gap-2">
             <Input
               value={input}
-              onChange={handleInputChange}
+              onChange={onInputChange}
               placeholder="Nachricht eingeben..."
               disabled={isLoading}
               className="flex-1"
@@ -549,6 +513,74 @@ export function IntelligentChatbot({
       </CardContent>
     </>
   )
+}
+
+// =============================================================================
+// HAUPTKOMPONENTE
+// =============================================================================
+
+export function IntelligentChatbot({
+  context,
+  userId: _userId,
+  companyId: _companyId,
+  userName: _userName,
+  variant = 'floating',
+  position = 'bottom-right',
+  className,
+}: IntelligentChatbotProps) {
+  const [isOpen, setIsOpen] = useState(false)
+  const messagesEndRef = useRef<HTMLDivElement>(null)
+  const config = CONTEXT_CONFIG[context]
+
+  const { messages, input, handleInputChange, handleSubmit, isLoading, sendMessage } = useChat({
+    api: '/api/ai/chat',
+    context,
+    systemPrompt: config.systemPrompt,
+  })
+
+  const scrollToBottom = () => {
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
+  }
+
+  useEffect(() => {
+    scrollToBottom()
+  }, [messages])
+
+  const handleQuickAction = (action: QuickAction) => {
+    if (!isLoading) {
+      sendMessage(action.prompt)
+    }
+  }
+
+  // Formatiere Nachricht (entferne Markdown)
+  const formatMessage = (content: string): string => {
+    return content
+      .replace(/\*\*\*/g, '')
+      .replace(/\*\*/g, '')
+      .replace(/\*/g, '')
+      .replace(/^#+\s*/gm, '')
+      .replace(/^[-•]\s*/gm, '• ')
+      .replace(/`([^`]+)`/g, '$1')
+      .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+      .replace(/\n{3,}/g, '\n\n')
+      .trim()
+  }
+
+  // Floating Button
+  if (variant === 'floating' && !isOpen) {
+    return (
+      <Button
+        onClick={() => setIsOpen(true)}
+        className={cn(
+          'fixed z-50 h-14 w-14 rounded-full shadow-lg hover:scale-105 transition-transform',
+          position === 'bottom-right' ? 'bottom-6 right-6' : 'bottom-6 left-6'
+        )}
+        aria-label="Chat öffnen"
+      >
+        <Bot className="w-6 h-6" />
+      </Button>
+    )
+  }
 
   // Floating Variant
   if (variant === 'floating') {
@@ -560,7 +592,20 @@ export function IntelligentChatbot({
           className
         )}
       >
-        <ChatContent />
+        <ChatContent
+          config={config}
+          messages={messages}
+          isLoading={isLoading}
+          variant={variant}
+          position={position}
+          input={input}
+          onSubmit={handleSubmit}
+          onInputChange={handleInputChange}
+          onQuickAction={handleQuickAction}
+          onClose={() => setIsOpen(false)}
+          formatMessage={formatMessage}
+          messagesEndRef={messagesEndRef}
+        />
       </Card>
     )
   }
@@ -569,7 +614,19 @@ export function IntelligentChatbot({
   if (variant === 'embedded') {
     return (
       <Card className={cn('h-full flex flex-col overflow-hidden', className)}>
-        <ChatContent />
+        <ChatContent
+          config={config}
+          messages={messages}
+          isLoading={isLoading}
+          variant={variant}
+          position={position}
+          input={input}
+          onSubmit={handleSubmit}
+          onInputChange={handleInputChange}
+          onQuickAction={handleQuickAction}
+          formatMessage={formatMessage}
+          messagesEndRef={messagesEndRef}
+        />
       </Card>
     )
   }
@@ -578,7 +635,19 @@ export function IntelligentChatbot({
   return (
     <div className={cn('fixed inset-0 z-50 bg-background flex flex-col', className)}>
       <Card className="flex-1 flex flex-col m-4 overflow-hidden">
-        <ChatContent />
+        <ChatContent
+          config={config}
+          messages={messages}
+          isLoading={isLoading}
+          variant={variant}
+          position={position}
+          input={input}
+          onSubmit={handleSubmit}
+          onInputChange={handleInputChange}
+          onQuickAction={handleQuickAction}
+          formatMessage={formatMessage}
+          messagesEndRef={messagesEndRef}
+        />
       </Card>
     </div>
   )

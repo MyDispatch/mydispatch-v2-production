@@ -1,21 +1,21 @@
-"use client"
+'use client'
 
-import { useEffect, useState } from "react"
-import { createClient } from "@/lib/supabase/client"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
-import { Separator } from "@/components/ui/separator"
-import { format } from "date-fns"
-import { de } from "date-fns/locale"
-import Link from "next/link"
-import { CustomerHelpBot } from "@/components/ai/CustomerHelpBot"
-import { safeNumber } from "@/lib/utils/safe-number"
-import { toast } from "sonner"
+import { useEffect, useState } from 'react'
+import { createClient } from '@/lib/supabase/client'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
+import { Badge } from '@/components/ui/badge'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
+import { Separator } from '@/components/ui/separator'
+import { format } from 'date-fns'
+import { de } from 'date-fns/locale'
+import Link from 'next/link'
+import { CustomerHelpBot } from '@/components/ai/CustomerHelpBot'
+import { safeNumber } from '@/lib/utils/safe-number'
+import { toast } from 'sonner'
 
-export const dynamic = "force-dynamic"
+export const dynamic = 'force-dynamic'
 
 function CarIcon({ className }: { className?: string }) {
   return (
@@ -290,7 +290,7 @@ export default function CustomerPortalPage() {
   const [invoices, setInvoices] = useState<Invoice[]>([])
   const [quotes, setQuotes] = useState<Quote[]>([])
   const [loading, setLoading] = useState(true)
-  const [activeTab, setActiveTab] = useState("fahrten")
+  const [activeTab, setActiveTab] = useState('fahrten')
   const supabaseRef = createClient()
 
   useEffect(() => {
@@ -310,32 +310,32 @@ export default function CustomerPortalPage() {
 
       // 1. Prüfe customers Tabelle (für direkt verknüpfte Kunden)
       const { data: customerFromTable } = await supabase
-        .from("customers")
-        .select("*")
-        .eq("user_id", user.id)
+        .from('customers')
+        .select('*')
+        .eq('user_id', user.id)
         .maybeSingle()
 
       if (customerFromTable) {
         // Konvertiere customer zu customer_account Format
         customerData = {
           id: customerFromTable.id,
-          first_name: customerFromTable.first_name || "",
-          last_name: customerFromTable.last_name || "",
-          email: user.email || "",
-          phone: customerFromTable.phone || "",
-          street: customerFromTable.address_data?.street || "",
-          house_number: customerFromTable.address_data?.house_number || "",
-          postal_code: customerFromTable.address_data?.postal_code || "",
-          city: customerFromTable.address_data?.city || "",
-          preferred_payment_method: customerFromTable.preferred_payment_method || "cash",
+          first_name: customerFromTable.first_name || '',
+          last_name: customerFromTable.last_name || '',
+          email: user.email || '',
+          phone: customerFromTable.phone || '',
+          street: customerFromTable.address_data?.street || '',
+          house_number: customerFromTable.address_data?.house_number || '',
+          postal_code: customerFromTable.address_data?.postal_code || '',
+          city: customerFromTable.address_data?.city || '',
+          preferred_payment_method: customerFromTable.preferred_payment_method || 'cash',
           registered_companies: customerFromTable.company_id ? [customerFromTable.company_id] : [],
         }
       } else {
         // 2. Fallback: Prüfe customer_accounts Tabelle
         const { data: customerAccountData } = await supabase
-          .from("customer_accounts")
-          .select("*")
-          .eq("user_id", user.id)
+          .from('customer_accounts')
+          .select('*')
+          .eq('user_id', user.id)
           .maybeSingle()
 
         if (customerAccountData) {
@@ -348,14 +348,16 @@ export default function CustomerPortalPage() {
 
         // Lade Buchungen mit Company-Info
         const { data: bookingsData } = await supabase
-          .from("bookings")
-          .select(`
+          .from('bookings')
+          .select(
+            `
             *,
             company:companies(name, logo_url),
             driver:drivers(first_name, last_name)
-          `)
-          .eq("customer_id", customerData.id)
-          .order("pickup_time", { ascending: false })
+          `
+          )
+          .eq('customer_id', customerData.id)
+          .order('pickup_time', { ascending: false })
           .limit(50)
 
         if (bookingsData) {
@@ -364,10 +366,10 @@ export default function CustomerPortalPage() {
 
         // Lade Rechnungen
         const { data: invoicesData } = await supabase
-          .from("invoices")
-          .select("*")
-          .eq("customer_id", customerData.id)
-          .order("created_at", { ascending: false })
+          .from('invoices')
+          .select('*')
+          .eq('customer_id', customerData.id)
+          .order('created_at', { ascending: false })
           .limit(20)
 
         if (invoicesData) {
@@ -376,14 +378,16 @@ export default function CustomerPortalPage() {
 
         // Lade Angebote
         const { data: quotesData } = await supabase
-          .from("quotes")
-          .select(`
+          .from('quotes')
+          .select(
+            `
             *,
             company:companies(name)
-          `)
-          .eq("customer_id", customerData.id)
-          .in("status", ["sent", "accepted", "rejected"])
-          .order("created_at", { ascending: false })
+          `
+          )
+          .eq('customer_id', customerData.id)
+          .in('status', ['sent', 'accepted', 'rejected'])
+          .order('created_at', { ascending: false })
           .limit(20)
 
         if (quotesData) {
@@ -391,10 +395,10 @@ export default function CustomerPortalPage() {
         }
       } else {
         // Kein Kundenaccount gefunden - zeige Fehlermeldung oder leite zur Registrierung
-        console.warn("Kein Kundenaccount gefunden für User:", user.id)
+        console.warn('Kein Kundenaccount gefunden für User:', user.id)
       }
     } catch (error) {
-      console.error("Error loading customer data:", error)
+      console.error('Error loading customer data:', error)
     } finally {
       setLoading(false)
     }
@@ -402,15 +406,15 @@ export default function CustomerPortalPage() {
 
   const getStatusBadge = (status: string) => {
     switch (status) {
-      case "completed":
+      case 'completed':
         return <Badge className="bg-primary">Abgeschlossen</Badge>
-      case "in_progress":
+      case 'in_progress':
         return <Badge>In Fahrt</Badge>
-      case "assigned":
+      case 'assigned':
         return <Badge variant="secondary">Zugewiesen</Badge>
-      case "pending":
+      case 'pending':
         return <Badge variant="secondary">Ausstehend</Badge>
-      case "cancelled":
+      case 'cancelled':
         return <Badge variant="destructive">Storniert</Badge>
       default:
         return <Badge variant="outline">{status}</Badge>
@@ -420,14 +424,14 @@ export default function CustomerPortalPage() {
   const handleLogout = async () => {
     const supabase = supabaseRef
     await supabase.auth.signOut()
-    window.location.href = "/"
+    window.location.href = '/'
   }
 
   // PDF-Beleg für eine Buchung generieren und herunterladen
   const handleDownloadReceipt = async (booking: Booking) => {
     try {
-      toast.success("Beleg wird erstellt...", {
-        description: "Das Dokument öffnet sich in einem neuen Fenster.",
+      toast.success('Beleg wird erstellt...', {
+        description: 'Das Dokument öffnet sich in einem neuen Fenster.',
         duration: 3000,
       })
 
@@ -437,7 +441,9 @@ export default function CustomerPortalPage() {
         <html lang="de">
         <head>
           <meta charset="UTF-8">
-          <title>Fahrbeleg - ${format(new Date(booking.pickup_time), "dd.MM.yyyy", { locale: de })}</title>
+          <title>Fahrbeleg - ${format(new Date(booking.pickup_time), 'dd.MM.yyyy', {
+            locale: de,
+          })}</title>
           <style>
             body { font-family: Arial, sans-serif; margin: 40px; color: #333; }
             .header { border-bottom: 2px solid #333; padding-bottom: 20px; margin-bottom: 20px; }
@@ -459,12 +465,16 @@ export default function CustomerPortalPage() {
         <body>
           <div class="header">
             <h1>Fahrbeleg</h1>
-            <div class="company">${booking.company?.name || "MyDispatch"}</div>
+            <div class="company">${booking.company?.name || 'MyDispatch'}</div>
           </div>
 
           <div class="section">
             <div class="label">Datum & Uhrzeit</div>
-            <div class="value">${format(new Date(booking.pickup_time), "EEEE, dd. MMMM yyyy 'um' HH:mm 'Uhr'", { locale: de })}</div>
+            <div class="value">${format(
+              new Date(booking.pickup_time),
+              "EEEE, dd. MMMM yyyy 'um' HH:mm 'Uhr'",
+              { locale: de }
+            )}</div>
           </div>
 
           <div class="route">
@@ -489,12 +499,16 @@ export default function CustomerPortalPage() {
             <div class="value">${booking.passengers} Person(en)</div>
           </div>
 
-          ${booking.driver ? `
+          ${
+            booking.driver
+              ? `
           <div class="section">
             <div class="label">Fahrer</div>
-            <div class="value">${booking.driver.first_name} ${booking.driver.last_name || ""}</div>
+            <div class="value">${booking.driver.first_name} ${booking.driver.last_name || ''}</div>
           </div>
-          ` : ""}
+          `
+              : ''
+          }
 
           <div class="total">
             Gesamtbetrag: ${safeNumber(booking.price).toFixed(2)} €
@@ -509,7 +523,7 @@ export default function CustomerPortalPage() {
       `
 
       // Öffne ein neues Fenster mit dem Beleg und starte den Druck
-      const printWindow = window.open("", "_blank")
+      const printWindow = window.open('', '_blank')
       if (printWindow) {
         printWindow.document.write(receiptHTML)
         printWindow.document.close()
@@ -517,15 +531,15 @@ export default function CustomerPortalPage() {
           printWindow.print()
         }, 250)
       } else {
-        toast.error("Popup-Blocker aktiv", {
-          description: "Bitte erlauben Sie Popups für diese Seite.",
+        toast.error('Popup-Blocker aktiv', {
+          description: 'Bitte erlauben Sie Popups für diese Seite.',
           duration: 5000,
         })
       }
     } catch (error) {
-      console.error("Error generating receipt:", error)
-      toast.error("Fehler beim Erstellen des Belegs", {
-        description: "Bitte versuchen Sie es erneut.",
+      console.error('Error generating receipt:', error)
+      toast.error('Fehler beim Erstellen des Belegs', {
+        description: 'Bitte versuchen Sie es erneut.',
         duration: 5000,
       })
     }
@@ -534,8 +548,8 @@ export default function CustomerPortalPage() {
   // PDF-Rechnung herunterladen
   const handleDownloadInvoice = async (invoice: Invoice) => {
     try {
-      toast.success("Rechnung wird geladen...", {
-        description: "Das Dokument öffnet sich in einem neuen Fenster.",
+      toast.success('Rechnung wird geladen...', {
+        description: 'Das Dokument öffnet sich in einem neuen Fenster.',
         duration: 3000,
       })
 
@@ -573,18 +587,22 @@ export default function CustomerPortalPage() {
           <div class="info-grid">
             <div class="section">
               <div class="label">Rechnungsdatum</div>
-              <div class="value">${format(new Date(invoice.created_at), "dd. MMMM yyyy", { locale: de })}</div>
+              <div class="value">${format(new Date(invoice.created_at), 'dd. MMMM yyyy', {
+                locale: de,
+              })}</div>
             </div>
             <div class="section">
               <div class="label">Fälligkeitsdatum</div>
-              <div class="value">${format(new Date(invoice.due_date), "dd. MMMM yyyy", { locale: de })}</div>
+              <div class="value">${format(new Date(invoice.due_date), 'dd. MMMM yyyy', {
+                locale: de,
+              })}</div>
             </div>
           </div>
 
           <div class="section">
             <div class="label">Status</div>
-            <span class="status ${invoice.status === "paid" ? "paid" : "open"}">
-              ${invoice.status === "paid" ? "Bezahlt" : "Offen"}
+            <span class="status ${invoice.status === 'paid' ? 'paid' : 'open'}">
+              ${invoice.status === 'paid' ? 'Bezahlt' : 'Offen'}
             </span>
           </div>
 
@@ -602,7 +620,7 @@ export default function CustomerPortalPage() {
       `
 
       // Öffne ein neues Fenster mit der Rechnung und starte den Druck
-      const printWindow = window.open("", "_blank")
+      const printWindow = window.open('', '_blank')
       if (printWindow) {
         printWindow.document.write(invoiceHTML)
         printWindow.document.close()
@@ -610,15 +628,15 @@ export default function CustomerPortalPage() {
           printWindow.print()
         }, 250)
       } else {
-        toast.error("Popup-Blocker aktiv", {
-          description: "Bitte erlauben Sie Popups für diese Seite.",
+        toast.error('Popup-Blocker aktiv', {
+          description: 'Bitte erlauben Sie Popups für diese Seite.',
           duration: 5000,
         })
       }
     } catch (error) {
-      console.error("Error generating invoice PDF:", error)
-      toast.error("Fehler beim Laden der Rechnung", {
-        description: "Bitte versuchen Sie es erneut.",
+      console.error('Error generating invoice PDF:', error)
+      toast.error('Fehler beim Laden der Rechnung', {
+        description: 'Bitte versuchen Sie es erneut.',
         duration: 5000,
       })
     }
@@ -639,7 +657,8 @@ export default function CustomerPortalPage() {
           <CardHeader>
             <CardTitle>Kein Kundenkonto gefunden</CardTitle>
             <CardDescription>
-              Sie haben noch kein Kundenkonto. Bitte melden Sie sich bei einem unserer Partner-Unternehmen an.
+              Sie haben noch kein Kundenkonto. Bitte melden Sie sich bei einem unserer
+              Partner-Unternehmen an.
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -653,7 +672,7 @@ export default function CustomerPortalPage() {
   }
 
   // Berechne Statistiken
-  const completedBookings = bookings.filter((b) => b.status === "completed")
+  const completedBookings = bookings.filter((b) => b.status === 'completed')
   const totalSpent = completedBookings.reduce((sum, b) => sum + (b.price || 0), 0)
   const avgRating = 4.8 // Placeholder
 
@@ -697,13 +716,17 @@ export default function CustomerPortalPage() {
         <div className="grid grid-cols-3 gap-5">
           <Card>
             <CardContent className="p-4 text-center">
-              <p className="text-3xl font-bold text-foreground">{safeNumber(totalSpent).toFixed(0)}€</p>
+              <p className="text-3xl font-bold text-foreground">
+                {safeNumber(totalSpent).toFixed(0)}€
+              </p>
               <p className="text-sm text-muted-foreground">Fahrten</p>
             </CardContent>
           </Card>
           <Card>
             <CardContent className="p-4 text-center">
-              <p className="text-3xl font-bold text-foreground">{safeNumber(totalSpent).toFixed(0)}€</p>
+              <p className="text-3xl font-bold text-foreground">
+                {safeNumber(totalSpent).toFixed(0)}€
+              </p>
               <p className="text-sm text-muted-foreground">Ausgaben</p>
             </CardContent>
           </Card>
@@ -746,7 +769,9 @@ export default function CustomerPortalPage() {
                 <CardContent className="p-8 text-center">
                   <CarIcon className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
                   <p className="text-muted-foreground">Noch keine Fahrten</p>
-                  <p className="text-sm text-muted-foreground/80 mt-1">Buchen Sie Ihre erste Fahrt über einen unserer Partner.</p>
+                  <p className="text-sm text-muted-foreground/80 mt-1">
+                    Buchen Sie Ihre erste Fahrt über einen unserer Partner.
+                  </p>
                 </CardContent>
               </Card>
             ) : (
@@ -758,13 +783,17 @@ export default function CustomerPortalPage() {
                         <div className="flex items-center justify-between mb-3">
                           <div className="flex items-center gap-2">
                             <Avatar className="h-8 w-8">
-                              <AvatarImage src={booking.company?.logo_url || "/placeholder.svg"} />
-                              <AvatarFallback className="text-xs">{booking.company?.name?.[0]}</AvatarFallback>
+                              <AvatarImage src={booking.company?.logo_url || '/placeholder.svg'} />
+                              <AvatarFallback className="text-xs">
+                                {booking.company?.name?.[0]}
+                              </AvatarFallback>
                             </Avatar>
                             <div>
                               <p className="text-sm font-medium">{booking.company?.name}</p>
                               <p className="text-xs text-muted-foreground">
-                                {format(new Date(booking.pickup_time), "dd.MM.yyyy, HH:mm", { locale: de })}
+                                {format(new Date(booking.pickup_time), 'dd.MM.yyyy, HH:mm', {
+                                  locale: de,
+                                })}
                               </p>
                             </div>
                           </div>
@@ -792,11 +821,13 @@ export default function CustomerPortalPage() {
                             </span>
                             {booking.driver && <span>Fahrer: {booking.driver.first_name}</span>}
                           </div>
-                          <p className="font-semibold text-foreground">{safeNumber(booking.price).toFixed(2)} €</p>
+                          <p className="font-semibold text-foreground">
+                            {safeNumber(booking.price).toFixed(2)} €
+                          </p>
                         </div>
                       </div>
 
-                      {booking.status === "completed" && (
+                      {booking.status === 'completed' && (
                         <div className="bg-background px-4 py-2 flex items-center justify-between border-t">
                           <Button variant="ghost" size="sm" className="text-muted-foreground">
                             <MessageSquareIcon className="h-4 w-4 mr-1" />
@@ -827,28 +858,40 @@ export default function CustomerPortalPage() {
                 <CardContent className="p-8 text-center">
                   <FileTextIcon className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
                   <p className="text-muted-foreground">Keine offenen Angebote</p>
-                  <p className="text-sm text-muted-foreground/80 mt-1">Hier erscheinen Angebote, die Ihnen zugesendet wurden.</p>
+                  <p className="text-sm text-muted-foreground/80 mt-1">
+                    Hier erscheinen Angebote, die Ihnen zugesendet wurden.
+                  </p>
                 </CardContent>
               </Card>
             ) : (
               <div className="space-y-3">
                 {quotes.map((quote) => (
-                  <Card key={quote.id} className={quote.status === "sent" ? "border-primary/50" : ""}>
+                  <Card
+                    key={quote.id}
+                    className={quote.status === 'sent' ? 'border-primary/50' : ''}
+                  >
                     <CardContent className="p-4">
                       <div className="flex items-center justify-between mb-3">
                         <div>
                           <p className="font-medium">{quote.quote_number}</p>
                           <p className="text-sm text-muted-foreground">
-                            {quote.company?.name || "Unbekannt"} • {format(new Date(quote.created_at), "dd.MM.yyyy", { locale: de })}
+                            {quote.company?.name || 'Unbekannt'} •{' '}
+                            {format(new Date(quote.created_at), 'dd.MM.yyyy', { locale: de })}
                           </p>
                         </div>
                         <Badge
-                          variant={quote.status === "accepted" ? "default" : quote.status === "rejected" ? "destructive" : "secondary"}
-                          className={quote.status === "accepted" ? "bg-green-600" : ""}
+                          variant={
+                            quote.status === 'accepted'
+                              ? 'default'
+                              : quote.status === 'rejected'
+                              ? 'destructive'
+                              : 'secondary'
+                          }
+                          className={quote.status === 'accepted' ? 'bg-green-600' : ''}
                         >
-                          {quote.status === "sent" && "Offen"}
-                          {quote.status === "accepted" && "Angenommen"}
-                          {quote.status === "rejected" && "Abgelehnt"}
+                          {quote.status === 'sent' && 'Offen'}
+                          {quote.status === 'accepted' && 'Angenommen'}
+                          {quote.status === 'rejected' && 'Abgelehnt'}
                         </Badge>
                       </div>
 
@@ -858,30 +901,35 @@ export default function CustomerPortalPage() {
 
                       <div className="flex items-center justify-between">
                         <div className="text-sm text-muted-foreground">
-                          Gültig bis: {format(new Date(quote.valid_until), "dd.MM.yyyy", { locale: de })}
+                          Gültig bis:{' '}
+                          {format(new Date(quote.valid_until), 'dd.MM.yyyy', { locale: de })}
                         </div>
-                        <p className="text-lg font-bold">{safeNumber(quote.total_amount).toFixed(2)} €</p>
+                        <p className="text-lg font-bold">
+                          {safeNumber(quote.total_amount).toFixed(2)} €
+                        </p>
                       </div>
 
-                      {quote.status === "sent" && (
+                      {quote.status === 'sent' && (
                         <div className="mt-4 pt-3 border-t flex gap-2">
                           <Button
                             className="flex-1 bg-green-600 hover:bg-green-700"
                             onClick={async () => {
                               try {
                                 const res = await fetch(`/api/quotes/${quote.id}`, {
-                                  method: "PUT",
-                                  headers: { "Content-Type": "application/json" },
-                                  body: JSON.stringify({ status: "accepted" }),
+                                  method: 'PUT',
+                                  headers: { 'Content-Type': 'application/json' },
+                                  body: JSON.stringify({ status: 'accepted' }),
                                 })
                                 if (res.ok) {
-                                  setQuotes(prev => prev.map(q =>
-                                    q.id === quote.id ? { ...q, status: "accepted" } : q
-                                  ))
-                                  toast.success("Angebot angenommen!")
+                                  setQuotes((prev) =>
+                                    prev.map((q) =>
+                                      q.id === quote.id ? { ...q, status: 'accepted' } : q
+                                    )
+                                  )
+                                  toast.success('Angebot angenommen!')
                                 }
-                              } catch (err) {
-                                toast.error("Fehler beim Annehmen des Angebots")
+                              } catch (_err) {
+                                toast.error('Fehler beim Annehmen des Angebots')
                               }
                             }}
                           >
@@ -893,18 +941,20 @@ export default function CustomerPortalPage() {
                             onClick={async () => {
                               try {
                                 const res = await fetch(`/api/quotes/${quote.id}`, {
-                                  method: "PUT",
-                                  headers: { "Content-Type": "application/json" },
-                                  body: JSON.stringify({ status: "rejected" }),
+                                  method: 'PUT',
+                                  headers: { 'Content-Type': 'application/json' },
+                                  body: JSON.stringify({ status: 'rejected' }),
                                 })
                                 if (res.ok) {
-                                  setQuotes(prev => prev.map(q =>
-                                    q.id === quote.id ? { ...q, status: "rejected" } : q
-                                  ))
-                                  toast.success("Angebot abgelehnt")
+                                  setQuotes((prev) =>
+                                    prev.map((q) =>
+                                      q.id === quote.id ? { ...q, status: 'rejected' } : q
+                                    )
+                                  )
+                                  toast.success('Angebot abgelehnt')
                                 }
-                              } catch (err) {
-                                toast.error("Fehler beim Ablehnen des Angebots")
+                              } catch (_err) {
+                                toast.error('Fehler beim Ablehnen des Angebots')
                               }
                             }}
                           >
@@ -937,16 +987,16 @@ export default function CustomerPortalPage() {
                         <div>
                           <p className="font-medium">{invoice.invoice_number}</p>
                           <p className="text-sm text-muted-foreground">
-                            {format(new Date(invoice.created_at), "dd.MM.yyyy", { locale: de })}
+                            {format(new Date(invoice.created_at), 'dd.MM.yyyy', { locale: de })}
                           </p>
                         </div>
                         <div className="text-right">
                           <p className="font-semibold">{safeNumber(invoice.amount).toFixed(2)} €</p>
                           <Badge
-                            variant={invoice.status === "paid" ? "default" : "secondary"}
-                            className={invoice.status === "paid" ? "bg-primary" : ""}
+                            variant={invoice.status === 'paid' ? 'default' : 'secondary'}
+                            className={invoice.status === 'paid' ? 'bg-primary' : ''}
                           >
-                            {invoice.status === "paid" ? "Bezahlt" : "Offen"}
+                            {invoice.status === 'paid' ? 'Bezahlt' : 'Offen'}
                           </Badge>
                         </div>
                       </div>
@@ -977,11 +1027,11 @@ export default function CustomerPortalPage() {
                 <div className="grid grid-cols-2 gap-5">
                   <div>
                     <p className="text-sm text-muted-foreground">Anrede</p>
-                    <p className="font-medium">{customer.salutation || "Nicht angegeben"}</p>
+                    <p className="font-medium">{customer.salutation || 'Nicht angegeben'}</p>
                   </div>
                   <div>
                     <p className="text-sm text-muted-foreground">Titel</p>
-                    <p className="font-medium">{customer.title || "Kein Titel"}</p>
+                    <p className="font-medium">{customer.title || 'Kein Titel'}</p>
                   </div>
                 </div>
                 <div className="grid grid-cols-2 gap-5">
@@ -1006,7 +1056,7 @@ export default function CustomerPortalPage() {
                   <p className="text-sm text-muted-foreground flex items-center gap-1">
                     <PhoneIcon className="h-3 w-3" /> Telefon
                   </p>
-                  <p className="font-medium">{customer.phone || "Nicht angegeben"}</p>
+                  <p className="font-medium">{customer.phone || 'Nicht angegeben'}</p>
                 </div>
 
                 <Separator />
@@ -1023,7 +1073,7 @@ export default function CustomerPortalPage() {
                         {customer.postal_code} {customer.city}
                       </>
                     ) : (
-                      "Nicht angegeben"
+                      'Nicht angegeben'
                     )}
                   </p>
                 </div>
@@ -1036,10 +1086,10 @@ export default function CustomerPortalPage() {
                     Bevorzugte Zahlungsart
                   </p>
                   <p className="font-medium">
-                    {customer.preferred_payment_method === "cash" && "Bargeld"}
-                    {customer.preferred_payment_method === "card" && "Kartenzahlung"}
-                    {customer.preferred_payment_method === "invoice" && "Rechnung"}
-                    {customer.preferred_payment_method === "paypal" && "PayPal"}
+                    {customer.preferred_payment_method === 'cash' && 'Bargeld'}
+                    {customer.preferred_payment_method === 'card' && 'Kartenzahlung'}
+                    {customer.preferred_payment_method === 'invoice' && 'Rechnung'}
+                    {customer.preferred_payment_method === 'paypal' && 'PayPal'}
                   </p>
                 </div>
 

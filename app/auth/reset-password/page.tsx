@@ -1,29 +1,27 @@
-"use client"
+'use client'
 
-import type React from "react"
-import Link from "next/link"
-import Image from "next/image"
-import { useRouter, useSearchParams } from "next/navigation"
-import { useState, useEffect, Suspense } from "react"
-import { updatePasswordAction } from "@/app/actions/auth"
+import type React from 'react'
+import Link from 'next/link'
+import Image from 'next/image'
+import { useRouter } from 'next/navigation'
+import { useState, useEffect, Suspense } from 'react'
+import { updatePasswordAction } from '@/app/actions/auth'
 
 function ResetPasswordForm() {
-  const [password, setPassword] = useState("")
-  const [confirmPassword, setConfirmPassword] = useState("")
+  const [password, setPassword] = useState('')
+  const [confirmPassword, setConfirmPassword] = useState('')
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [isSuccess, setIsSuccess] = useState(false)
   const [accessToken, setAccessToken] = useState<string | null>(null)
   const router = useRouter()
-  const searchParams = useSearchParams()
-
   useEffect(() => {
     // Extract token from URL hash (Supabase sends it as fragment)
-    if (typeof window !== "undefined") {
+    if (typeof window !== 'undefined') {
       const hash = window.location.hash
       if (hash) {
         const params = new URLSearchParams(hash.substring(1))
-        const token = params.get("access_token")
+        const token = params.get('access_token')
         if (token) {
           setAccessToken(token)
         }
@@ -36,17 +34,17 @@ function ResetPasswordForm() {
     setError(null)
 
     if (password.length < 8) {
-      setError("Das Passwort muss mindestens 8 Zeichen lang sein.")
+      setError('Das Passwort muss mindestens 8 Zeichen lang sein.')
       return
     }
 
     if (password !== confirmPassword) {
-      setError("Die Passwörter stimmen nicht überein.")
+      setError('Die Passwörter stimmen nicht überein.')
       return
     }
 
     if (!accessToken) {
-      setError("Ungültiger oder abgelaufener Link. Bitte fordern Sie einen neuen an.")
+      setError('Ungültiger oder abgelaufener Link. Bitte fordern Sie einen neuen an.')
       return
     }
 
@@ -56,7 +54,7 @@ function ResetPasswordForm() {
       const result = await updatePasswordAction(accessToken, password)
 
       if (!result.success) {
-        setError(result.error || "Ein Fehler ist aufgetreten.")
+        setError(result.error || 'Ein Fehler ist aufgetreten.')
         return
       }
 
@@ -64,10 +62,10 @@ function ResetPasswordForm() {
 
       // Redirect to login after 3 seconds
       setTimeout(() => {
-        router.push("/auth/login")
+        router.push('/auth/login')
       }, 3000)
-    } catch (err) {
-      setError("Ein Fehler ist aufgetreten. Bitte versuchen Sie es erneut.")
+    } catch (_err) {
+      setError('Ein Fehler ist aufgetreten. Bitte versuchen Sie es erneut.')
     } finally {
       setIsLoading(false)
     }
@@ -93,8 +91,8 @@ function ResetPasswordForm() {
         <div className="max-w-md">
           <h1 className="text-4xl font-bold mb-6 leading-tight">Neues Passwort festlegen</h1>
           <p className="text-xl text-primary-foreground/80 mb-8">
-            Wählen Sie ein sicheres Passwort mit mindestens 8 Zeichen. Verwenden Sie am besten eine Kombination aus
-            Buchstaben, Zahlen und Sonderzeichen.
+            Wählen Sie ein sicheres Passwort mit mindestens 8 Zeichen. Verwenden Sie am besten eine
+            Kombination aus Buchstaben, Zahlen und Sonderzeichen.
           </p>
         </div>
 
@@ -123,13 +121,24 @@ function ResetPasswordForm() {
             {isSuccess ? (
               <div className="text-center">
                 <div className="w-16 h-16 bg-success/10 rounded-full flex items-center justify-center mx-auto mb-6">
-                  <svg className="w-8 h-8 text-success" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                  <svg
+                    className="w-8 h-8 text-success"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M5 13l4 4L19 7"
+                    />
                   </svg>
                 </div>
                 <h2 className="text-2xl font-bold text-foreground mb-2">Passwort geändert</h2>
                 <p className="text-muted-foreground mb-6">
-                  Ihr Passwort wurde erfolgreich geändert. Sie werden zur Anmeldung weitergeleitet...
+                  Ihr Passwort wurde erfolgreich geändert. Sie werden zur Anmeldung
+                  weitergeleitet...
                 </p>
                 <Link
                   href="/auth/login"
@@ -147,7 +156,10 @@ function ResetPasswordForm() {
 
                 <form onSubmit={handleSubmit} className="space-y-6">
                   <div>
-                    <label htmlFor="password" className="block text-sm font-medium text-foreground mb-2">
+                    <label
+                      htmlFor="password"
+                      className="block text-sm font-medium text-foreground mb-2"
+                    >
                       Neues Passwort
                     </label>
                     <input
@@ -163,7 +175,10 @@ function ResetPasswordForm() {
                   </div>
 
                   <div>
-                    <label htmlFor="confirmPassword" className="block text-sm font-medium text-foreground mb-2">
+                    <label
+                      htmlFor="confirmPassword"
+                      className="block text-sm font-medium text-foreground mb-2"
+                    >
                       Passwort bestätigen
                     </label>
                     <input
@@ -188,7 +203,7 @@ function ResetPasswordForm() {
                     disabled={isLoading}
                     className="w-full py-3 px-4 bg-primary text-primary-foreground font-semibold rounded-xl hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                   >
-                    {isLoading ? "Wird gespeichert..." : "Passwort ändern"}
+                    {isLoading ? 'Wird gespeichert...' : 'Passwort ändern'}
                   </button>
                 </form>
               </>

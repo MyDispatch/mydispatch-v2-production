@@ -106,6 +106,22 @@
   },
   "github.copilot.chat.localeOverride": "de",
 
+  // 🔌 MCP Server Configuration
+  "mcp.configPath": "${workspaceFolder}/config/mcp-unified.json",
+  "mcp.servers": {
+    "supabase": {
+      "enabled": true,
+      "url": "https://mcp.supabase.com/mcp?project_ref=ykfufejycdgwonrlbhzn&features=docs,account,database,debugging,development,functions,branching,storage"
+    },
+    "huggingface": {
+      "enabled": true,
+      "url": "https://huggingface.co/mcp"
+    },
+    "playwright": {
+      "enabled": true
+    }
+  },
+
   // 📁 Explorer
   "explorer.fileNesting.enabled": true,
   "explorer.fileNesting.patterns": {

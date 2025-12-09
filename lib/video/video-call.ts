@@ -1,4 +1,4 @@
-"use client"
+'use client'
 
 /**
  * MYDISPATCH VIDEO CALL SYSTEM
@@ -13,7 +13,7 @@
  * - Bildschirmfreigabe
  */
 
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 
 // =============================================================================
@@ -58,13 +58,13 @@ const DEFAULT_ICE_SERVERS: RTCIceServer[] = [
   {
     urls: 'turn:openrelay.metered.ca:80',
     username: 'openrelayproject',
-    credential: 'openrelayproject'
+    credential: 'openrelayproject',
   },
   {
     urls: 'turn:openrelay.metered.ca:443',
     username: 'openrelayproject',
-    credential: 'openrelayproject'
-  }
+    credential: 'openrelayproject',
+  },
 ]
 
 // =============================================================================
@@ -84,7 +84,7 @@ export function useVideoCall(
     isVideoEnabled: true,
     isAudioEnabled: true,
     duration: 0,
-    error: null
+    error: null,
   })
 
   const [incomingCall, setIncomingCall] = useState<{
@@ -94,39 +94,90 @@ export function useVideoCall(
 
   const peerConnection = useRef<RTCPeerConnection | null>(null)
   const localStreamRef = useRef<MediaStream | null>(null)
-  const supabase = createClient()
+  const supabase = useMemo(() => createClient(), [])
   const channelRef = useRef<ReturnType<typeof supabase.channel> | null>(null)
   const durationTimer = useRef<NodeJS.Timeout | null>(null)
   const currentCallId = useRef<string | null>(null)
+
+  const endCall = useCallback(() => {
+    localStreamRef.current?.getTracks().forEach((track) => track.stop())
+    localStreamRef.current = null
+
+    peerConnection.current?.close()
+    peerConnection.current = null
+
+    if (durationTimer.current) {
+      clearInterval(durationTimer.current)
+      durationTimer.current = null
+    }
+
+    setCallState({
+      status: 'ended',
+      localStream: null,
+      remoteStream: null,
+      isVideoEnabled: true,
+      isAudioEnabled: true,
+      duration: 0,
+      error: null,
+    })
+    setIncomingCall(null)
+
+    setTimeout(() => {
+      setCallState((prev) => ({ ...prev, status: 'idle' }))
+    }, 2000)
+  }, [])
+
+  const startDurationTimer = useCallback(() => {
+    durationTimer.current = setInterval(() => {
+      setCallState((prev) => ({ ...prev, duration: prev.duration + 1 }))
+    }, 1000)
+  }, [])
 
   // Channel für Signaling initialisieren
   useEffect(() => {
     const channel = supabase.channel(`calls:${companyId}:${callerId}`)
 
-    channel.on('broadcast', { event: 'call_offer' }, async (payload: { payload: { callId: string; caller: CallParticipant; offer: RTCSessionDescriptionInit } }) => {
-      const { callId, caller, offer } = payload.payload
-      setIncomingCall({ callId, caller })
-      currentCallId.current = callId
+    channel.on(
+      'broadcast',
+      { event: 'call_offer' },
+      async (payload: {
+        payload: { callId: string; caller: CallParticipant; offer: RTCSessionDescriptionInit }
+      }) => {
+        const { callId, caller, offer } = payload.payload
+        setIncomingCall({ callId, caller })
+        currentCallId.current = callId
 
-      // Speichere Offer für spätere Annahme
-      sessionStorage.setItem(`call_offer_${callId}`, JSON.stringify(offer))
-    })
-
-    channel.on('broadcast', { event: 'call_answer' }, async (payload: { payload: { answer: RTCSessionDescriptionInit } }) => {
-      const { answer } = payload.payload
-      if (peerConnection.current && peerConnection.current.signalingState === 'have-local-offer') {
-        await peerConnection.current.setRemoteDescription(new RTCSessionDescription(answer))
-        setCallState(prev => ({ ...prev, status: 'connected' }))
-        startDurationTimer()
+        // Speichere Offer für spätere Annahme
+        sessionStorage.setItem(`call_offer_${callId}`, JSON.stringify(offer))
       }
-    })
+    )
 
-    channel.on('broadcast', { event: 'ice_candidate' }, async (payload: { payload: { candidate: RTCIceCandidateInit | null } }) => {
-      const { candidate } = payload.payload
-      if (peerConnection.current && candidate) {
-        await peerConnection.current.addIceCandidate(new RTCIceCandidate(candidate))
+    channel.on(
+      'broadcast',
+      { event: 'call_answer' },
+      async (payload: { payload: { answer: RTCSessionDescriptionInit } }) => {
+        const { answer } = payload.payload
+        if (
+          peerConnection.current &&
+          peerConnection.current.signalingState === 'have-local-offer'
+        ) {
+          await peerConnection.current.setRemoteDescription(new RTCSessionDescription(answer))
+          setCallState((prev) => ({ ...prev, status: 'connected' }))
+          startDurationTimer()
+        }
       }
-    })
+    )
+
+    channel.on(
+      'broadcast',
+      { event: 'ice_candidate' },
+      async (payload: { payload: { candidate: RTCIceCandidateInit | null } }) => {
+        const { candidate } = payload.payload
+        if (peerConnection.current && candidate) {
+          await peerConnection.current.addIceCandidate(new RTCIceCandidate(candidate))
+        }
+      }
+    )
 
     channel.on('broadcast', { event: 'call_end' }, () => {
       endCall()
@@ -138,153 +189,124 @@ export function useVideoCall(
     return () => {
       supabase.removeChannel(channel)
     }
-  }, [companyId, callerId, supabase])
+  }, [companyId, callerId, supabase, startDurationTimer, endCall])
 
   // PeerConnection erstellen
-  const createPeerConnection = useCallback(async (
-    targetId: string
-  ): Promise<RTCPeerConnection> => {
-    const pc = new RTCPeerConnection({
-      iceServers: DEFAULT_ICE_SERVERS
-    })
+  const createPeerConnection = useCallback(
+    async (targetId: string): Promise<RTCPeerConnection> => {
+      const pc = new RTCPeerConnection({
+        iceServers: DEFAULT_ICE_SERVERS,
+      })
 
-    // ICE Kandidaten senden
-    pc.onicecandidate = (event) => {
-      if (event.candidate && channelRef.current) {
-        supabase.channel(`calls:${companyId}:${targetId}`).send({
-          type: 'broadcast',
-          event: 'ice_candidate',
-          payload: { candidate: event.candidate.toJSON() }
+      // ICE Kandidaten senden
+      pc.onicecandidate = (event) => {
+        if (event.candidate && channelRef.current) {
+          supabase.channel(`calls:${companyId}:${targetId}`).send({
+            type: 'broadcast',
+            event: 'ice_candidate',
+            payload: { candidate: event.candidate.toJSON() },
+          })
+        }
+      }
+
+      // Remote Stream empfangen
+      pc.ontrack = (event) => {
+        setCallState((prev) => ({
+          ...prev,
+          remoteStream: event.streams[0],
+        }))
+      }
+
+      // Connection State
+      pc.onconnectionstatechange = () => {
+        if (pc.connectionState === 'disconnected' || pc.connectionState === 'failed') {
+          endCall()
+        }
+      }
+
+      // Lokalen Stream hinzufügen
+      if (localStreamRef.current) {
+        localStreamRef.current.getTracks().forEach((track) => {
+          pc.addTrack(track, localStreamRef.current!)
         })
       }
-    }
 
-    // Remote Stream empfangen
-    pc.ontrack = (event) => {
-      setCallState(prev => ({
-        ...prev,
-        remoteStream: event.streams[0]
-      }))
-    }
-
-    // Connection State
-    pc.onconnectionstatechange = () => {
-      if (pc.connectionState === 'disconnected' || pc.connectionState === 'failed') {
-        endCall()
-      }
-    }
-
-    // Lokalen Stream hinzufügen
-    if (localStreamRef.current) {
-      localStreamRef.current.getTracks().forEach(track => {
-        pc.addTrack(track, localStreamRef.current!)
-      })
-    }
-
-    peerConnection.current = pc
-    return pc
-  }, [companyId, supabase])
+      peerConnection.current = pc
+      return pc
+    },
+    [companyId, supabase, endCall]
+  )
 
   // Lokalen Stream starten
   const startLocalStream = useCallback(async (config: CallConfig) => {
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
         video: config.video,
-        audio: config.audio
+        audio: config.audio,
       })
       localStreamRef.current = stream
-      setCallState(prev => ({
+      setCallState((prev) => ({
         ...prev,
         localStream: stream,
         isVideoEnabled: config.video,
-        isAudioEnabled: config.audio
+        isAudioEnabled: config.audio,
       }))
       return stream
     } catch (error) {
       console.error('Fehler beim Zugriff auf Kamera/Mikrofon:', error)
-      setCallState(prev => ({
+      setCallState((prev) => ({
         ...prev,
-        error: 'Kamera oder Mikrofon nicht verfügbar'
+        error: 'Kamera oder Mikrofon nicht verfügbar',
       }))
       return null
     }
   }, [])
 
   // Anruf starten
-  const startCall = useCallback(async (
-    targetId: string,
-    _targetType: 'driver' | 'dispatcher' | 'customer',
-    config: CallConfig = { video: true, audio: true }
-  ) => {
-    setCallState(prev => ({ ...prev, status: 'calling', error: null }))
+  const startCall = useCallback(
+    async (
+      targetId: string,
+      _targetType: 'driver' | 'dispatcher' | 'customer',
+      config: CallConfig = { video: true, audio: true }
+    ) => {
+      setCallState((prev) => ({ ...prev, status: 'calling', error: null }))
 
-    // Lokalen Stream starten
-    await startLocalStream(config)
+      // Lokalen Stream starten
+      await startLocalStream(config)
 
-    // PeerConnection erstellen
-    const pc = await createPeerConnection(targetId)
+      // PeerConnection erstellen
+      const pc = await createPeerConnection(targetId)
 
-    // Offer erstellen
-    const offer = await pc.createOffer()
-    await pc.setLocalDescription(offer)
+      // Lokalen Stream starten
+      await startLocalStream(config)
 
-    const callId = crypto.randomUUID()
-    currentCallId.current = callId
+      // PeerConnection erstellen
+      const pc = await createPeerConnection(incomingCall.caller.id)
 
-    // Offer senden
-    await supabase.channel(`calls:${companyId}:${targetId}`).send({
-      type: 'broadcast',
-      event: 'call_offer',
-      payload: {
-        callId,
-        caller: {
-          id: callerId,
-          name: callerName,
-          type: callerType,
-          isVideoEnabled: config.video,
-          isAudioEnabled: config.audio
-        },
-        offer: { type: offer.type, sdp: offer.sdp }
+      // Gespeichertes Offer laden
+      const storedOffer = sessionStorage.getItem(`call_offer_${incomingCall.callId}`)
+      if (storedOffer) {
+        const offer = JSON.parse(storedOffer)
+        await pc.setRemoteDescription(new RTCSessionDescription(offer))
+        sessionStorage.removeItem(`call_offer_${incomingCall.callId}`)
       }
-    })
-  }, [callerId, callerName, callerType, companyId, createPeerConnection, startLocalStream, supabase])
 
-  // Anruf annehmen
-  const acceptCall = useCallback(async (
-    config: CallConfig = { video: true, audio: true }
-  ) => {
-    if (!incomingCall) return
+      // Answer erstellen
+      const answer = await pc.createAnswer()
+      await pc.setLocalDescription(answer)
 
-    setCallState(prev => ({ ...prev, status: 'connected', error: null }))
+      // Answer senden
+      await supabase.channel(`calls:${companyId}:${incomingCall.caller.id}`).send({
+        type: 'broadcast',
+        event: 'call_answer',
+        payload: { answer: { type: answer.type, sdp: answer.sdp } },
+      })
 
-    // Lokalen Stream starten
-    await startLocalStream(config)
-
-    // PeerConnection erstellen
-    const pc = await createPeerConnection(incomingCall.caller.id)
-
-    // Gespeichertes Offer laden
-    const storedOffer = sessionStorage.getItem(`call_offer_${incomingCall.callId}`)
-    if (storedOffer) {
-      const offer = JSON.parse(storedOffer)
-      await pc.setRemoteDescription(new RTCSessionDescription(offer))
-      sessionStorage.removeItem(`call_offer_${incomingCall.callId}`)
-    }
-
-    // Answer erstellen
-    const answer = await pc.createAnswer()
-    await pc.setLocalDescription(answer)
-
-    // Answer senden
-    await supabase.channel(`calls:${companyId}:${incomingCall.caller.id}`).send({
-      type: 'broadcast',
-      event: 'call_answer',
-      payload: { answer: { type: answer.type, sdp: answer.sdp } }
-    })
-
-    setIncomingCall(null)
-    startDurationTimer()
-  }, [incomingCall, companyId, createPeerConnection, startLocalStream, supabase])
+      setIncomingCall(null)
+      startDurationTimer()
+    },
+    [incomingCall, companyId, createPeerConnection, startLocalStream, supabase, startDurationTimer]
+  )
 
   // Anruf ablehnen
   const rejectCall = useCallback(() => {
@@ -293,7 +315,7 @@ export function useVideoCall(
     supabase.channel(`calls:${companyId}:${incomingCall.caller.id}`).send({
       type: 'broadcast',
       event: 'call_end',
-      payload: { reason: 'rejected' }
+      payload: { reason: 'rejected' },
     })
 
     setIncomingCall(null)
@@ -302,7 +324,7 @@ export function useVideoCall(
   // Anruf beenden
   const endCall = useCallback(() => {
     // Lokalen Stream stoppen
-    localStreamRef.current?.getTracks().forEach(track => track.stop())
+    localStreamRef.current?.getTracks().forEach((track) => track.stop())
     localStreamRef.current = null
 
     // PeerConnection schließen
@@ -323,13 +345,13 @@ export function useVideoCall(
       isVideoEnabled: true,
       isAudioEnabled: true,
       duration: 0,
-      error: null
+      error: null,
     })
     setIncomingCall(null)
 
     // Nach kurzer Zeit auf idle
     setTimeout(() => {
-      setCallState(prev => ({ ...prev, status: 'idle' }))
+      setCallState((prev) => ({ ...prev, status: 'idle' }))
     }, 2000)
   }, [])
 
@@ -339,7 +361,7 @@ export function useVideoCall(
       const videoTrack = localStreamRef.current.getVideoTracks()[0]
       if (videoTrack) {
         videoTrack.enabled = !videoTrack.enabled
-        setCallState(prev => ({ ...prev, isVideoEnabled: videoTrack.enabled }))
+        setCallState((prev) => ({ ...prev, isVideoEnabled: videoTrack.enabled }))
       }
     }
   }, [])
@@ -350,16 +372,9 @@ export function useVideoCall(
       const audioTrack = localStreamRef.current.getAudioTracks()[0]
       if (audioTrack) {
         audioTrack.enabled = !audioTrack.enabled
-        setCallState(prev => ({ ...prev, isAudioEnabled: audioTrack.enabled }))
+        setCallState((prev) => ({ ...prev, isAudioEnabled: audioTrack.enabled }))
       }
     }
-  }, [])
-
-  // Dauer-Timer starten
-  const startDurationTimer = useCallback(() => {
-    durationTimer.current = setInterval(() => {
-      setCallState(prev => ({ ...prev, duration: prev.duration + 1 }))
-    }, 1000)
   }, [])
 
   // Cleanup
@@ -377,7 +392,7 @@ export function useVideoCall(
     rejectCall,
     endCall,
     toggleVideo,
-    toggleAudio
+    toggleAudio,
   }
 }
 

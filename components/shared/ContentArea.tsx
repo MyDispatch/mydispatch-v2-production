@@ -1,4 +1,4 @@
-"use client"
+'use client'
 
 /* ==================================================================================
    CONTENT AREA COMPONENT - V18.3.24 ULTIMATE
@@ -11,11 +11,18 @@
    - Custom Content
    ================================================================================== */
 
-import { EmptyState } from "@/components/shared/EmptyState"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import type { ContentConfig } from "@/types/page-template"
+import { EmptyState } from '@/components/shared/EmptyState'
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table'
+import type { ContentConfig } from '@/types/page-template'
 
-interface ContentAreaProps<T = any> extends ContentConfig<T> {}
+type ContentAreaProps<T = any> = ContentConfig<T>
 
 export function ContentArea<T = any>({
   type,
@@ -31,7 +38,7 @@ export function ContentArea<T = any>({
     // Handle icon - can be ComponentType or ReactNode
     let iconElement: React.ReactNode = undefined
     if (emptyState.icon) {
-      if (typeof emptyState.icon === "function") {
+      if (typeof emptyState.icon === 'function') {
         const IconComponent = emptyState.icon as React.ComponentType<{ className?: string }>
         iconElement = <IconComponent className="h-16 w-16" />
       } else {
@@ -43,22 +50,26 @@ export function ContentArea<T = any>({
       <EmptyState
         icon={iconElement}
         title={emptyState.title}
-        description={emptyState.description || ""}
-        action={emptyState.action ? {
-          label: emptyState.action.label,
-          onClick: emptyState.action.onClick,
-        } : undefined}
+        description={emptyState.description || ''}
+        action={
+          emptyState.action
+            ? {
+                label: emptyState.action.label,
+                onClick: emptyState.action.onClick,
+              }
+            : undefined
+        }
       />
     )
   }
 
   // Custom Content (höchste Priorität)
-  if (type === "custom" && customContent) {
+  if (type === 'custom' && customContent) {
     return <>{customContent}</>
   }
 
   // Table View
-  if (type === "table" && columns && columns.length > 0) {
+  if (type === 'table' && columns && columns.length > 0) {
     return (
       <div className="rounded-xl border">
         <Table>
@@ -76,11 +87,15 @@ export function ContentArea<T = any>({
               <TableRow
                 key={rowIndex}
                 onClick={() => onRowClick?.(item)}
-                className={onRowClick ? "cursor-pointer hover:bg-muted/50" : ""}
+                className={onRowClick ? 'cursor-pointer hover:bg-muted/50' : ''}
               >
                 {columns.map((col) => (
                   <TableCell key={col.id}>
-                    {col.cell ? col.cell(item) : col.accessorKey ? String(item[col.accessorKey]) : "-"}
+                    {col.cell
+                      ? col.cell(item)
+                      : col.accessorKey
+                      ? String(item[col.accessorKey])
+                      : '-'}
                   </TableCell>
                 ))}
               </TableRow>
@@ -92,7 +107,7 @@ export function ContentArea<T = any>({
   }
 
   // Grid View (3 Columns auf Desktop)
-  if (type === "grid" && renderItem) {
+  if (type === 'grid' && renderItem) {
     return (
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
         {data.map((item, i) => (
@@ -103,7 +118,7 @@ export function ContentArea<T = any>({
   }
 
   // Cards View (Vertical Stack)
-  if (type === "cards" && renderItem) {
+  if (type === 'cards' && renderItem) {
     return (
       <div className="space-y-4">
         {data.map((item, i) => (
@@ -114,7 +129,7 @@ export function ContentArea<T = any>({
   }
 
   // Widgets View (Dashboard Grid)
-  if (type === "widgets" && renderItem) {
+  if (type === 'widgets' && renderItem) {
     return (
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
         {data.map((item, i) => (

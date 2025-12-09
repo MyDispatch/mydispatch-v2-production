@@ -1,7 +1,7 @@
-"use client"
+'use client'
 
-import { useState, useEffect } from "react"
-import Link from "next/link"
+import { useState, useEffect } from 'react'
+import Link from 'next/link'
 
 type ConsentSettings = {
   essential: boolean
@@ -10,7 +10,10 @@ type ConsentSettings = {
 }
 
 export function CookieBanner() {
-  const [isOpen, setIsOpen] = useState(false)
+  const [isOpen, setIsOpen] = useState(() => {
+    if (typeof window === 'undefined') return false
+    return !localStorage.getItem('cookie-consent')
+  })
   const [showDetails, setShowDetails] = useState(false)
   const [isVisible, setIsVisible] = useState(false)
   const [settings, setSettings] = useState<ConsentSettings>({
@@ -20,12 +23,11 @@ export function CookieBanner() {
   })
 
   useEffect(() => {
-    const consent = localStorage.getItem("cookie-consent")
-    if (!consent) {
-      setIsOpen(true)
-      setTimeout(() => setIsVisible(true), 100)
-    }
-  }, [])
+    if (!isOpen) return
+
+    const timer = window.setTimeout(() => setIsVisible(true), 100)
+    return () => window.clearTimeout(timer)
+  }, [isOpen])
 
   const handleAcceptAll = () => {
     const allGranted = { essential: true, analytics: true, marketing: true }
@@ -37,13 +39,13 @@ export function CookieBanner() {
   }
 
   const saveConsent = (consentSettings: ConsentSettings) => {
-    localStorage.setItem("cookie-consent", JSON.stringify(consentSettings))
-    localStorage.setItem("cookie-consent-date", new Date().toISOString())
+    localStorage.setItem('cookie-consent', JSON.stringify(consentSettings))
+    localStorage.setItem('cookie-consent-date', new Date().toISOString())
     setIsVisible(false)
     setTimeout(() => setIsOpen(false), 300)
-    if (consentSettings.analytics && typeof window !== "undefined" && (window as any).gtag) {
-      ;(window as any).gtag("consent", "update", {
-        analytics_storage: "granted",
+    if (consentSettings.analytics && typeof window !== 'undefined' && (window as any).gtag) {
+      ;(window as any).gtag('consent', 'update', {
+        analytics_storage: 'granted',
       })
     }
   }
@@ -53,7 +55,7 @@ export function CookieBanner() {
   return (
     <div
       className={`fixed bottom-0 left-0 right-0 z-50 bg-card border-t border-border shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.1)] p-4 md:p-6 transition-all duration-300 ${
-        isVisible ? "translate-y-0 opacity-100" : "translate-y-full opacity-0"
+        isVisible ? 'translate-y-0 opacity-100' : 'translate-y-full opacity-0'
       }`}
     >
       <div className="max-w-7xl mx-auto">
@@ -62,11 +64,14 @@ export function CookieBanner() {
             <div className="space-y-2 flex-1">
               <h3 className="font-semibold text-foreground">Wir respektieren Ihre Privatsphäre</h3>
               <p className="text-sm text-muted-foreground leading-relaxed max-w-3xl">
-                Wir verwenden Cookies und ähnliche Technologien, um Ihr Nutzererlebnis zu verbessern, Analysen
-                durchzuführen und relevante Inhalte bereitzustellen.
+                Wir verwenden Cookies und ähnliche Technologien, um Ihr Nutzererlebnis zu
+                verbessern, Analysen durchzuführen und relevante Inhalte bereitzustellen.
                 <br />
-                Weitere Informationen finden Sie in unserer{" "}
-                <Link href="/datenschutz" className="text-foreground underline underline-offset-2 hover:text-primary">
+                Weitere Informationen finden Sie in unserer{' '}
+                <Link
+                  href="/datenschutz"
+                  className="text-foreground underline underline-offset-2 hover:text-primary"
+                >
                   Datenschutzerklärung
                 </Link>
                 .
@@ -123,17 +128,19 @@ export function CookieBanner() {
                   <button
                     onClick={() => setSettings((s) => ({ ...s, analytics: !s.analytics }))}
                     className={`w-10 h-6 rounded-full relative transition-colors ${
-                      settings.analytics ? "bg-primary" : "bg-muted"
+                      settings.analytics ? 'bg-primary' : 'bg-muted'
                     }`}
                   >
                     <div
                       className={`absolute top-1 w-4 h-4 bg-card rounded-full shadow transition-all ${
-                        settings.analytics ? "right-1" : "left-1"
+                        settings.analytics ? 'right-1' : 'left-1'
                       }`}
                     />
                   </button>
                 </div>
-                <p className="text-xs text-muted-foreground">Helfen uns, die Nutzung der Website zu verstehen.</p>
+                <p className="text-xs text-muted-foreground">
+                  Helfen uns, die Nutzung der Website zu verstehen.
+                </p>
               </div>
 
               {/* Marketing Cookies */}
@@ -143,17 +150,19 @@ export function CookieBanner() {
                   <button
                     onClick={() => setSettings((s) => ({ ...s, marketing: !s.marketing }))}
                     className={`w-10 h-6 rounded-full relative transition-colors ${
-                      settings.marketing ? "bg-primary" : "bg-muted"
+                      settings.marketing ? 'bg-primary' : 'bg-muted'
                     }`}
                   >
                     <div
                       className={`absolute top-1 w-4 h-4 bg-card rounded-full shadow transition-all ${
-                        settings.marketing ? "right-1" : "left-1"
+                        settings.marketing ? 'right-1' : 'left-1'
                       }`}
                     />
                   </button>
                 </div>
-                <p className="text-xs text-muted-foreground">Werden für relevante Werbung verwendet.</p>
+                <p className="text-xs text-muted-foreground">
+                  Werden für relevante Werbung verwendet.
+                </p>
               </div>
             </div>
 

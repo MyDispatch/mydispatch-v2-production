@@ -1,4 +1,4 @@
-"use client"
+'use client'
 
 /**
  * MYDISPATCH REALTIME SYSTEM
@@ -73,7 +73,7 @@ export function useRealtime<T extends Record<string, unknown>>(
           event: sub.event || '*',
           schema: 'public',
           table: sub.table,
-          filter: sub.filter
+          filter: sub.filter,
         },
         (payload: RealtimePostgresChangesPayload<T>) => {
           // Debounce
@@ -110,7 +110,7 @@ export function useRealtime<T extends Record<string, unknown>>(
 
     // Cleanup
     return () => {
-      channelsRef.current.forEach(channel => {
+      channelsRef.current.forEach((channel) => {
         supabase.removeChannel(channel)
       })
       channelsRef.current = []
@@ -136,9 +136,7 @@ interface UseRealtimeDataOptions {
   enabled?: boolean
 }
 
-export function useRealtimeData<T extends { id: string }>(
-  options: UseRealtimeDataOptions
-) {
+export function useRealtimeData<T extends { id: string }>(options: UseRealtimeDataOptions) {
   const { table, filter, orderBy, limit, enabled = true } = options
   const [data, setData] = useState<T[]>([])
   const [isLoading, setIsLoading] = useState(true)
@@ -183,34 +181,39 @@ export function useRealtimeData<T extends { id: string }>(
   }, [loadData, enabled])
 
   // Realtime Updates
-  const { isConnected } = useRealtime<T>([
-    {
-      table,
-      filter: filter ? Object.entries(filter).map(([k, v]) => `${k}=eq.${v}`).join(',') : undefined,
-      onInsert: (record) => {
-        setData(prev => {
-          // Am Anfang einfügen und Limit beachten
-          const updated = [record, ...prev]
-          return limit ? updated.slice(0, limit) : updated
-        })
+  const { isConnected } = useRealtime<T>(
+    [
+      {
+        table,
+        filter: filter
+          ? Object.entries(filter)
+              .map(([k, v]) => `${k}=eq.${v}`)
+              .join(',')
+          : undefined,
+        onInsert: (record) => {
+          setData((prev) => {
+            // Am Anfang einfügen und Limit beachten
+            const updated = [record, ...prev]
+            return limit ? updated.slice(0, limit) : updated
+          })
+        },
+        onUpdate: (record) => {
+          setData((prev) => prev.map((item) => (item.id === record.id ? record : item)))
+        },
+        onDelete: (record) => {
+          setData((prev) => prev.filter((item) => item.id !== record.id))
+        },
       },
-      onUpdate: (record) => {
-        setData(prev => prev.map(item =>
-          item.id === record.id ? record : item
-        ))
-      },
-      onDelete: (record) => {
-        setData(prev => prev.filter(item => item.id !== record.id))
-      }
-    }
-  ], { enabled })
+    ],
+    { enabled }
+  )
 
   return {
     data,
     isLoading,
     error,
     isConnected,
-    refetch: loadData
+    refetch: loadData,
   }
 }
 
@@ -218,10 +221,7 @@ export function useRealtimeData<T extends { id: string }>(
 // REALTIME COUNT HOOK
 // =============================================================================
 
-export function useRealtimeCount(
-  table: TableName,
-  filter?: Record<string, unknown>
-) {
+export function useRealtimeCount(table: TableName, filter?: Record<string, unknown>) {
   const [count, setCount] = useState(0)
   const [isLoading, setIsLoading] = useState(true)
   const supabase = createClient()
@@ -241,15 +241,23 @@ export function useRealtimeCount(
   }, [supabase, table, filter])
 
   useEffect(() => {
-    loadCount()
+    const timer = window.setTimeout(() => {
+      void loadCount()
+    })
+
+    return () => window.clearTimeout(timer)
   }, [loadCount])
 
   useRealtime([
     {
       table,
-      filter: filter ? Object.entries(filter).map(([k, v]) => `${k}=eq.${v}`).join(',') : undefined,
-      onChange: () => loadCount()
-    }
+      filter: filter
+        ? Object.entries(filter)
+            .map(([k, v]) => `${k}=eq.${v}`)
+            .join(',')
+        : undefined,
+      onChange: () => loadCount(),
+    },
   ])
 
   return { count, isLoading, refetch: loadCount }
@@ -265,11 +273,7 @@ interface PresenceUser {
   online_at: string
 }
 
-export function usePresence(
-  channelName: string,
-  userId: string,
-  userName: string
-) {
+export function usePresence(channelName: string, userId: string, userName: string) {
   const [onlineUsers, setOnlineUsers] = useState<PresenceUser[]>([])
   const supabase = createClient()
   const channelRef = useRef<RealtimeChannel | null>(null)
@@ -282,7 +286,7 @@ export function usePresence(
       const users: PresenceUser[] = []
 
       Object.values(state).forEach((presences) => {
-        (presences as PresenceUser[]).forEach(presence => {
+        ;(presences as PresenceUser[]).forEach((presence) => {
           users.push(presence)
         })
       })
@@ -295,7 +299,7 @@ export function usePresence(
         await channel.track({
           id: userId,
           name: userName,
-          online_at: new Date().toISOString()
+          online_at: new Date().toISOString(),
         })
       }
     })
@@ -368,53 +372,58 @@ export function useAutoRefetch<T>(
 // OPTIMISTIC UPDATE HELPER
 // =============================================================================
 
-export function useOptimisticUpdate<T extends { id: string }>(
-  initialData: T[]
-) {
+export function useOptimisticUpdate<T extends { id: string }>(initialData: T[]) {
   const [data, setData] = useState(initialData)
   const [pendingUpdates, setPendingUpdates] = useState<Map<string, T>>(new Map())
 
-  const optimisticUpdate = useCallback((id: string, updates: Partial<T>) => {
-    setData(prev => prev.map(item =>
-      item.id === id ? { ...item, ...updates } : item
-    ))
-    setPendingUpdates(prev => new Map(prev).set(id, { ...data.find(d => d.id === id)!, ...updates } as T))
-  }, [data])
+  const optimisticUpdate = useCallback(
+    (id: string, updates: Partial<T>) => {
+      setData((prev) => prev.map((item) => (item.id === id ? { ...item, ...updates } : item)))
+      setPendingUpdates((prev) =>
+        new Map(prev).set(id, { ...data.find((d) => d.id === id)!, ...updates } as T)
+      )
+    },
+    [data]
+  )
 
   const optimisticInsert = useCallback((item: T) => {
-    setData(prev => [item, ...prev])
-    setPendingUpdates(prev => new Map(prev).set(item.id, item))
+    setData((prev) => [item, ...prev])
+    setPendingUpdates((prev) => new Map(prev).set(item.id, item))
   }, [])
 
-  const optimisticDelete = useCallback((id: string) => {
-    const item = data.find(d => d.id === id)
-    if (item) {
-      setData(prev => prev.filter(d => d.id !== id))
-      setPendingUpdates(prev => new Map(prev).set(id, item))
-    }
-  }, [data])
+  const optimisticDelete = useCallback(
+    (id: string) => {
+      const item = data.find((d) => d.id === id)
+      if (item) {
+        setData((prev) => prev.filter((d) => d.id !== id))
+        setPendingUpdates((prev) => new Map(prev).set(id, item))
+      }
+    },
+    [data]
+  )
 
   const confirmUpdate = useCallback((id: string) => {
-    setPendingUpdates(prev => {
+    setPendingUpdates((prev) => {
       const next = new Map(prev)
       next.delete(id)
       return next
     })
   }, [])
 
-  const revertUpdate = useCallback((id: string) => {
-    const original = pendingUpdates.get(id)
-    if (original) {
-      setData(prev => prev.map(item =>
-        item.id === id ? original : item
-      ))
-      setPendingUpdates(prev => {
-        const next = new Map(prev)
-        next.delete(id)
-        return next
-      })
-    }
-  }, [pendingUpdates])
+  const revertUpdate = useCallback(
+    (id: string) => {
+      const original = pendingUpdates.get(id)
+      if (original) {
+        setData((prev) => prev.map((item) => (item.id === id ? original : item)))
+        setPendingUpdates((prev) => {
+          const next = new Map(prev)
+          next.delete(id)
+          return next
+        })
+      }
+    },
+    [pendingUpdates]
+  )
 
   return {
     data,
@@ -424,6 +433,6 @@ export function useOptimisticUpdate<T extends { id: string }>(
     optimisticInsert,
     optimisticDelete,
     confirmUpdate,
-    revertUpdate
+    revertUpdate,
   }
 }

@@ -4,8 +4,8 @@
  * Prüft ob Supabase-Verbindung funktioniert
  */
 
-import { NextResponse } from "next/server"
-import { createClient } from "@supabase/supabase-js"
+import { NextResponse } from 'next/server'
+import { createClient } from '@supabase/supabase-js'
 
 export async function GET() {
   try {
@@ -15,17 +15,17 @@ export async function GET() {
 
     // Prüfe ob alle Variablen gesetzt sind
     const missing: string[] = []
-    if (!url) missing.push("NEXT_PUBLIC_SUPABASE_URL")
-    if (!anonKey) missing.push("NEXT_PUBLIC_SUPABASE_ANON_KEY")
-    if (!serviceKey) missing.push("SUPABASE_SERVICE_ROLE_KEY")
+    if (!url) missing.push('NEXT_PUBLIC_SUPABASE_URL')
+    if (!anonKey) missing.push('NEXT_PUBLIC_SUPABASE_ANON_KEY')
+    if (!serviceKey) missing.push('SUPABASE_SERVICE_ROLE_KEY')
 
     if (missing.length > 0) {
       return NextResponse.json(
         {
-          status: "error",
-          message: "Fehlende Environment Variables",
+          status: 'error',
+          message: 'Fehlende Environment Variables',
           missing,
-          url: url || "nicht gesetzt",
+          url: url || 'nicht gesetzt',
         },
         { status: 500 }
       )
@@ -33,13 +33,14 @@ export async function GET() {
 
     // Teste Verbindung mit Anon Key
     const supabase = createClient(url!, anonKey!)
-    const { data: _data, error } = await supabase.from("companies").select("count").limit(1)
+    const { data: _data, error } = await supabase.from('companies').select('count').limit(1)
+    void _data
 
     if (error) {
       return NextResponse.json(
         {
-          status: "error",
-          message: "Supabase Verbindungsfehler",
+          status: 'error',
+          message: 'Supabase Verbindungsfehler',
           error: error.message,
           url,
           hasAnonKey: !!anonKey,
@@ -52,25 +53,26 @@ export async function GET() {
     // Teste Service Role Key
     const supabaseAdmin = createClient(url!, serviceKey!)
     const { data: _adminData, error: adminError } = await supabaseAdmin
-      .from("companies")
-      .select("count")
+      .from('companies')
+      .select('count')
       .limit(1)
+    void _adminData
 
     return NextResponse.json({
-      status: "success",
-      message: "Supabase Verbindung erfolgreich",
+      status: 'success',
+      message: 'Supabase Verbindung erfolgreich',
       url,
       anonKeyConfigured: !!anonKey,
       serviceKeyConfigured: !!serviceKey,
-      anonKeyTest: error ? "failed" : "success",
-      serviceKeyTest: adminError ? "failed" : "success",
+      anonKeyTest: error ? 'failed' : 'success',
+      serviceKeyTest: adminError ? 'failed' : 'success',
       timestamp: new Date().toISOString(),
     })
   } catch (error: any) {
     return NextResponse.json(
       {
-        status: "error",
-        message: "Unerwarteter Fehler",
+        status: 'error',
+        message: 'Unerwarteter Fehler',
         error: error.message,
         timestamp: new Date().toISOString(),
       },

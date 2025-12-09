@@ -1,17 +1,27 @@
-"use client"
+'use client'
 
-import type React from "react"
-import { useState } from "react"
-import Link from "next/link"
-import Image from "next/image"
-import { useRouter } from "next/navigation"
-import { createBrowserClient } from "@supabase/ssr"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Alert, AlertDescription } from "@/components/ui/alert"
-import { Loader2, Mail, Lock, AlertCircle, Car, Users, Building2, Eye, EyeOff, KeyRound } from "lucide-react"
+import type React from 'react'
+import { useState } from 'react'
+import Link from 'next/link'
+import Image from 'next/image'
+import { createBrowserClient } from '@supabase/ssr'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Alert, AlertDescription } from '@/components/ui/alert'
+import {
+  Loader2,
+  Mail,
+  Lock,
+  AlertCircle,
+  Car,
+  Users,
+  Building2,
+  Eye,
+  EyeOff,
+  KeyRound,
+} from 'lucide-react'
 
 interface Company {
   id: string
@@ -28,24 +38,26 @@ interface TenantLoginPageProps {
 }
 
 function getSupabaseClient() {
-  return createBrowserClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!)
+  return createBrowserClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+  )
 }
 
 export function TenantLoginPage({ company }: TenantLoginPageProps) {
-  const [email, setEmail] = useState("")
-  const [password, setPassword] = useState("")
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(false)
-  const router = useRouter()
 
   const [mustChangePassword, setMustChangePassword] = useState(false)
-  const [newPassword, setNewPassword] = useState("")
-  const [newPasswordConfirm, setNewPasswordConfirm] = useState("")
+  const [newPassword, setNewPassword] = useState('')
+  const [newPasswordConfirm, setNewPasswordConfirm] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [userId, setUserId] = useState<string | null>(null)
 
   const branding = company.branding || {}
-  const primaryColor = branding.primary_color || branding.primaryColor || "#343f60"
+  const primaryColor = branding.primary_color || branding.primaryColor || '#343f60'
 
   const handlePasswordChange = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -54,11 +66,11 @@ export function TenantLoginPage({ company }: TenantLoginPageProps) {
 
     try {
       if (newPassword.length < 8) {
-        throw new Error("Das neue Passwort muss mindestens 8 Zeichen haben")
+        throw new Error('Das neue Passwort muss mindestens 8 Zeichen haben')
       }
 
       if (newPassword !== newPasswordConfirm) {
-        throw new Error("Die Passwoerter stimmen nicht ueberein")
+        throw new Error('Die Passwoerter stimmen nicht ueberein')
       }
 
       const supabase = getSupabaseClient()
@@ -73,9 +85,9 @@ export function TenantLoginPage({ company }: TenantLoginPageProps) {
       // Update driver record to mark password as changed
       if (userId) {
         await supabase
-          .from("drivers")
+          .from('drivers')
           .update({ must_change_password: false, last_login_at: new Date().toISOString() })
-          .eq("user_id", userId)
+          .eq('user_id', userId)
       }
 
       // Redirect to tenant-specific driver portal
@@ -84,7 +96,7 @@ export function TenantLoginPage({ company }: TenantLoginPageProps) {
       if (err instanceof Error) {
         setError(err.message)
       } else {
-        setError("Ein Fehler ist aufgetreten")
+        setError('Ein Fehler ist aufgetreten')
       }
     } finally {
       setIsLoading(false)
@@ -107,15 +119,15 @@ export function TenantLoginPage({ company }: TenantLoginPageProps) {
 
       if (authError) {
         const errorMessages: Record<string, string> = {
-          "Invalid login credentials": "Ungueltige E-Mail-Adresse oder Passwort.",
-          "Email not confirmed": "Ihre E-Mail-Adresse wurde noch nicht bestaetigt.",
-          "Invalid email or password": "Ungueltige E-Mail-Adresse oder Passwort.",
+          'Invalid login credentials': 'Ungueltige E-Mail-Adresse oder Passwort.',
+          'Email not confirmed': 'Ihre E-Mail-Adresse wurde noch nicht bestaetigt.',
+          'Invalid email or password': 'Ungueltige E-Mail-Adresse oder Passwort.',
         }
         throw new Error(errorMessages[authError.message] || authError.message)
       }
 
       if (!authData.user) {
-        throw new Error("Login fehlgeschlagen")
+        throw new Error('Login fehlgeschlagen')
       }
 
       // 2. Nutzertyp ermitteln
@@ -123,22 +135,22 @@ export function TenantLoginPage({ company }: TenantLoginPageProps) {
 
       // Pruefe ob Unternehmer/Admin (profiles mit company_id)
       const { data: profile } = await supabase
-        .from("profiles")
-        .select("role, company_id")
-        .eq("id", currentUserId)
+        .from('profiles')
+        .select('role, company_id')
+        .eq('id', currentUserId)
         .maybeSingle()
 
       if (profile && profile.company_id === company.id) {
-        window.location.href = "/dashboard"
+        window.location.href = '/dashboard'
         return
       }
 
       // Pruefe ob Fahrer dieses Unternehmens
       const { data: driver } = await supabase
-        .from("drivers")
-        .select("id, company_id, status, must_change_password")
-        .eq("user_id", currentUserId)
-        .eq("company_id", company.id)
+        .from('drivers')
+        .select('id, company_id, status, must_change_password')
+        .eq('user_id', currentUserId)
+        .eq('company_id', company.id)
         .maybeSingle()
 
       if (driver) {
@@ -150,7 +162,10 @@ export function TenantLoginPage({ company }: TenantLoginPageProps) {
         }
 
         // Update last login
-        await supabase.from("drivers").update({ last_login_at: new Date().toISOString() }).eq("id", driver.id)
+        await supabase
+          .from('drivers')
+          .update({ last_login_at: new Date().toISOString() })
+          .eq('id', driver.id)
 
         // Redirect to tenant-specific driver portal
         window.location.href = `/c/${company.company_slug}/fahrer/portal`
@@ -160,10 +175,10 @@ export function TenantLoginPage({ company }: TenantLoginPageProps) {
       // Prüfe ob Kunde dieses Unternehmens
       // 1. Prüfe customers Tabelle (direkte Zuordnung)
       const { data: customer } = await supabase
-        .from("customers")
-        .select("id, company_id, user_id")
-        .eq("user_id", currentUserId)
-        .eq("company_id", company.id)
+        .from('customers')
+        .select('id, company_id, user_id')
+        .eq('user_id', currentUserId)
+        .eq('company_id', company.id)
         .maybeSingle()
 
       if (customer) {
@@ -173,9 +188,9 @@ export function TenantLoginPage({ company }: TenantLoginPageProps) {
 
       // 2. Prüfe customer_accounts Tabelle (für registrierte Kunden)
       const { data: customerAccount } = await supabase
-        .from("customer_accounts")
-        .select("id, registered_companies")
-        .eq("user_id", currentUserId)
+        .from('customer_accounts')
+        .select('id, registered_companies')
+        .eq('user_id', currentUserId)
         .maybeSingle()
 
       if (customerAccount) {
@@ -190,12 +205,14 @@ export function TenantLoginPage({ company }: TenantLoginPageProps) {
       // Die erste Prüfung auf profile (Zeile ~125) behandelt diesen Fall bereits
 
       // Kein Zugang zu diesem Unternehmen
-      throw new Error("Sie haben keinen Zugang zu diesem Unternehmen. Bitte registrieren Sie sich zuerst oder wenden Sie sich an das Unternehmen.")
+      throw new Error(
+        'Sie haben keinen Zugang zu diesem Unternehmen. Bitte registrieren Sie sich zuerst oder wenden Sie sich an das Unternehmen.'
+      )
     } catch (err: unknown) {
       if (err instanceof Error) {
         setError(err.message)
       } else {
-        setError("Ein Fehler ist aufgetreten")
+        setError('Ein Fehler ist aufgetreten')
       }
     } finally {
       setIsLoading(false)
@@ -210,7 +227,7 @@ export function TenantLoginPage({ company }: TenantLoginPageProps) {
             <Link href={`/c/${company.company_slug}`} className="flex items-center gap-3">
               {company.logo_url ? (
                 <Image
-                  src={company.logo_url || "/placeholder.svg"}
+                  src={company.logo_url || '/placeholder.svg'}
                   alt={company.name}
                   width={48}
                   height={48}
@@ -258,7 +275,7 @@ export function TenantLoginPage({ company }: TenantLoginPageProps) {
                     <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                     <Input
                       id="newPassword"
-                      type={showPassword ? "text" : "password"}
+                      type={showPassword ? 'text' : 'password'}
                       placeholder="Mindestens 8 Zeichen"
                       value={newPassword}
                       onChange={(e) => setNewPassword(e.target.value)}
@@ -282,7 +299,7 @@ export function TenantLoginPage({ company }: TenantLoginPageProps) {
                     <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                     <Input
                       id="newPasswordConfirm"
-                      type={showPassword ? "text" : "password"}
+                      type={showPassword ? 'text' : 'password'}
                       placeholder="Passwort wiederholen"
                       value={newPasswordConfirm}
                       onChange={(e) => setNewPasswordConfirm(e.target.value)}
@@ -305,7 +322,7 @@ export function TenantLoginPage({ company }: TenantLoginPageProps) {
                       Speichern...
                     </>
                   ) : (
-                    "Passwort speichern & fortfahren"
+                    'Passwort speichern & fortfahren'
                   )}
                 </Button>
               </form>
@@ -331,7 +348,7 @@ export function TenantLoginPage({ company }: TenantLoginPageProps) {
           <Link href={`/c/${company.company_slug}`} className="flex items-center gap-3">
             {company.logo_url ? (
               <Image
-                src={company.logo_url || "/placeholder.svg"}
+                src={company.logo_url || '/placeholder.svg'}
                 alt={company.name}
                 width={48}
                 height={48}
@@ -355,7 +372,9 @@ export function TenantLoginPage({ company }: TenantLoginPageProps) {
         <Card className="w-full max-w-md shadow-xl border-0">
           <CardHeader className="text-center pb-2">
             <CardTitle className="text-2xl font-bold">Willkommen zurueck</CardTitle>
-            <CardDescription className="text-base">Melden Sie sich bei {company.name} an</CardDescription>
+            <CardDescription className="text-base">
+              Melden Sie sich bei {company.name} an
+            </CardDescription>
           </CardHeader>
           <CardContent className="pt-4">
             {/* Nutzertyp-Info */}
@@ -402,7 +421,11 @@ export function TenantLoginPage({ company }: TenantLoginPageProps) {
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
                   <Label htmlFor="password">Passwort</Label>
-                  <Link href="/auth/reset-password" className="text-sm hover:underline" style={{ color: primaryColor }}>
+                  <Link
+                    href="/auth/reset-password"
+                    className="text-sm hover:underline"
+                    style={{ color: primaryColor }}
+                  >
                     Passwort vergessen?
                   </Link>
                 </div>
@@ -433,14 +456,14 @@ export function TenantLoginPage({ company }: TenantLoginPageProps) {
                     Anmelden...
                   </>
                 ) : (
-                  "Anmelden"
+                  'Anmelden'
                 )}
               </Button>
             </form>
 
             <div className="mt-6 text-center text-sm text-muted-foreground">
               <p>
-                Noch kein Konto?{" "}
+                Noch kein Konto?{' '}
                 <Link
                   href={`/c/${company.company_slug}/kunde/registrieren`}
                   className="font-medium hover:underline"

@@ -1,17 +1,30 @@
-"use client"
+'use client'
 
-import { useState, useMemo, useEffect, useCallback } from "react"
-import { createClient } from "@/lib/supabase/client"
-import { format } from "date-fns"
-import { de } from "date-fns/locale"
-import { PageHeader } from "@/components/design-system/PageHeader"
-import { StatsCard } from "@/components/design-system/StatsCard"
-import { FilterBar } from "@/components/design-system/FilterBar"
-import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { useState, useMemo, useEffect, useCallback } from 'react'
+import { createClient } from '@/lib/supabase/client'
+import { format } from 'date-fns'
+import { de } from 'date-fns/locale'
+import { PageHeader } from '@/components/design-system/PageHeader'
+import { StatsCard } from '@/components/design-system/StatsCard'
+import { FilterBar } from '@/components/design-system/FilterBar'
+import { Button } from '@/components/ui/button'
+import { Badge } from '@/components/ui/badge'
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -21,12 +34,12 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "@/components/ui/alert-dialog"
-import { CreateBookingDialog } from "@/components/bookings/CreateBookingDialog"
-import { EditBookingDialog } from "@/components/bookings/EditBookingDialog"
-import { BookingDetailsDialog } from "@/components/bookings/BookingDetailsDialog"
-import { ClipboardList, Clock, CheckCircle, Truck, Euro, Plus, Eye } from "lucide-react"
-import { safeNumber } from "@/lib/utils/safe-number"
+} from '@/components/ui/alert-dialog'
+import { CreateBookingDialog } from '@/components/bookings/CreateBookingDialog'
+import { EditBookingDialog } from '@/components/bookings/EditBookingDialog'
+import { BookingDetailsDialog } from '@/components/bookings/BookingDetailsDialog'
+import { ClipboardList, Clock, CheckCircle, Truck, Euro, Plus, Eye } from 'lucide-react'
+import { safeNumber } from '@/lib/utils/safe-number'
 
 interface BookingsPageClientProps {
   bookings?: any[]
@@ -36,18 +49,20 @@ interface BookingsPageClientProps {
   companyId?: string | null
 }
 
-const fetchBookings = async (companyId: string) => {
+const _fetchBookings = async (companyId: string) => {
   const supabase = createClient()
   const { data, error } = await supabase
-    .from("bookings")
-    .select(`
+    .from('bookings')
+    .select(
+      `
       *,
       customer:customers (id, first_name, last_name, company_name),
       driver:drivers (id, first_name, last_name),
       vehicle:vehicles (id, license_plate, brand, model)
-    `)
-    .eq("company_id", companyId)
-    .order("created_at", { ascending: false })
+    `
+    )
+    .eq('company_id', companyId)
+    .order('created_at', { ascending: false })
   if (error) throw error
   return data || []
 }
@@ -59,29 +74,31 @@ export function BookingsPageClient({
   customers = [],
   companyId = null,
 }: BookingsPageClientProps) {
-  const [searchTerm, setSearchTerm] = useState("")
-  const [statusFilter, setStatusFilter] = useState("all")
+  const [searchTerm, setSearchTerm] = useState('')
+  const [statusFilter, setStatusFilter] = useState('all')
   const [createDialogOpen, setCreateDialogOpen] = useState(false)
   const [editBooking, setEditBooking] = useState<any>(null)
   const [detailsBooking, setDetailsBooking] = useState<any>(null)
   const [deleteBookingId, setDeleteBookingId] = useState<string | null>(null)
 
   const [localBookings, setLocalBookings] = useState(bookings)
-  const [isRefreshing, setIsRefreshing] = useState(false)
+  const [_isRefreshing, _setIsRefreshing] = useState(false)
 
   const fetchBookingsData = useCallback(async () => {
     if (!companyId) return
     const supabase = createClient()
     const { data, error } = await supabase
-      .from("bookings")
-      .select(`
+      .from('bookings')
+      .select(
+        `
         *,
         customer:customers (id, first_name, last_name, company_name),
         driver:drivers (id, first_name, last_name),
         vehicle:vehicles (id, license_plate, brand, model)
-      `)
-      .eq("company_id", companyId)
-      .order("created_at", { ascending: false })
+      `
+      )
+      .eq('company_id', companyId)
+      .order('created_at', { ascending: false })
     if (!error && data) {
       setLocalBookings(data)
     }
@@ -96,10 +113,10 @@ export function BookingsPageClient({
   useEffect(() => {
     const interval = setInterval(mutateBookings, 30000)
     const handleFocus = () => mutateBookings()
-    window.addEventListener("focus", handleFocus)
+    window.addEventListener('focus', handleFocus)
     return () => {
       clearInterval(interval)
-      window.removeEventListener("focus", handleFocus)
+      window.removeEventListener('focus', handleFocus)
     }
   }, [mutateBookings])
 
@@ -107,11 +124,15 @@ export function BookingsPageClient({
 
   const stats = useMemo(() => {
     const total = localBookings.length
-    const pending = localBookings.filter((b) => b.status === "pending" || b.status === "confirmed").length
-    const inProgress = localBookings.filter((b) => b.status === "assigned" || b.status === "in_progress").length
-    const completed = localBookings.filter((b) => b.status === "completed").length
+    const pending = localBookings.filter(
+      (b) => b.status === 'pending' || b.status === 'confirmed'
+    ).length
+    const inProgress = localBookings.filter(
+      (b) => b.status === 'assigned' || b.status === 'in_progress'
+    ).length
+    const completed = localBookings.filter((b) => b.status === 'completed').length
     const revenue = localBookings
-      .filter((b) => b.status === "completed" && b.price)
+      .filter((b) => b.status === 'completed' && b.price)
       .reduce((sum, b) => sum + (b.price || 0), 0)
 
     const last7Days = Array.from({ length: 7 }, (_, i) => {
@@ -130,7 +151,7 @@ export function BookingsPageClient({
       const dayRevenue = localBookings
         .filter((b) => {
           const bookingDate = new Date(b.created_at)
-          return bookingDate.toDateString() === date.toDateString() && b.status === "completed"
+          return bookingDate.toDateString() === date.toDateString() && b.status === 'completed'
         })
         .reduce((sum, b) => sum + (b.price || 0), 0)
       return dayRevenue
@@ -150,47 +171,53 @@ export function BookingsPageClient({
   const filteredBookings = useMemo(() => {
     return localBookings.filter((booking) => {
       const matchesSearch =
-        searchTerm === "" ||
+        searchTerm === '' ||
         booking.pickup_address?.toLowerCase().includes(searchTerm.toLowerCase()) ||
         booking.dropoff_address?.toLowerCase().includes(searchTerm.toLowerCase()) ||
         booking.customer?.first_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
         booking.customer?.last_name?.toLowerCase().includes(searchTerm.toLowerCase())
 
-      const matchesStatus = statusFilter === "all" || booking.status === statusFilter
+      const matchesStatus = statusFilter === 'all' || booking.status === statusFilter
 
       return matchesSearch && matchesStatus
     })
   }, [localBookings, searchTerm, statusFilter])
 
-  const hasActiveFilters = searchTerm !== "" || statusFilter !== "all"
+  const hasActiveFilters = searchTerm !== '' || statusFilter !== 'all'
 
   const getStatusBadge = (status: string) => {
-    const statusConfig: Record<string, { label: string; variant: "default" | "secondary" | "outline" | "destructive" }> = {
+    const statusConfig: Record<
+      string,
+      { label: string; variant: 'default' | 'secondary' | 'outline' | 'destructive' }
+    > = {
       pending: {
-        label: "Ausstehend",
-        variant: "secondary",
+        label: 'Ausstehend',
+        variant: 'secondary',
       },
-      confirmed: { label: "Bestaetigt", variant: "default" },
+      confirmed: { label: 'Bestaetigt', variant: 'default' },
       assigned: {
-        label: "Zugewiesen",
-        variant: "default",
+        label: 'Zugewiesen',
+        variant: 'default',
       },
       in_progress: {
-        label: "Unterwegs",
-        variant: "default",
+        label: 'Unterwegs',
+        variant: 'default',
       },
       completed: {
-        label: "Abgeschlossen",
-        variant: "default",
+        label: 'Abgeschlossen',
+        variant: 'default',
       },
-      cancelled: { label: "Storniert", variant: "destructive" },
+      cancelled: { label: 'Storniert', variant: 'destructive' },
     }
     const config = statusConfig[status] || statusConfig.pending
     return <Badge variant={config.variant}>{config.label}</Badge>
   }
 
-  const handleStatusUpdate = async (bookingId: string, newStatus: string) => {
-    const { error } = await supabase.from("bookings").update({ status: newStatus }).eq("id", bookingId)
+  const _handleStatusUpdate = async (bookingId: string, newStatus: string) => {
+    const { error } = await supabase
+      .from('bookings')
+      .update({ status: newStatus })
+      .eq('id', bookingId)
     if (!error) {
       mutateBookings()
     }
@@ -198,7 +225,7 @@ export function BookingsPageClient({
 
   const handleDelete = async () => {
     if (!deleteBookingId) return
-    const { error } = await supabase.from("bookings").delete().eq("id", deleteBookingId)
+    const { error } = await supabase.from('bookings').delete().eq('id', deleteBookingId)
     if (!error) {
       mutateBookings()
       setDeleteBookingId(null)
@@ -255,8 +282,8 @@ export function BookingsPageClient({
         searchPlaceholder="Suche nach Adresse oder Kunde..."
         showReset={hasActiveFilters}
         onReset={() => {
-          setSearchTerm("")
-          setStatusFilter("all")
+          setSearchTerm('')
+          setStatusFilter('all')
         }}
       >
         <Select value={statusFilter} onValueChange={setStatusFilter}>
@@ -302,8 +329,8 @@ export function BookingsPageClient({
                   <TableRow>
                     <TableCell colSpan={8} className="h-24 text-center text-muted-foreground">
                       {hasActiveFilters
-                        ? "Keine Auftraege gefunden. Versuchen Sie andere Filterkriterien."
-                        : "Noch keine Auftraege vorhanden."}
+                        ? 'Keine Auftraege gefunden. Versuchen Sie andere Filterkriterien.'
+                        : 'Noch keine Auftraege vorhanden.'}
                     </TableCell>
                   </TableRow>
                 ) : (
@@ -318,36 +345,36 @@ export function BookingsPageClient({
                         <TableCell>
                           <div className="flex flex-col">
                             <span className="text-sm font-medium">
-                              {createdAt ? format(createdAt, "dd.MM.yy", { locale: de }) : "-"}
+                              {createdAt ? format(createdAt, 'dd.MM.yy', { locale: de }) : '-'}
                             </span>
                             <span className="text-xs text-muted-foreground">
-                              {createdAt ? format(createdAt, "HH:mm", { locale: de }) : "-"}
+                              {createdAt ? format(createdAt, 'HH:mm', { locale: de }) : '-'}
                             </span>
                           </div>
                         </TableCell>
                         <TableCell>
                           <div className="flex flex-col">
                             <span className="text-sm font-medium">
-                              {pickupTime ? format(pickupTime, "dd.MM.yy", { locale: de }) : "-"}
+                              {pickupTime ? format(pickupTime, 'dd.MM.yy', { locale: de }) : '-'}
                             </span>
                             <span className="text-xs text-muted-foreground">
-                              {pickupTime ? format(pickupTime, "HH:mm", { locale: de }) : "-"}
+                              {pickupTime ? format(pickupTime, 'HH:mm', { locale: de }) : '-'}
                             </span>
                           </div>
                         </TableCell>
                         <TableCell>
                           <div className="flex flex-col">
                             <span className="text-sm font-medium">
-                              {booking.customer?.first_name}{" "}
+                              {booking.customer?.first_name}{' '}
                               <span className="uppercase">{booking.customer?.last_name}</span>
                             </span>
                           </div>
                         </TableCell>
                         <TableCell className="hidden md:table-cell max-w-[150px] truncate text-sm text-muted-foreground">
-                          {booking.pickup_address || "-"}
+                          {booking.pickup_address || '-'}
                         </TableCell>
                         <TableCell className="hidden lg:table-cell max-w-[150px] truncate text-sm text-muted-foreground">
-                          {booking.dropoff_address || "-"}
+                          {booking.dropoff_address || '-'}
                         </TableCell>
                         <TableCell>{getStatusBadge(booking.status)}</TableCell>
                         <TableCell>
@@ -402,15 +429,23 @@ export function BookingsPageClient({
         />
       )}
 
-      <AlertDialog open={!!deleteBookingId} onOpenChange={(open) => !open && setDeleteBookingId(null)}>
+      <AlertDialog
+        open={!!deleteBookingId}
+        onOpenChange={(open) => !open && setDeleteBookingId(null)}
+      >
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Auftrag loeschen?</AlertDialogTitle>
-            <AlertDialogDescription>Diese Aktion kann nicht rueckgaengig gemacht werden.</AlertDialogDescription>
+            <AlertDialogDescription>
+              Diese Aktion kann nicht rueckgaengig gemacht werden.
+            </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Abbrechen</AlertDialogCancel>
-            <AlertDialogAction onClick={handleDelete} className="bg-destructive text-destructive-foreground">
+            <AlertDialogAction
+              onClick={handleDelete}
+              className="bg-destructive text-destructive-foreground"
+            >
               Loeschen
             </AlertDialogAction>
           </AlertDialogFooter>

@@ -1,18 +1,18 @@
-import { createClient } from "@/lib/supabase/server"
-import { notFound } from "next/navigation"
-import Link from "next/link"
-import { ArrowLeft } from "lucide-react"
-import { Button } from "@/components/ui/button"
+import { createClient } from '@/lib/supabase/server'
+import { notFound } from 'next/navigation'
+import Link from 'next/link'
+import { ArrowLeft } from 'lucide-react'
+import { Button } from '@/components/ui/button'
 
-export default async function TenantAGBPage({
-  params,
-}: {
-  params: Promise<{ company: string }>
-}) {
+export default async function TenantAGBPage({ params }: { params: Promise<{ company: string }> }) {
   const { company: companySlug } = await params
   const supabase = await createClient()
 
-  const { data: company, error } = await supabase.from("companies").select("*").eq("company_slug", companySlug).single()
+  const { data: company, error } = await supabase
+    .from('companies')
+    .select('*')
+    .eq('company_slug', companySlug)
+    .single()
 
   if (error || !company) {
     notFound()
@@ -43,42 +43,46 @@ export default async function TenantAGBPage({
           <section>
             <h2 className="text-xl font-semibold mb-4">§ 1 Geltungsbereich</h2>
             <p className="text-muted-foreground">
-              Diese Allgemeinen Geschäftsbedingungen (nachfolgend „AGB") gelten für alle Verträge zwischen
-              {legalInfo.company_name || company.name} (nachfolgend „Anbieter") und dem Kunden über
-              Personenbeförderungsleistungen.
+              Diese Allgemeinen Geschäftsbedingungen (nachfolgend &quot;AGB&quot;) gelten für alle
+              Verträge zwischen
+              {legalInfo.company_name || company.name} (nachfolgend &quot;Anbieter&quot;) und dem
+              Kunden über Personenbeförderungsleistungen.
             </p>
           </section>
 
           <section>
             <h2 className="text-xl font-semibold mb-4">§ 2 Vertragsschluss</h2>
             <p className="text-muted-foreground">
-              (1) Die Darstellung unserer Dienstleistungen stellt kein rechtlich bindendes Angebot dar, sondern eine
-              Aufforderung zur Abgabe eines Angebots.
+              (1) Die Darstellung unserer Dienstleistungen stellt kein rechtlich bindendes Angebot
+              dar, sondern eine Aufforderung zur Abgabe eines Angebots.
               <br />
               <br />
-              (2) Durch die Buchung einer Fahrt gibt der Kunde ein verbindliches Angebot ab. Der Vertrag kommt zustande,
-              wenn wir die Buchung per E-Mail oder telefonisch bestätigen.
+              (2) Durch die Buchung einer Fahrt gibt der Kunde ein verbindliches Angebot ab. Der
+              Vertrag kommt zustande, wenn wir die Buchung per E-Mail oder telefonisch bestätigen.
             </p>
           </section>
 
           <section>
             <h2 className="text-xl font-semibold mb-4">§ 3 Preise und Zahlung</h2>
             <p className="text-muted-foreground">
-              (1) Die angegebenen Preise sind Endpreise und enthalten die gesetzliche Mehrwertsteuer.
+              (1) Die angegebenen Preise sind Endpreise und enthalten die gesetzliche
+              Mehrwertsteuer.
               <br />
               <br />
-              (2) Die Zahlung erfolgt, sofern nicht anders vereinbart, in bar oder per Überweisung nach
-              Rechnungsstellung.
+              (2) Die Zahlung erfolgt, sofern nicht anders vereinbart, in bar oder per Überweisung
+              nach Rechnungsstellung.
             </p>
           </section>
 
           <section>
             <h2 className="text-xl font-semibold mb-4">§ 4 Stornierung</h2>
             <p className="text-muted-foreground">
-              (1) Eine unentgeltliche Stornierung ist bis zu 24 Stunden vor dem vereinbarten Abholtermin möglich.
+              (1) Eine unentgeltliche Stornierung ist bis zu 24 Stunden vor dem vereinbarten
+              Abholtermin möglich.
               <br />
               <br />
-              (2) Bei späterer Stornierung oder Nichterscheinen kann eine Stornogebühr erhoben werden.
+              (2) Bei späterer Stornierung oder Nichterscheinen kann eine Stornogebühr erhoben
+              werden.
             </p>
           </section>
 
@@ -101,7 +105,8 @@ export default async function TenantAGBPage({
               (1) Wir haften für Schäden nur bei Vorsatz oder grober Fahrlässigkeit.
               <br />
               <br />
-              (2) Die Haftung für leichte Fahrlässigkeit ist, soweit gesetzlich zulässig, ausgeschlossen.
+              (2) Die Haftung für leichte Fahrlässigkeit ist, soweit gesetzlich zulässig,
+              ausgeschlossen.
             </p>
           </section>
 
@@ -111,8 +116,8 @@ export default async function TenantAGBPage({
               (1) Es gilt das Recht der Bundesrepublik Deutschland.
               <br />
               <br />
-              (2) Sollten einzelne Bestimmungen dieser AGB unwirksam sein, bleibt die Wirksamkeit der übrigen
-              Bestimmungen unberührt.
+              (2) Sollten einzelne Bestimmungen dieser AGB unwirksam sein, bleibt die Wirksamkeit
+              der übrigen Bestimmungen unberührt.
             </p>
           </section>
 

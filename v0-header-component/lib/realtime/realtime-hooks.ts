@@ -289,12 +289,12 @@ export function useRealtimeDrivers(companyId: string) {
  * Hook um den globalen Verbindungsstatus zu überwachen
  */
 export function useConnectionStatus(): ConnectionStatus {
-  const [status, setStatus] = useState<ConnectionStatus>({
-    isConnected: true,
+  const [status, setStatus] = useState<ConnectionStatus>(() => ({
+    isConnected: typeof navigator !== 'undefined' ? navigator.onLine : true,
     isReconnecting: false,
     lastError: null,
     reconnectAttempts: 0,
-  })
+  }))
 
   useEffect(() => {
     const handleOnline = () => {
@@ -315,15 +315,6 @@ export function useConnectionStatus(): ConnectionStatus {
 
     window.addEventListener('online', handleOnline)
     window.addEventListener('offline', handleOffline)
-
-    // Check initial status on mount (not in effect body)
-    const initialOnlineStatus = navigator.onLine
-    if (initialOnlineStatus !== status.isConnected) {
-      setStatus((prev) => ({
-        ...prev,
-        isConnected: initialOnlineStatus,
-      }))
-    }
 
     return () => {
       window.removeEventListener('online', handleOnline)

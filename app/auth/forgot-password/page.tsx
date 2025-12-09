@@ -1,13 +1,13 @@
-"use client"
+'use client'
 
-import type React from "react"
-import Link from "next/link"
-import Image from "next/image"
-import { useState } from "react"
-import { requestPasswordResetAction } from "@/app/actions/auth"
+import type React from 'react'
+import Link from 'next/link'
+import Image from 'next/image'
+import { useState } from 'react'
+import { requestPasswordResetAction } from '@/app/actions/auth'
 
 export default function ForgotPasswordPage() {
-  const [email, setEmail] = useState("")
+  const [email, setEmail] = useState('')
   const [isLoading, setIsLoading] = useState(false)
   const [isSubmitted, setIsSubmitted] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -22,8 +22,8 @@ export default function ForgotPasswordPage() {
       if (result.success) {
         setIsSubmitted(true)
       }
-    } catch (err) {
-      setError("Ein Fehler ist aufgetreten. Bitte versuchen Sie es erneut.")
+    } catch (_err) {
+      setError('Ein Fehler ist aufgetreten. Bitte versuchen Sie es erneut.')
     } finally {
       setIsLoading(false)
     }
@@ -49,8 +49,8 @@ export default function ForgotPasswordPage() {
         <div className="max-w-md">
           <h1 className="text-4xl font-bold mb-6 leading-tight">Passwort vergessen?</h1>
           <p className="text-xl text-primary-foreground/80 mb-8">
-            Kein Problem! Geben Sie Ihre E-Mail-Adresse ein und wir senden Ihnen einen Link zum Zurücksetzen Ihres
-            Passworts.
+            Kein Problem! Geben Sie Ihre E-Mail-Adresse ein und wir senden Ihnen einen Link zum
+            Zurücksetzen Ihres Passworts.
           </p>
         </div>
 
@@ -79,16 +79,28 @@ export default function ForgotPasswordPage() {
             {isSubmitted ? (
               <div className="text-center">
                 <div className="w-16 h-16 bg-success/10 rounded-full flex items-center justify-center mx-auto mb-6">
-                  <svg className="w-8 h-8 text-success" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                  <svg
+                    className="w-8 h-8 text-success"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M5 13l4 4L19 7"
+                    />
                   </svg>
                 </div>
                 <h2 className="text-2xl font-bold text-foreground mb-2">E-Mail gesendet</h2>
                 <p className="text-muted-foreground mb-6">
-                  Falls ein Konto mit dieser E-Mail-Adresse existiert, haben wir Ihnen einen Link zum Zurücksetzen Ihres
-                  Passworts gesendet.
+                  Falls ein Konto mit dieser E-Mail-Adresse existiert, haben wir Ihnen einen Link
+                  zum Zurücksetzen Ihres Passworts gesendet.
                 </p>
-                <p className="text-sm text-muted-foreground mb-6">Bitte überprüfen Sie auch Ihren Spam-Ordner.</p>
+                <p className="text-sm text-muted-foreground mb-6">
+                  Bitte überprüfen Sie auch Ihren Spam-Ordner.
+                </p>
                 <Link
                   href="/auth/login"
                   className="inline-block w-full py-3 px-4 bg-primary text-primary-foreground font-semibold rounded-xl hover:bg-primary/90 text-center transition-colors"
@@ -107,7 +119,10 @@ export default function ForgotPasswordPage() {
 
                 <form onSubmit={handleSubmit} className="space-y-6">
                   <div>
-                    <label htmlFor="email" className="block text-sm font-medium text-foreground mb-2">
+                    <label
+                      htmlFor="email"
+                      className="block text-sm font-medium text-foreground mb-2"
+                    >
                       E-Mail Adresse
                     </label>
                     <input
@@ -132,7 +147,7 @@ export default function ForgotPasswordPage() {
                     disabled={isLoading}
                     className="w-full py-3 px-4 bg-primary text-primary-foreground font-semibold rounded-xl hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                   >
-                    {isLoading ? "Wird gesendet..." : "Link anfordern"}
+                    {isLoading ? 'Wird gesendet...' : 'Link anfordern'}
                   </button>
                 </form>
               </>

@@ -1,11 +1,11 @@
-"use client"
+'use client'
 
-import { createClient } from "@/lib/supabase/client"
-import { useEffect, useState, type ReactNode } from "react"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import Link from "next/link"
-import type { SubscriptionTier } from "@/lib/subscription"
+import { createClient } from '@/lib/supabase/client'
+import { useEffect, useState, useCallback, useMemo, type ReactNode } from 'react'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
+import Link from 'next/link'
+import type { SubscriptionTier } from '@/lib/subscription'
 
 // Inline SVG Icons
 function LockIcon({ className }: { className?: string }) {
@@ -44,7 +44,7 @@ function ArrowRightIcon({ className }: { className?: string }) {
 
 interface TierGuardProps {
   children: ReactNode
-  requiredFeature: "bookingWidget" | "apiAccess" | "aiCommunication" | "whiteLabel" | "customDomain"
+  requiredFeature: 'bookingWidget' | 'apiAccess' | 'aiCommunication' | 'whiteLabel' | 'customDomain'
   fallback?: ReactNode
 }
 
@@ -52,13 +52,9 @@ export function TierGuard({ children, requiredFeature, fallback }: TierGuardProp
   const [hasAccess, setHasAccess] = useState<boolean | null>(null)
   const [tier, setTier] = useState<string | null>(null)
 
-  const supabase = createClient()
+  const supabase = useMemo(() => createClient(), [])
 
-  useEffect(() => {
-    checkAccess()
-  }, [])
-
-  const checkAccess = async () => {
+  const checkAccess = useCallback(async () => {
     const {
       data: { user },
     } = await supabase.auth.getUser()
@@ -67,7 +63,11 @@ export function TierGuard({ children, requiredFeature, fallback }: TierGuardProp
       return
     }
 
-    const { data: profile } = await supabase.from("profiles").select("role, company_id").eq("id", user.id).single()
+    const { data: profile } = await supabase
+      .from('profiles')
+      .select('role, company_id')
+      .eq('id', user.id)
+      .single()
 
     if (!profile?.company_id) {
       setHasAccess(false)
@@ -75,29 +75,32 @@ export function TierGuard({ children, requiredFeature, fallback }: TierGuardProp
     }
 
     const { data: company } = await supabase
-      .from("companies")
-      .select("subscription_tier, subscription_status, subscription_plan")
-      .eq("id", profile.company_id)
+      .from('companies')
+      .select('subscription_tier, subscription_status, subscription_plan')
+      .eq('id', profile.company_id)
       .single()
 
-    if (!company || !["active", "trialing"].includes(company.subscription_status || "")) {
+    if (!company || !['active', 'trialing'].includes(company.subscription_status || '')) {
       setHasAccess(false)
       return
     }
 
     // Mapping: DB subscription_plan -> Code SubscriptionTier
     const planToTier: Record<string, SubscriptionTier> = {
-      free: "starter",
-      basic: "starter",
-      professional: "business",
-      enterprise: "enterprise",
+      free: 'starter',
+      basic: 'starter',
+      professional: 'business',
+      enterprise: 'enterprise',
     }
 
-    let tier: SubscriptionTier = "starter"
-    if (company.subscription_tier && ["starter", "business", "enterprise"].includes(company.subscription_tier)) {
+    let tier: SubscriptionTier = 'starter'
+    if (
+      company.subscription_tier &&
+      ['starter', 'business', 'enterprise'].includes(company.subscription_tier)
+    ) {
       tier = company.subscription_tier as SubscriptionTier
     } else if (company.subscription_plan) {
-      tier = planToTier[company.subscription_plan] || "starter"
+      tier = planToTier[company.subscription_plan] || 'starter'
     }
 
     setTier(tier)
@@ -110,12 +113,32 @@ export function TierGuard({ children, requiredFeature, fallback }: TierGuardProp
         whiteLabel: false,
         customDomain: false,
       },
-      business: { bookingWidget: true, apiAccess: true, aiCommunication: true, whiteLabel: false, customDomain: false },
-      enterprise: { bookingWidget: true, apiAccess: true, aiCommunication: true, whiteLabel: true, customDomain: true },
+      business: {
+        bookingWidget: true,
+        apiAccess: true,
+        aiCommunication: true,
+        whiteLabel: false,
+        customDomain: false,
+      },
+      enterprise: {
+        bookingWidget: true,
+        apiAccess: true,
+        aiCommunication: true,
+        whiteLabel: true,
+        customDomain: true,
+      },
     }
 
     setHasAccess(featureAccess[tier]?.[requiredFeature] ?? false)
-  }
+  }, [requiredFeature, supabase])
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      checkAccess()
+    }, 0)
+
+    return () => window.clearTimeout(timer)
+  }, [checkAccess])
 
   if (hasAccess === null) {
     return <div className="animate-pulse h-32 bg-muted rounded-lg"></div>
@@ -134,7 +157,7 @@ export function TierGuard({ children, requiredFeature, fallback }: TierGuardProp
             <div>
               <CardTitle className="text-foreground text-lg">Upgrade erforderlich</CardTitle>
               <CardDescription>
-                Diese Funktion ist in Ihrem aktuellen Tarif ({tier || "Starter"}) nicht verfügbar.
+                Diese Funktion ist in Ihrem aktuellen Tarif ({tier || 'Starter'}) nicht verfügbar.
               </CardDescription>
             </div>
           </div>

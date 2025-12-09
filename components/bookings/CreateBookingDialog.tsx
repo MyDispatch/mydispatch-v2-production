@@ -1,23 +1,40 @@
-"use client"
+'use client'
 
-import type React from "react"
+import type React from 'react'
 
-import { useState, useEffect } from "react"
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Textarea } from "@/components/ui/textarea"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Checkbox } from "@/components/ui/checkbox"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Card, CardContent } from "@/components/ui/card"
-import { createClient } from "@/lib/supabase/client"
-import { useRouter } from "next/navigation"
-import { toast } from "sonner"
-import { format } from "date-fns"
-import { SALUTATION_OPTIONS, VEHICLE_CATEGORIES, PASSENGER_COUNT_OPTIONS, PAYMENT_METHODS } from "@/lib/form-constants"
-import { AddressAutocomplete } from "@/components/maps/AddressAutocomplete"
+import { useState, useEffect } from 'react'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { Textarea } from '@/components/ui/textarea'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import { Checkbox } from '@/components/ui/checkbox'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { Card, CardContent } from '@/components/ui/card'
+import { createClient } from '@/lib/supabase/client'
+import { useRouter } from 'next/navigation'
+import { toast } from 'sonner'
+import { format } from 'date-fns'
+import {
+  SALUTATION_OPTIONS,
+  VEHICLE_CATEGORIES,
+  PASSENGER_COUNT_OPTIONS,
+  PAYMENT_METHODS,
+} from '@/lib/form-constants'
+import { AddressAutocomplete } from '@/components/maps/AddressAutocomplete'
 
 // Icons
 const SearchIcon = ({ className }: { className?: string }) => (
@@ -85,6 +102,7 @@ interface CreateBookingDialogProps {
   companyId: string | null
   drivers?: Driver[]
   vehicles?: Vehicle[]
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   onSuccess?: (booking: unknown) => void
 }
 
@@ -95,20 +113,22 @@ export function CreateBookingDialog({
   companyId,
   drivers = [],
   vehicles = [],
-  onSuccess,
+  onSuccess: _onSuccess,
 }: CreateBookingDialogProps) {
   const [loading, setLoading] = useState(false)
-  const [vehicleCategories, setVehicleCategories] = useState<Array<{ id: string; name: string; max_passengers: number }>>([])
-  const [customerMode, setCustomerMode] = useState<"existing" | "new">("existing")
-  const [searchTerm, setSearchTerm] = useState("")
-  const [selectedCustomerId, setSelectedCustomerId] = useState<string>("")
+  const [vehicleCategories, setVehicleCategories] = useState<
+    Array<{ id: string; name: string; max_passengers: number }>
+  >([])
+  const [customerMode, setCustomerMode] = useState<'existing' | 'new'>('existing')
+  const [searchTerm, setSearchTerm] = useState('')
+  const [selectedCustomerId, setSelectedCustomerId] = useState<string>('')
   const [isAirportPickup, setIsAirportPickup] = useState(false)
-  const [addressType, setAddressType] = useState<"private" | "business">("private")
-  const [pickupAddress, setPickupAddress] = useState("")
-  const [dropoffAddress, setDropoffAddress] = useState("")
-  const [customerAddress, setCustomerAddress] = useState("")
-  const [selectedDriverId, setSelectedDriverId] = useState<string>("")
-  const [selectedVehicleId, setSelectedVehicleId] = useState<string>("")
+  const [addressType, setAddressType] = useState<'private' | 'business'>('private')
+  const [pickupAddress, setPickupAddress] = useState('')
+  const [dropoffAddress, setDropoffAddress] = useState('')
+  const [customerAddress, setCustomerAddress] = useState('')
+  const [selectedDriverId, setSelectedDriverId] = useState<string>('')
+  const [selectedVehicleId, setSelectedVehicleId] = useState<string>('')
 
   const router = useRouter()
   const supabase = createClient()
@@ -117,13 +137,19 @@ export function CreateBookingDialog({
   useEffect(() => {
     if (open && companyId) {
       supabase
-        .from("vehicle_categories")
-        .select("id, name, max_passengers")
-        .eq("company_id", companyId)
-        .order("name")
-        .then(({ data }: { data: Array<{ id: string; name: string; max_passengers: number }> | null }) => {
-          if (data) setVehicleCategories(data)
-        })
+        .from('vehicle_categories')
+        .select('id, name, max_passengers')
+        .eq('company_id', companyId)
+        .order('name')
+        .then(
+          ({
+            data,
+          }: {
+            data: Array<{ id: string; name: string; max_passengers: number }> | null
+          }) => {
+            if (data) setVehicleCategories(data)
+          }
+        )
     }
   }, [open, companyId, supabase])
 
@@ -152,23 +178,23 @@ export function CreateBookingDialog({
 
     try {
       // Wenn neuer Kunde, zuerst erstellen
-      if (customerMode === "new") {
+      if (customerMode === 'new') {
         const customerData: Record<string, unknown> = {
           company_id: companyId,
-          salutation: (formData.get("customer_salutation") as string) || null,
-          first_name: (formData.get("customer_first_name") as string)?.trim() || "",
-          last_name: ((formData.get("customer_last_name") as string)?.trim() || "").toUpperCase(),
-          email: (formData.get("customer_email") as string)?.trim() || null,
-          phone: (formData.get("customer_phone") as string)?.trim() || null,
+          salutation: (formData.get('customer_salutation') as string) || null,
+          first_name: (formData.get('customer_first_name') as string)?.trim() || '',
+          last_name: ((formData.get('customer_last_name') as string)?.trim() || '').toUpperCase(),
+          email: (formData.get('customer_email') as string)?.trim() || null,
+          phone: (formData.get('customer_phone') as string)?.trim() || null,
           address: customerAddress?.trim() || null,
-          city: (formData.get("customer_city") as string)?.trim() || null,
-          postal_code: (formData.get("customer_postal_code") as string)?.trim() || null,
+          city: (formData.get('customer_city') as string)?.trim() || null,
+          postal_code: (formData.get('customer_postal_code') as string)?.trim() || null,
         }
 
         const { data: newCustomer, error: customerError } = await supabase
-          .from("customers")
+          .from('customers')
           .insert(customerData)
-          .select("id")
+          .select('id')
           .single()
 
         if (customerError) throw customerError
@@ -176,8 +202,8 @@ export function CreateBookingDialog({
       }
 
       if (!customerId) {
-        toast.error("Bitte wählen Sie einen Kunden aus oder erstellen Sie einen neuen", {
-          description: "Ein Kunde ist erforderlich, um einen Auftrag zu erstellen.",
+        toast.error('Bitte wählen Sie einen Kunden aus oder erstellen Sie einen neuen', {
+          description: 'Ein Kunde ist erforderlich, um einen Auftrag zu erstellen.',
           duration: 4000,
         })
         setLoading(false)
@@ -185,32 +211,34 @@ export function CreateBookingDialog({
       }
 
       // Datum und Uhrzeit kombinieren
-      const pickupDate = formData.get("pickup_date") as string
-      const pickupTime = formData.get("pickup_time") as string
+      const pickupDate = formData.get('pickup_date') as string
+      const pickupTime = formData.get('pickup_time') as string
       const pickupDateTime = new Date(`${pickupDate}T${pickupTime}`)
 
       const bookingData: Record<string, unknown> = {
         company_id: companyId,
         customer_id: customerId,
         pickup_time: pickupDateTime.toISOString(),
-        pickup_address: pickupAddress?.trim() || "",
-        dropoff_address: dropoffAddress?.trim() || "",
-        vehicle_category: (formData.get("vehicle_class") as string) || "standard",
-        passengers: Number.parseInt(formData.get("passenger_count") as string) || 1,
-        passenger_name: (formData.get("passenger_names") as string)?.trim() || null,
-        passenger_salutation: (formData.get("passenger_salutation") as string) || null,
-        cost_center: (formData.get("cost_center") as string)?.trim() || null,
-        notes: (formData.get("special_requests") as string)?.trim() || null,
-        payment_method: (formData.get("payment_method") as string) || "bar",
-        driver_id: selectedDriverId && selectedDriverId.trim() !== "" ? selectedDriverId : null,
-        vehicle_id: selectedVehicleId && selectedVehicleId.trim() !== "" ? selectedVehicleId : null,
-        status: "pending",
+        pickup_address: pickupAddress?.trim() || '',
+        dropoff_address: dropoffAddress?.trim() || '',
+        vehicle_category: (formData.get('vehicle_class') as string) || 'standard',
+        passengers: Number.parseInt(formData.get('passenger_count') as string) || 1,
+        passenger_name: (formData.get('passenger_names') as string)?.trim() || null,
+        passenger_salutation: (formData.get('passenger_salutation') as string) || null,
+        cost_center: (formData.get('cost_center') as string)?.trim() || null,
+        notes: (formData.get('special_requests') as string)?.trim() || null,
+        payment_method: (formData.get('payment_method') as string) || 'bar',
+        driver_id: selectedDriverId && selectedDriverId.trim() !== '' ? selectedDriverId : null,
+        vehicle_id: selectedVehicleId && selectedVehicleId.trim() !== '' ? selectedVehicleId : null,
+        status: 'pending',
       }
 
       // Flughafen/Bahnhof Abholung
       if (isAirportPickup) {
-        bookingData.flight_train_number = (formData.get("flight_train_number") as string)?.trim() || null
-        bookingData.flight_train_origin = (formData.get("departure_location") as string)?.trim() || null
+        bookingData.flight_train_number =
+          (formData.get('flight_train_number') as string)?.trim() || null
+        bookingData.flight_train_origin =
+          (formData.get('departure_location') as string)?.trim() || null
       }
 
       // Setze created_by (Bearbeiter)
@@ -221,20 +249,20 @@ export function CreateBookingDialog({
         bookingData.created_by = user.id
       }
 
-      const { error: bookingError } = await supabase.from("bookings").insert(bookingData)
+      const { error: bookingError } = await supabase.from('bookings').insert(bookingData)
 
       if (bookingError) throw bookingError
 
-      toast.success("Auftrag erfolgreich erstellt", {
-        description: "Der Auftrag wurde angelegt und kann nun zugewiesen werden.",
+      toast.success('Auftrag erfolgreich erstellt', {
+        description: 'Der Auftrag wurde angelegt und kann nun zugewiesen werden.',
         duration: 4000,
       })
       onOpenChange(false)
       resetForm()
       router.refresh()
     } catch (error: any) {
-      toast.error(error?.message || "Fehler beim Erstellen des Auftrags", {
-        description: "Bitte versuchen Sie es erneut oder kontaktieren Sie den Support.",
+      toast.error(error?.message || 'Fehler beim Erstellen des Auftrags', {
+        description: 'Bitte versuchen Sie es erneut oder kontaktieren Sie den Support.',
         duration: 5000,
       })
     } finally {
@@ -243,28 +271,30 @@ export function CreateBookingDialog({
   }
 
   const resetForm = () => {
-    setCustomerMode("existing")
-    setSearchTerm("")
-    setSelectedCustomerId("")
+    setCustomerMode('existing')
+    setSearchTerm('')
+    setSelectedCustomerId('')
     setIsAirportPickup(false)
-    setAddressType("private")
-    setPickupAddress("")
-    setDropoffAddress("")
-    setCustomerAddress("")
-    setSelectedDriverId("")
-    setSelectedVehicleId("")
+    setAddressType('private')
+    setPickupAddress('')
+    setDropoffAddress('')
+    setCustomerAddress('')
+    setSelectedDriverId('')
+    setSelectedVehicleId('')
   }
 
   // Default-Datum auf heute setzen
-  const today = format(new Date(), "yyyy-MM-dd")
-  const nowTime = format(new Date(), "HH:mm")
+  const today = format(new Date(), 'yyyy-MM-dd')
+  const nowTime = format(new Date(), 'HH:mm')
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[95vh] overflow-y-auto sm:max-w-[900px]">
         <DialogHeader>
           <DialogTitle>Neuen Auftrag erstellen</DialogTitle>
-          <DialogDescription>Erfassen Sie alle Details fuer den neuen Fahrtauftrag</DialogDescription>
+          <DialogDescription>
+            Erfassen Sie alle Details fuer den neuen Fahrtauftrag
+          </DialogDescription>
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-6">
@@ -277,7 +307,10 @@ export function CreateBookingDialog({
               Kunde
             </h3>
 
-            <Tabs value={customerMode} onValueChange={(v) => setCustomerMode(v as "existing" | "new")}>
+            <Tabs
+              value={customerMode}
+              onValueChange={(v) => setCustomerMode(v as 'existing' | 'new')}
+            >
               <TabsList className="grid w-full grid-cols-2">
                 <TabsTrigger value="existing" className="flex items-center gap-2">
                   <SearchIcon className="h-4 w-4" />
@@ -312,7 +345,7 @@ export function CreateBookingDialog({
                         <div
                           key={customer.id}
                           className={`cursor-pointer p-3 hover:bg-muted/50 border-b last:border-0 ${
-                            selectedCustomerId === customer.id ? "bg-primary/10" : ""
+                            selectedCustomerId === customer.id ? 'bg-primary/10' : ''
                           }`}
                           onClick={() => {
                             setSelectedCustomerId(customer.id)
@@ -346,8 +379,8 @@ export function CreateBookingDialog({
                           variant="ghost"
                           size="sm"
                           onClick={() => {
-                            setSelectedCustomerId("")
-                            setSearchTerm("")
+                            setSelectedCustomerId('')
+                            setSearchTerm('')
                           }}
                         >
                           Aendern
@@ -364,7 +397,7 @@ export function CreateBookingDialog({
                 <div className="grid grid-cols-3 gap-5">
                   <div className="grid gap-2">
                     <Label>Anrede *</Label>
-                    <Select name="customer_salutation" required={customerMode === "new"}>
+                    <Select name="customer_salutation" required={customerMode === 'new'}>
                       <SelectTrigger>
                         <SelectValue placeholder="Wählen" />
                       </SelectTrigger>
@@ -379,11 +412,15 @@ export function CreateBookingDialog({
                   </div>
                   <div className="grid gap-2">
                     <Label>Vorname *</Label>
-                    <Input name="customer_first_name" required={customerMode === "new"} />
+                    <Input name="customer_first_name" required={customerMode === 'new'} />
                   </div>
                   <div className="grid gap-2">
                     <Label>NACHNAME *</Label>
-                    <Input name="customer_last_name" required={customerMode === "new"} className="uppercase" />
+                    <Input
+                      name="customer_last_name"
+                      required={customerMode === 'new'}
+                      className="uppercase"
+                    />
                   </div>
                 </div>
 
@@ -404,7 +441,10 @@ export function CreateBookingDialog({
                 </div>
 
                 {/* Rechnungsanschrift mit Tabs */}
-                <Tabs value={addressType} onValueChange={(v) => setAddressType(v as "private" | "business")}>
+                <Tabs
+                  value={addressType}
+                  onValueChange={(v) => setAddressType(v as 'private' | 'business')}
+                >
                   <TabsList className="grid w-full grid-cols-2">
                     <TabsTrigger value="private">Privat</TabsTrigger>
                     <TabsTrigger value="business">Geschaeftlich</TabsTrigger>
@@ -434,7 +474,7 @@ export function CreateBookingDialog({
                   <TabsContent value="business" className="space-y-3">
                     <div className="grid gap-2">
                       <Label>Firmenname *</Label>
-                      <Input name="customer_company_name" required={addressType === "business"} />
+                      <Input name="customer_company_name" required={addressType === 'business'} />
                     </div>
                     <div className="grid gap-2">
                       <Label>Ansprechpartner/in</Label>
@@ -526,19 +566,17 @@ export function CreateBookingDialog({
                     <SelectValue placeholder="Kategorie wählen" />
                   </SelectTrigger>
                   <SelectContent>
-                    {vehicleCategories.length > 0 ? (
-                      vehicleCategories.map((cat) => (
-                        <SelectItem key={cat.id} value={cat.id}>
-                          {cat.name} (max. {cat.max_passengers} Pers.)
-                        </SelectItem>
-                      ))
-                    ) : (
-                      VEHICLE_CATEGORIES.map((cat) => (
-                        <SelectItem key={cat.value} value={cat.value}>
-                          {cat.label}
-                        </SelectItem>
-                      ))
-                    )}
+                    {vehicleCategories.length > 0
+                      ? vehicleCategories.map((cat) => (
+                          <SelectItem key={cat.id} value={cat.id}>
+                            {cat.name} (max. {cat.max_passengers} Pers.)
+                          </SelectItem>
+                        ))
+                      : VEHICLE_CATEGORIES.map((cat) => (
+                          <SelectItem key={cat.value} value={cat.value}>
+                            {cat.label}
+                          </SelectItem>
+                        ))}
                   </SelectContent>
                 </Select>
               </div>
@@ -563,9 +601,9 @@ export function CreateBookingDialog({
             <div className="grid grid-cols-2 gap-5">
               <div className="grid gap-2">
                 <Label>Fahrer (optional)</Label>
-                <Select 
-                  value={selectedDriverId || ""} 
-                  onValueChange={(value) => setSelectedDriverId(value || "")}
+                <Select
+                  value={selectedDriverId || ''}
+                  onValueChange={(value) => setSelectedDriverId(value || '')}
                 >
                   <SelectTrigger>
                     <SelectValue placeholder="Fahrer auswählen" />
@@ -596,7 +634,7 @@ export function CreateBookingDialog({
                     {vehicles.map((vehicle) => (
                       <SelectItem key={vehicle.id} value={vehicle.id}>
                         {vehicle.license_plate}
-                        {vehicle.make && vehicle.model ? ` - ${vehicle.make} ${vehicle.model}` : ""}
+                        {vehicle.make && vehicle.model ? ` - ${vehicle.make} ${vehicle.model}` : ''}
                         {vehicle.status && ` (${vehicle.status})`}
                       </SelectItem>
                     ))}
@@ -637,7 +675,11 @@ export function CreateBookingDialog({
             {/* Besondere Wuensche */}
             <div className="grid gap-2">
               <Label>Besondere Wuensche</Label>
-              <Textarea name="special_requests" rows={2} placeholder="z.B. Kindersitz, Rollstuhl, Gepaeck..." />
+              <Textarea
+                name="special_requests"
+                rows={2}
+                placeholder="z.B. Kindersitz, Rollstuhl, Gepaeck..."
+              />
             </div>
           </div>
 
@@ -653,7 +695,9 @@ export function CreateBookingDialog({
                 htmlFor="airport_pickup"
                 className="font-semibold text-foreground cursor-pointer flex items-center gap-2"
               >
-                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-muted text-xs">3</span>
+                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-muted text-xs">
+                  3
+                </span>
                 Abholung von Flughafen / Bahnhof
               </Label>
             </div>
@@ -699,8 +743,11 @@ export function CreateBookingDialog({
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
               Abbrechen
             </Button>
-            <Button type="submit" disabled={loading || (customerMode === "existing" && !selectedCustomerId)}>
-              {loading ? "Wird erstellt..." : "Auftrag erstellen"}
+            <Button
+              type="submit"
+              disabled={loading || (customerMode === 'existing' && !selectedCustomerId)}
+            >
+              {loading ? 'Wird erstellt...' : 'Auftrag erstellen'}
             </Button>
           </div>
         </form>

@@ -1,11 +1,16 @@
-"use client"
+'use client'
 
-import { useState, useEffect } from "react"
+import { useState, useEffect } from 'react'
+
+const detectStandalone = () =>
+  typeof window !== 'undefined' &&
+  (window.matchMedia('(display-mode: standalone)').matches ||
+    (window.navigator as any).standalone === true)
 
 interface BeforeInstallPromptEvent extends Event {
   readonly platforms: string[]
   readonly userChoice: Promise<{
-    outcome: "accepted" | "dismissed"
+    outcome: 'accepted' | 'dismissed'
     platform: string
   }>
   prompt(): Promise<void>
@@ -15,35 +20,33 @@ export function InstallPrompt() {
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null)
   const [showInstallBanner, setShowInstallBanner] = useState(false)
   const [isIOS, setIsIOS] = useState(false)
-  const [isStandalone, setIsStandalone] = useState(false)
+  const [isStandalone, setIsStandalone] = useState(() => detectStandalone())
 
   useEffect(() => {
-    // Check if already installed
-    const isInStandaloneMode =
-      window.matchMedia("(display-mode: standalone)").matches || (window.navigator as any).standalone === true
-    setIsStandalone(isInStandaloneMode)
+    const timeoutId = window.setTimeout(() => {
+      const isInStandaloneMode = detectStandalone()
+      setIsStandalone(isInStandaloneMode)
 
-    // Check if iOS
-    const userAgent = window.navigator.userAgent.toLowerCase()
-    const isIOSDevice = /iphone|ipad|ipod/.test(userAgent)
-    setIsIOS(isIOSDevice)
+      const userAgent = window.navigator.userAgent.toLowerCase()
+      const isIOSDevice = /iphone|ipad|ipod/.test(userAgent)
+      setIsIOS(isIOSDevice)
+    }, 0)
 
-    // Listen for install prompt
     const handleBeforeInstallPrompt = (e: Event) => {
       e.preventDefault()
       setDeferredPrompt(e as BeforeInstallPromptEvent)
 
-      // Show banner after 3 seconds if not dismissed before
-      const dismissed = localStorage.getItem("pwa-install-dismissed")
+      const dismissed = localStorage.getItem('pwa-install-dismissed')
       if (!dismissed) {
         setTimeout(() => setShowInstallBanner(true), 3000)
       }
     }
 
-    window.addEventListener("beforeinstallprompt", handleBeforeInstallPrompt)
+    window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt)
 
     return () => {
-      window.removeEventListener("beforeinstallprompt", handleBeforeInstallPrompt)
+      window.clearTimeout(timeoutId)
+      window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt)
     }
   }, [])
 
@@ -53,7 +56,7 @@ export function InstallPrompt() {
     deferredPrompt.prompt()
     const { outcome } = await deferredPrompt.userChoice
 
-    if (outcome === "accepted") {
+    if (outcome === 'accepted') {
       setDeferredPrompt(null)
       setShowInstallBanner(false)
     }
@@ -61,7 +64,7 @@ export function InstallPrompt() {
 
   const handleDismiss = () => {
     setShowInstallBanner(false)
-    localStorage.setItem("pwa-install-dismissed", "true")
+    localStorage.setItem('pwa-install-dismissed', 'true')
   }
 
   // Don't show if already installed
@@ -75,13 +78,13 @@ export function InstallPrompt() {
           <div className="flex-1">
             <p className="font-semibold mb-1">MyDispatch installieren</p>
             <p className="text-sm text-primary-foreground/70">
-              Tippen Sie auf{" "}
+              Tippen Sie auf{' '}
               <span className="inline-flex items-center">
                 <svg className="w-4 h-4 mx-1" fill="currentColor" viewBox="0 0 20 20">
                   <path d="M10 2a1 1 0 011 1v6h6a1 1 0 110 2h-6v6a1 1 0 11-2 0v-6H3a1 1 0 110-2h6V3a1 1 0 011-1z" />
                 </svg>
-              </span>{" "}
-              und dann auf "Zum Home-Bildschirm"
+              </span>{' '}
+              und dann auf &quot;Zum Home-Bildschirm&quot;
             </p>
           </div>
           <button
@@ -90,7 +93,12 @@ export function InstallPrompt() {
             aria-label="Schließen"
           >
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M6 18L18 6M6 6l12 12"
+              />
             </svg>
           </button>
         </div>
@@ -105,7 +113,12 @@ export function InstallPrompt() {
         <div className="max-w-7xl mx-auto flex items-center gap-5">
           <div className="shrink-0">
             <div className="w-12 h-12 bg-card rounded-xl flex items-center justify-center">
-              <svg className="w-8 h-8 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg
+                className="w-8 h-8 text-primary"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
                 <path
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -117,7 +130,9 @@ export function InstallPrompt() {
           </div>
           <div className="flex-1">
             <p className="font-semibold">MyDispatch als App installieren</p>
-            <p className="text-sm text-primary-foreground/70">Schneller Zugriff direkt vom Startbildschirm</p>
+            <p className="text-sm text-primary-foreground/70">
+              Schneller Zugriff direkt vom Startbildschirm
+            </p>
           </div>
           <div className="flex items-center gap-2">
             <button

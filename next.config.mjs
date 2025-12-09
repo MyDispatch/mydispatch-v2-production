@@ -1,3 +1,6 @@
+/* eslint-env node */
+import { cwd } from 'node:process'
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   typescript: {
@@ -7,7 +10,7 @@ const nextConfig = {
     unoptimized: true,
   },
   turbopack: {
-    root: process.cwd(),
+    root: cwd(),
   },
   async redirects() {
     return [

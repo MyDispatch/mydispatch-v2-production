@@ -1,4 +1,4 @@
-"use client"
+'use client'
 
 /**
  * StatistikenPageClient V3.2
@@ -6,13 +6,19 @@
  * AKTUALISIERT: KPI-Karten verwenden jetzt StatsCard aus dem Design-System
  */
 
-import { useState, useMemo } from "react"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Button } from "@/components/ui/button"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Progress } from "@/components/ui/progress"
-import { StatsCard } from "@/components/design-system/StatsCard"
+import { useState, useMemo } from 'react'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { Button } from '@/components/ui/button'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import { Progress } from '@/components/ui/progress'
+import { StatsCard } from '@/components/design-system/StatsCard'
 import {
   TrendingUp,
   Car,
@@ -34,7 +40,7 @@ import {
   RefreshCw,
   Star,
   Receipt,
-} from "lucide-react"
+} from 'lucide-react'
 import {
   Area,
   BarChart,
@@ -52,8 +58,8 @@ import {
   RadialBarChart,
   RadialBar,
   ComposedChart,
-} from "recharts"
-import * as XLSX from "xlsx"
+} from 'recharts'
+import * as XLSX from 'xlsx'
 
 interface StatisticsData {
   overview: {
@@ -193,48 +199,53 @@ interface StatistikenPageClientProps {
 
 function generateSparklineData(baseValue: number, length = 7): number[] {
   return Array.from({ length }, (_, i) => {
-    const variation = (Math.random() - 0.5) * 0.3 * baseValue
-    return Math.max(0, Math.round(baseValue + variation))
+    const swing = ((i % 3) - 1) * 0.1 * baseValue
+    return Math.max(0, Math.round(baseValue + swing))
   })
 }
 
+const safeNumber = (value: any): number => {
+  if (value === null || value === undefined) return 0
+  const num = Number(value)
+  return Number.isNaN(num) ? 0 : num
+}
+
 export function StatistikenPageClient({ data }: { data: StatisticsData }) {
-  const [activeTab, setActiveTab] = useState("overview")
-  const [timeRange, setTimeRange] = useState("month")
-  const [driverFilter, setDriverFilter] = useState("all") // Added driverFilter state
+  const [activeTab, setActiveTab] = useState('overview')
+  const [timeRange, setTimeRange] = useState('month')
+  const [driverFilter, setDriverFilter] = useState('all') // Added driverFilter state
 
   // Helper functions
   const formatCurrency = (value: number | undefined | null) => {
     const num = safeNumber(value)
-    return num.toLocaleString("de-DE", { style: "currency", currency: "EUR", minimumFractionDigits: 0 })
+    return num.toLocaleString('de-DE', {
+      style: 'currency',
+      currency: 'EUR',
+      minimumFractionDigits: 0,
+    })
   }
 
   const formatNumber = (value: number | undefined | null) => {
-    return safeNumber(value).toLocaleString("de-DE")
+    return safeNumber(value).toLocaleString('de-DE')
   }
 
   const formatPercent = (value: number | undefined | null) => {
     const num = safeNumber(value)
-    const prefix = num >= 0 ? "+" : ""
+    const prefix = num >= 0 ? '+' : ''
     return `${prefix}${num.toFixed(1)}%`
-  }
-
-  // Safe number conversion
-  const safeNumber = (value: any): number => {
-    if (value === null || value === undefined) return 0
-    const num = Number(value)
-    return isNaN(num) ? 0 : num
   }
 
   // Berechnungen
   const completionRate =
     data.overview?.totalBookings > 0
-      ? (safeNumber(data.overview?.completedBookings) / safeNumber(data.overview?.totalBookings)) * 100
+      ? (safeNumber(data.overview?.completedBookings) / safeNumber(data.overview?.totalBookings)) *
+        100
       : 0
 
   const cancellationRate =
     data.overview?.totalBookings > 0
-      ? (safeNumber(data.overview?.cancelledBookings) / safeNumber(data.overview?.totalBookings)) * 100
+      ? (safeNumber(data.overview?.cancelledBookings) / safeNumber(data.overview?.totalBookings)) *
+        100
       : 0
 
   const sparklineData = useMemo(
@@ -246,63 +257,74 @@ export function StatistikenPageClient({ data }: { data: StatisticsData }) {
       vehicles: generateSparklineData(safeNumber(data.vehicles?.total), 7),
       partners: generateSparklineData(safeNumber(data.partners?.activeConnections), 7),
     }),
-    [data],
+    [data]
   )
 
   // Chart colors - using CSS variables
   const CHART_COLORS = [
-    "hsl(var(--primary))",
-    "hsl(var(--muted-foreground))",
-    "hsl(var(--primary) / 0.7)",
-    "hsl(var(--muted-foreground) / 0.7)",
-    "hsl(var(--primary) / 0.5)",
+    'hsl(var(--primary))',
+    'hsl(var(--muted-foreground))',
+    'hsl(var(--primary) / 0.7)',
+    'hsl(var(--muted-foreground) / 0.7)',
+    'hsl(var(--primary) / 0.5)',
   ]
 
   // Prepare chart data
   const statusChartData = Object.entries(data.bookings?.byStatus || {}).map(([key, value]) => ({
     name:
-      key === "pending"
-        ? "Ausstehend"
-        : key === "confirmed"
-          ? "Bestätigt"
-          : key === "in_progress"
-            ? "In Bearbeitung"
-            : key === "completed"
-              ? "Abgeschlossen"
-              : "Storniert",
+      key === 'pending'
+        ? 'Ausstehend'
+        : key === 'confirmed'
+        ? 'Bestätigt'
+        : key === 'in_progress'
+        ? 'In Bearbeitung'
+        : key === 'completed'
+        ? 'Abgeschlossen'
+        : 'Storniert',
     value: safeNumber(value),
   }))
 
-  const paymentMethodData = Object.entries(data.bookings?.byPaymentMethod || {}).map(([key, value]) => ({
-    name: key === "cash" ? "Bar" : key === "card" ? "Karte" : key === "invoice" ? "Rechnung" : "PayPal",
-    value: safeNumber(value),
-  }))
+  const paymentMethodData = Object.entries(data.bookings?.byPaymentMethod || {}).map(
+    ([key, value]) => ({
+      name:
+        key === 'cash'
+          ? 'Bar'
+          : key === 'card'
+          ? 'Karte'
+          : key === 'invoice'
+          ? 'Rechnung'
+          : 'PayPal',
+      value: safeNumber(value),
+    })
+  )
 
-  const vehicleCategoryData = Object.entries(data.vehicles?.byCategory || {}).map(([key, value]) => ({
-    name:
-      key === "limousine"
-        ? "Limousine"
-        : key === "van"
-          ? "Van"
-          : key === "suv"
-            ? "SUV"
-            : key === "luxury"
-              ? "Luxus"
-              : "Sonstige",
-    value: safeNumber(value),
-  }))
+  const vehicleCategoryData = Object.entries(data.vehicles?.byCategory || {}).map(
+    ([key, value]) => ({
+      name:
+        key === 'limousine'
+          ? 'Limousine'
+          : key === 'van'
+          ? 'Van'
+          : key === 'suv'
+          ? 'SUV'
+          : key === 'luxury'
+          ? 'Luxus'
+          : 'Sonstige',
+      value: safeNumber(value),
+    })
+  )
 
   const fuelTypeData = Object.entries(data.vehicles?.byFuel || {}).map(([key, value]) => ({
     name:
-      key === "petrol"
-        ? "Benzin"
-        : key === "diesel"
-          ? "Diesel"
-          : key === "electric"
-            ? "Elektro"
-            : key === "hybrid"
-              ? "Hybrid"
-              : "Sonstige",
+      key === 'petrol'
+        ? 'Benzin'
+        : key === 'diesel'
+        ? 'Diesel'
+        : key === 'electric'
+        ? 'Elektro'
+        : key === 'hybrid'
+        ? 'Hybrid'
+        : 'Sonstige',
     value: safeNumber(value),
   }))
 
@@ -315,8 +337,8 @@ export function StatistikenPageClient({ data }: { data: StatisticsData }) {
 
   // Added performanceData for RadialBarChart
   const performanceData = [
-    { name: "Abschlussrate", value: completionRate },
-    { name: "Stornierungsrate", value: cancellationRate },
+    { name: 'Abschlussrate', value: completionRate },
+    { name: 'Stornierungsrate', value: cancellationRate },
   ].filter((item) => item.value !== undefined && !isNaN(item.value))
 
   return (
@@ -339,7 +361,12 @@ export function StatistikenPageClient({ data }: { data: StatisticsData }) {
               <SelectItem value="year">Jahr</SelectItem>
             </SelectContent>
           </Select>
-          <Button variant="outline" size="icon" onClick={() => window.location.reload()} title="Daten aktualisieren">
+          <Button
+            variant="outline"
+            size="icon"
+            onClick={() => window.location.reload()}
+            title="Daten aktualisieren"
+          >
             <RefreshCw className="h-4 w-4" />
           </Button>
           <Button
@@ -351,62 +378,69 @@ export function StatistikenPageClient({ data }: { data: StatisticsData }) {
 
               // Uebersicht Sheet
               const uebersichtData = [
-                ["Statistiken Export - " + new Date().toLocaleDateString("de-DE")],
+                ['Statistiken Export - ' + new Date().toLocaleDateString('de-DE')],
                 [],
-                ["Kennzahl", "Wert"],
-                ["Gesamtumsatz", `${safeNumber(data?.totalRevenue).toLocaleString("de-DE")} €`],
-                ["Buchungen gesamt", safeNumber(data?.totalBookings)],
-                ["Durchschnittlicher Auftragswert", `${safeNumber(data?.averageOrderValue).toFixed(2)} €`],
-                ["Aktive Fahrer", safeNumber(data?.activeDrivers)],
-                ["Aktive Fahrzeuge", safeNumber(data?.activeVehicles)],
-                ["Aktive Kunden", safeNumber(data?.activeCustomers)],
+                ['Kennzahl', 'Wert'],
+                ['Gesamtumsatz', `${safeNumber(data?.totalRevenue).toLocaleString('de-DE')} €`],
+                ['Buchungen gesamt', safeNumber(data?.totalBookings)],
+                [
+                  'Durchschnittlicher Auftragswert',
+                  `${safeNumber(data?.averageOrderValue).toFixed(2)} €`,
+                ],
+                ['Aktive Fahrer', safeNumber(data?.activeDrivers)],
+                ['Aktive Fahrzeuge', safeNumber(data?.activeVehicles)],
+                ['Aktive Kunden', safeNumber(data?.activeCustomers)],
                 [],
                 [
-                  "Zeitraum",
-                  timeRange === "7d"
-                    ? "Letzte 7 Tage"
-                    : timeRange === "30d"
-                      ? "Letzte 30 Tage"
-                      : timeRange === "90d"
-                        ? "Letzte 90 Tage"
-                        : "Letztes Jahr",
+                  'Zeitraum',
+                  timeRange === '7d'
+                    ? 'Letzte 7 Tage'
+                    : timeRange === '30d'
+                    ? 'Letzte 30 Tage'
+                    : timeRange === '90d'
+                    ? 'Letzte 90 Tage'
+                    : 'Letztes Jahr',
                 ],
               ]
               const wsUebersicht = XLSX.utils.aoa_to_sheet(uebersichtData)
-              XLSX.utils.book_append_sheet(wb, wsUebersicht, "Übersicht")
+              XLSX.utils.book_append_sheet(wb, wsUebersicht, 'Übersicht')
 
               // Buchungen Sheet
               if (data?.recentBookings && data.recentBookings.length > 0) {
                 const buchungenData = [
-                  ["Datum", "Kunde", "Von", "Nach", "Status", "Betrag"],
+                  ['Datum', 'Kunde', 'Von', 'Nach', 'Status', 'Betrag'],
                   ...data.recentBookings.map((b: any) => [
-                    new Date(b.created_at).toLocaleDateString("de-DE"),
-                    b.customers?.name || b.customer_name || "-",
-                    b.pickup_address || "-",
-                    b.dropoff_address || "-",
-                    b.status || "-",
+                    new Date(b.created_at).toLocaleDateString('de-DE'),
+                    b.customers?.name || b.customer_name || '-',
+                    b.pickup_address || '-',
+                    b.dropoff_address || '-',
+                    b.status || '-',
                     `${safeNumber(b.price).toFixed(2)} €`,
                   ]),
                 ]
                 const wsBuchungen = XLSX.utils.aoa_to_sheet(buchungenData)
-                XLSX.utils.book_append_sheet(wb, wsBuchungen, "Buchungen")
+                XLSX.utils.book_append_sheet(wb, wsBuchungen, 'Buchungen')
               }
 
               // Umsatz nach Monat Sheet
               if (data?.revenue?.byMonth && data.revenue.byMonth.length > 0) {
                 const umsatzData = [
-                  ["Monat", "Umsatz"],
-                  ...data.revenue.byMonth.map((m: { month: string; year: number; revenue: number; bookings: number }) => [
-                    m.month,
-                    `${safeNumber(m.revenue).toFixed(2)} €`,
-                  ]),
+                  ['Monat', 'Umsatz'],
+                  ...data.revenue.byMonth.map(
+                    (m: { month: string; year: number; revenue: number; bookings: number }) => [
+                      m.month,
+                      `${safeNumber(m.revenue).toFixed(2)} €`,
+                    ]
+                  ),
                 ]
                 const wsUmsatz = XLSX.utils.aoa_to_sheet(umsatzData)
-                XLSX.utils.book_append_sheet(wb, wsUmsatz, "Umsatz")
+                XLSX.utils.book_append_sheet(wb, wsUmsatz, 'Umsatz')
               }
 
               // Download
-              const filename = `MyDispatch-Statistiken-${new Date().toISOString().split("T")[0]}.xlsx`
+              const filename = `MyDispatch-Statistiken-${
+                new Date().toISOString().split('T')[0]
+              }.xlsx`
               XLSX.writeFile(wb, filename)
             }}
             title="Als Excel exportieren"
@@ -486,7 +520,7 @@ export function StatistikenPageClient({ data }: { data: StatisticsData }) {
               value={`${safeNumber(completionRate).toFixed(1)}%`}
               subtitle="Erfolgreich abgeschlossen"
               icon={<CheckCircle className="h-5 w-5 text-primary" />}
-              variant={completionRate >= 80 ? "success" : "default"}
+              variant={completionRate >= 80 ? 'success' : 'default'}
             />
           </div>
 
@@ -512,11 +546,11 @@ export function StatistikenPageClient({ data }: { data: StatisticsData }) {
                       <YAxis stroke="hsl(var(--muted-foreground))" fontSize={12} />
                       <Tooltip
                         contentStyle={{
-                          backgroundColor: "hsl(var(--card))",
-                          border: "1px solid hsl(var(--border))",
-                          borderRadius: "12px",
+                          backgroundColor: 'hsl(var(--card))',
+                          border: '1px solid hsl(var(--border))',
+                          borderRadius: '12px',
                         }}
-                        formatter={(value: number) => [formatCurrency(value), "Umsatz"]}
+                        formatter={(value: number) => [formatCurrency(value), 'Umsatz']}
                       />
                       <Area
                         type="monotone"
@@ -556,21 +590,24 @@ export function StatistikenPageClient({ data }: { data: StatisticsData }) {
                         paddingAngle={2}
                         dataKey="value"
                         label={(props: any) => {
-                          const name = props.name || props.payload?.name || ""
+                          const name = props.name || props.payload?.name || ''
                           const percent = props.percent || 0
                           return `${name} ${(percent * 100).toFixed(0)}%`
                         }}
                         labelLine={false}
                       >
                         {statusChartData.map((entry, index) => (
-                          <Cell key={`cell-${index}`} fill={CHART_COLORS[index % CHART_COLORS.length]} />
+                          <Cell
+                            key={`cell-${index}`}
+                            fill={CHART_COLORS[index % CHART_COLORS.length]}
+                          />
                         ))}
                       </Pie>
                       <Tooltip
                         contentStyle={{
-                          backgroundColor: "hsl(var(--card))",
-                          border: "1px solid hsl(var(--border))",
-                          borderRadius: "12px",
+                          backgroundColor: 'hsl(var(--card))',
+                          border: '1px solid hsl(var(--border))',
+                          borderRadius: '12px',
                         }}
                       />
                     </RechartsPie>
@@ -594,11 +631,11 @@ export function StatistikenPageClient({ data }: { data: StatisticsData }) {
                     <YAxis stroke="hsl(var(--muted-foreground))" fontSize={10} />
                     <Tooltip
                       contentStyle={{
-                        backgroundColor: "hsl(var(--card))",
-                        border: "1px solid hsl(var(--border))",
-                        borderRadius: "12px",
+                        backgroundColor: 'hsl(var(--card))',
+                        border: '1px solid hsl(var(--border))',
+                        borderRadius: '12px',
                       }}
-                      formatter={(value: number) => [value, "Buchungen"]}
+                      formatter={(value: number) => [value, 'Buchungen']}
                       labelFormatter={(label) => `${label}:00 Uhr`}
                     />
                     <Bar dataKey="count" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
@@ -643,7 +680,7 @@ export function StatistikenPageClient({ data }: { data: StatisticsData }) {
               value={formatNumber(data.overview?.cancelledBookings)}
               subtitle={`${safeNumber(cancellationRate).toFixed(1)}% Stornierungsrate`}
               icon={<XCircle className="h-5 w-5 text-primary" />}
-              variant={cancellationRate <= 10 ? "default" : "warning"}
+              variant={cancellationRate <= 10 ? 'default' : 'warning'}
             />
           </div>
 
@@ -668,14 +705,17 @@ export function StatistikenPageClient({ data }: { data: StatisticsData }) {
                         label={({ name, value }) => `${name}: ${value}`}
                       >
                         {paymentMethodData.map((entry, index) => (
-                          <Cell key={`cell-${index}`} fill={CHART_COLORS[index % CHART_COLORS.length]} />
+                          <Cell
+                            key={`cell-${index}`}
+                            fill={CHART_COLORS[index % CHART_COLORS.length]}
+                          />
                         ))}
                       </Pie>
                       <Tooltip
                         contentStyle={{
-                          backgroundColor: "hsl(var(--card))",
-                          border: "1px solid hsl(var(--border))",
-                          borderRadius: "12px",
+                          backgroundColor: 'hsl(var(--card))',
+                          border: '1px solid hsl(var(--border))',
+                          borderRadius: '12px',
                         }}
                       />
                     </RechartsPie>
@@ -698,9 +738,9 @@ export function StatistikenPageClient({ data }: { data: StatisticsData }) {
                       <YAxis stroke="hsl(var(--muted-foreground))" fontSize={12} />
                       <Tooltip
                         contentStyle={{
-                          backgroundColor: "hsl(var(--card))",
-                          border: "1px solid hsl(var(--border))",
-                          borderRadius: "12px",
+                          backgroundColor: 'hsl(var(--card))',
+                          border: '1px solid hsl(var(--border))',
+                          borderRadius: '12px',
                         }}
                       />
                       <Bar dataKey="count" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
@@ -751,7 +791,9 @@ export function StatistikenPageClient({ data }: { data: StatisticsData }) {
           {/* Umsatz-Chart */}
           <Card className="rounded-2xl border">
             <CardHeader>
-              <CardTitle className="text-base font-semibold">Monatliche Umsatzentwicklung</CardTitle>
+              <CardTitle className="text-base font-semibold">
+                Monatliche Umsatzentwicklung
+              </CardTitle>
             </CardHeader>
             <CardContent>
               <div className="h-[350px]">
@@ -768,13 +810,13 @@ export function StatistikenPageClient({ data }: { data: StatisticsData }) {
                     <YAxis stroke="hsl(var(--muted-foreground))" fontSize={12} />
                     <Tooltip
                       contentStyle={{
-                        backgroundColor: "hsl(var(--card))",
-                        border: "1px solid hsl(var(--border))",
-                        borderRadius: "12px",
+                        backgroundColor: 'hsl(var(--card))',
+                        border: '1px solid hsl(var(--border))',
+                        borderRadius: '12px',
                       }}
                       formatter={(value: number, name: string) => [
-                        name === "revenue" ? formatCurrency(value) : value,
-                        name === "revenue" ? "Umsatz" : "Buchungen",
+                        name === 'revenue' ? formatCurrency(value) : value,
+                        name === 'revenue' ? 'Umsatz' : 'Buchungen',
                       ]}
                     />
                     <Legend />
@@ -807,7 +849,9 @@ export function StatistikenPageClient({ data }: { data: StatisticsData }) {
               <CardContent className="p-4 text-center">
                 <UserCheck className="w-8 h-8 text-success mx-auto mb-2" />
                 <p className="text-xs text-muted-foreground">Verfügbar</p>
-                <p className="text-2xl font-bold text-success">{safeNumber(data.drivers?.available)}</p>
+                <p className="text-2xl font-bold text-success">
+                  {safeNumber(data.drivers?.available)}
+                </p>
               </CardContent>
             </Card>
             <Card className="rounded-2xl border shadow-sm">
@@ -828,7 +872,9 @@ export function StatistikenPageClient({ data }: { data: StatisticsData }) {
               <CardContent className="p-4 text-center">
                 <Star className="w-8 h-8 text-warning mx-auto mb-2" />
                 <p className="text-xs text-muted-foreground">Ø Bewertung</p>
-                <p className="text-2xl font-bold">{safeNumber(data.drivers?.avgRating).toFixed(1)}</p>
+                <p className="text-2xl font-bold">
+                  {safeNumber(data.drivers?.avgRating).toFixed(1)}
+                </p>
               </CardContent>
             </Card>
           </div>
@@ -853,10 +899,13 @@ export function StatistikenPageClient({ data }: { data: StatisticsData }) {
             <CardContent>
               <div className="space-y-3">
                 {safeDrivers
-                  .filter((d) => driverFilter === "all" || d.status === driverFilter)
+                  .filter((d) => driverFilter === 'all' || d.status === driverFilter)
                   .slice(0, 10)
                   .map((driver, idx) => (
-                    <div key={driver.id} className="flex items-center gap-3 p-3 rounded-xl bg-muted/30">
+                    <div
+                      key={driver.id}
+                      className="flex items-center gap-3 p-3 rounded-xl bg-muted/30"
+                    >
                       <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-sm font-bold">
                         {idx + 1}
                       </div>
@@ -870,11 +919,17 @@ export function StatistikenPageClient({ data }: { data: StatisticsData }) {
                       </div>
                       <div className="flex items-center gap-1 text-warning">
                         <Star className="w-4 h-4 fill-current" />
-                        <span className="text-sm font-medium">{safeNumber(driver.avgRating).toFixed(1)}</span>
+                        <span className="text-sm font-medium">
+                          {safeNumber(driver.avgRating).toFixed(1)}
+                        </span>
                       </div>
                       <div className="text-right text-xs">
-                        <p className="font-semibold">{safeNumber(driver.totalDistance).toFixed(0)} km</p>
-                        <p className="text-muted-foreground">{safeNumber(driver.totalHours).toFixed(1)} h</p>
+                        <p className="font-semibold">
+                          {safeNumber(driver.totalDistance).toFixed(0)} km
+                        </p>
+                        <p className="text-muted-foreground">
+                          {safeNumber(driver.totalHours).toFixed(1)} h
+                        </p>
                       </div>
                     </div>
                   ))}
@@ -890,19 +945,25 @@ export function StatistikenPageClient({ data }: { data: StatisticsData }) {
             <Card className="rounded-2xl border shadow-sm">
               <CardContent className="p-4">
                 <p className="text-xs text-muted-foreground mb-1">Ø Buchungen/Fahrer</p>
-                <p className="text-xl font-bold">{safeNumber(data.drivers?.avgBookingsPerDriver).toFixed(1)}</p>
+                <p className="text-xl font-bold">
+                  {safeNumber(data.drivers?.avgBookingsPerDriver).toFixed(1)}
+                </p>
               </CardContent>
             </Card>
             <Card className="rounded-2xl border shadow-sm">
               <CardContent className="p-4">
                 <p className="text-xs text-muted-foreground mb-1">Ø Bewertung</p>
-                <p className="text-xl font-bold">{safeNumber(data.drivers?.avgRating).toFixed(1)} / 5</p>
+                <p className="text-xl font-bold">
+                  {safeNumber(data.drivers?.avgRating).toFixed(1)} / 5
+                </p>
               </CardContent>
             </Card>
             <Card className="rounded-2xl border shadow-sm">
               <CardContent className="p-4">
                 <p className="text-xs text-muted-foreground mb-1">Ø Stunden/Tag</p>
-                <p className="text-xl font-bold">{safeNumber(data.shifts?.avgHoursPerDay).toFixed(1)} h</p>
+                <p className="text-xl font-bold">
+                  {safeNumber(data.shifts?.avgHoursPerDay).toFixed(1)} h
+                </p>
               </CardContent>
             </Card>
           </div>
@@ -916,7 +977,9 @@ export function StatistikenPageClient({ data }: { data: StatisticsData }) {
               <CardContent className="p-4 text-center">
                 <Car className="w-8 h-8 text-success mx-auto mb-2" />
                 <p className="text-xs text-muted-foreground">Verfügbar</p>
-                <p className="text-2xl font-bold text-success">{safeNumber(data.vehicles?.available)}</p>
+                <p className="text-2xl font-bold text-success">
+                  {safeNumber(data.vehicles?.available)}
+                </p>
               </CardContent>
             </Card>
             <Card className="rounded-2xl border shadow-sm">
@@ -930,7 +993,9 @@ export function StatistikenPageClient({ data }: { data: StatisticsData }) {
               <CardContent className="p-4 text-center">
                 <Settings className="w-8 h-8 text-warning mx-auto mb-2" />
                 <p className="text-xs text-muted-foreground">Wartung</p>
-                <p className="text-2xl font-bold text-warning">{safeNumber(data.vehicles?.maintenance)}</p>
+                <p className="text-2xl font-bold text-warning">
+                  {safeNumber(data.vehicles?.maintenance)}
+                </p>
               </CardContent>
             </Card>
             <Card className="rounded-2xl border shadow-sm">
@@ -938,7 +1003,8 @@ export function StatistikenPageClient({ data }: { data: StatisticsData }) {
                 <AlertTriangle className="w-8 h-8 text-destructive mx-auto mb-2" />
                 <p className="text-xs text-muted-foreground">Warnungen</p>
                 <p className="text-2xl font-bold text-destructive">
-                  {safeNumber(data.vehicles?.tuevExpiring) + safeNumber(data.vehicles?.insuranceExpiring)}
+                  {safeNumber(data.vehicles?.tuevExpiring) +
+                    safeNumber(data.vehicles?.insuranceExpiring)}
                 </p>
               </CardContent>
             </Card>
@@ -962,11 +1028,16 @@ export function StatistikenPageClient({ data }: { data: StatisticsData }) {
                         outerRadius={90}
                         paddingAngle={2}
                         dataKey="value"
-                        label={({ name, percent }) => `${name} ${(safeNumber(percent) * 100).toFixed(0)}%`}
+                        label={({ name, percent }) =>
+                          `${name} ${(safeNumber(percent) * 100).toFixed(0)}%`
+                        }
                         labelLine={false}
                       >
                         {vehicleCategoryData.map((entry, index) => (
-                          <Cell key={`cell-${index}`} fill={PIE_COLORS[index % PIE_COLORS.length]} />
+                          <Cell
+                            key={`cell-${index}`}
+                            fill={PIE_COLORS[index % PIE_COLORS.length]}
+                          />
                         ))}
                       </Pie>
                       <Tooltip />
@@ -992,11 +1063,16 @@ export function StatistikenPageClient({ data }: { data: StatisticsData }) {
                         outerRadius={90}
                         paddingAngle={2}
                         dataKey="value"
-                        label={({ name, percent }) => `${name} ${(safeNumber(percent) * 100).toFixed(0)}%`}
+                        label={({ name, percent }) =>
+                          `${name} ${(safeNumber(percent) * 100).toFixed(0)}%`
+                        }
                         labelLine={false}
                       >
                         {fuelTypeData.map((entry, index) => (
-                          <Cell key={`cell-${index}`} fill={PIE_COLORS[index % PIE_COLORS.length]} />
+                          <Cell
+                            key={`cell-${index}`}
+                            fill={PIE_COLORS[index % PIE_COLORS.length]}
+                          />
                         ))}
                       </Pie>
                       <Tooltip />
@@ -1051,13 +1127,18 @@ export function StatistikenPageClient({ data }: { data: StatisticsData }) {
             <CardContent>
               <div className="space-y-3">
                 {safeCustomers.slice(0, 10).map((customer, idx) => (
-                  <div key={customer.id} className="flex items-center gap-3 p-3 rounded-xl bg-muted/30">
+                  <div
+                    key={customer.id}
+                    className="flex items-center gap-3 p-3 rounded-xl bg-muted/30"
+                  >
                     <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-sm font-bold">
                       {idx + 1}
                     </div>
                     <div className="flex-1 min-w-0">
                       <p className="font-medium truncate">{customer.name}</p>
-                      <p className="text-xs text-muted-foreground">{safeNumber(customer.bookings)} Buchungen</p>
+                      <p className="text-xs text-muted-foreground">
+                        {safeNumber(customer.bookings)} Buchungen
+                      </p>
                     </div>
                     <p className="font-semibold">{formatCurrency(customer.revenue)}</p>
                   </div>
@@ -1073,7 +1154,9 @@ export function StatistikenPageClient({ data }: { data: StatisticsData }) {
           <Card className="rounded-2xl border shadow-sm">
             <CardContent className="p-4">
               <p className="text-xs text-muted-foreground mb-1">Ø Buchungen/Kunde</p>
-              <p className="text-xl font-bold">{safeNumber(data.customers?.avgBookingsPerCustomer).toFixed(1)}</p>
+              <p className="text-xl font-bold">
+                {safeNumber(data.customers?.avgBookingsPerCustomer).toFixed(1)}
+              </p>
             </CardContent>
           </Card>
         </TabsContent>
@@ -1107,7 +1190,7 @@ export function StatistikenPageClient({ data }: { data: StatisticsData }) {
               value={formatNumber(data.finances?.invoices?.overdue)}
               subtitle="Rechnungen ueberfaellig"
               icon={<AlertTriangle className="h-5 w-5 text-primary" />}
-              variant={safeNumber(data.finances?.invoices?.overdue) > 0 ? "warning" : "success"}
+              variant={safeNumber(data.finances?.invoices?.overdue) > 0 ? 'warning' : 'success'}
             />
           </div>
 
@@ -1123,14 +1206,19 @@ export function StatistikenPageClient({ data }: { data: StatisticsData }) {
             <StatsCard
               title="Kassenausgaben"
               value={formatCurrency(data.finances?.cashbook?.expense)}
-              icon={<TrendingUp className="h-5 w-5 text-primary" style={{ transform: "rotate(180deg)" }} />}
+              icon={
+                <TrendingUp
+                  className="h-5 w-5 text-primary"
+                  style={{ transform: 'rotate(180deg)' }}
+                />
+              }
             />
 
             <StatsCard
               title="Kassenbestand"
               value={formatCurrency(data.finances?.cashbook?.balance)}
               icon={<Euro className="h-5 w-5 text-primary" />}
-              variant={safeNumber(data.finances?.cashbook?.balance) >= 0 ? "success" : "warning"}
+              variant={safeNumber(data.finances?.cashbook?.balance) >= 0 ? 'success' : 'warning'}
             />
           </div>
         </TabsContent>
@@ -1156,11 +1244,15 @@ export function StatistikenPageClient({ data }: { data: StatisticsData }) {
                       endAngle={0}
                     >
                       <RadialBar dataKey="value" cornerRadius={10} fill="#323D5E" />
-                      <Tooltip formatter={(value: number) => [`${safeNumber(value).toFixed(1)}%`, ""]} />
+                      <Tooltip
+                        formatter={(value: number) => [`${safeNumber(value).toFixed(1)}%`, '']}
+                      />
                     </RadialBarChart>
                   </ResponsiveContainer>
                 </div>
-                <p className="text-center text-2xl font-bold">{safeNumber(completionRate).toFixed(0)}%</p>
+                <p className="text-center text-2xl font-bold">
+                  {safeNumber(completionRate).toFixed(0)}%
+                </p>
                 <p className="text-center text-xs text-muted-foreground">Abschlussrate</p>
               </CardContent>
             </Card>
@@ -1173,11 +1265,15 @@ export function StatistikenPageClient({ data }: { data: StatisticsData }) {
               <CardContent className="space-y-4">
                 <div className="grid grid-cols-2 gap-5">
                   <div className="p-4 rounded-xl bg-muted/30 text-center">
-                    <p className="text-2xl font-bold">{safeNumber(data.shifts?.totalHours).toFixed(0)} h</p>
+                    <p className="text-2xl font-bold">
+                      {safeNumber(data.shifts?.totalHours).toFixed(0)} h
+                    </p>
                     <p className="text-xs text-muted-foreground">Schichtstunden</p>
                   </div>
                   <div className="p-4 rounded-xl bg-muted/30 text-center">
-                    <p className="text-2xl font-bold">{formatCurrency(data.shifts?.totalRevenue)}</p>
+                    <p className="text-2xl font-bold">
+                      {formatCurrency(data.shifts?.totalRevenue)}
+                    </p>
                     <p className="text-xs text-muted-foreground">Schichtumsatz</p>
                   </div>
                 </div>
@@ -1206,14 +1302,18 @@ export function StatistikenPageClient({ data }: { data: StatisticsData }) {
             <StatsCard
               title="Fahrer Gesamt"
               value={formatNumber(data.drivers?.total)}
-              subtitle={`${safeNumber(data.drivers?.available)} verfuegbar, ${safeNumber(data.drivers?.busy)} beschaeftigt`}
+              subtitle={`${safeNumber(data.drivers?.available)} verfuegbar, ${safeNumber(
+                data.drivers?.busy
+              )} beschaeftigt`}
               icon={<Users className="h-5 w-5 text-primary" />}
             />
 
             <StatsCard
               title="Fahrzeuge Gesamt"
               value={formatNumber(data.vehicles?.total)}
-              subtitle={`${safeNumber(data.vehicles?.available)} verfuegbar, ${safeNumber(data.vehicles?.busy)} im Einsatz`}
+              subtitle={`${safeNumber(data.vehicles?.available)} verfuegbar, ${safeNumber(
+                data.vehicles?.busy
+              )} im Einsatz`}
               icon={<Car className="h-5 w-5 text-primary" />}
             />
 
@@ -1222,7 +1322,7 @@ export function StatistikenPageClient({ data }: { data: StatisticsData }) {
               value={formatNumber(data.vehicles?.tuevExpiring)}
               subtitle="In den naechsten 30 Tagen"
               icon={<AlertTriangle className="h-5 w-5 text-primary" />}
-              variant={safeNumber(data.vehicles?.tuevExpiring) > 0 ? "warning" : "success"}
+              variant={safeNumber(data.vehicles?.tuevExpiring) > 0 ? 'warning' : 'success'}
             />
 
             <StatsCard
@@ -1230,7 +1330,7 @@ export function StatistikenPageClient({ data }: { data: StatisticsData }) {
               value={formatNumber(data.vehicles?.insuranceExpiring)}
               subtitle="In den naechsten 30 Tagen"
               icon={<AlertTriangle className="h-5 w-5 text-primary" />}
-              variant={safeNumber(data.vehicles?.insuranceExpiring) > 0 ? "warning" : "success"}
+              variant={safeNumber(data.vehicles?.insuranceExpiring) > 0 ? 'warning' : 'success'}
             />
           </div>
 
@@ -1255,14 +1355,17 @@ export function StatistikenPageClient({ data }: { data: StatisticsData }) {
                         label={({ name, value }) => `${name}: ${value}`}
                       >
                         {vehicleCategoryData.map((entry, index) => (
-                          <Cell key={`cell-${index}`} fill={CHART_COLORS[index % CHART_COLORS.length]} />
+                          <Cell
+                            key={`cell-${index}`}
+                            fill={CHART_COLORS[index % CHART_COLORS.length]}
+                          />
                         ))}
                       </Pie>
                       <Tooltip
                         contentStyle={{
-                          backgroundColor: "hsl(var(--card))",
-                          border: "1px solid hsl(var(--border))",
-                          borderRadius: "12px",
+                          backgroundColor: 'hsl(var(--card))',
+                          border: '1px solid hsl(var(--border))',
+                          borderRadius: '12px',
                         }}
                       />
                     </RechartsPie>
@@ -1291,14 +1394,17 @@ export function StatistikenPageClient({ data }: { data: StatisticsData }) {
                         label={({ name, value }) => `${name}: ${value}`}
                       >
                         {fuelTypeData.map((entry, index) => (
-                          <Cell key={`cell-${index}`} fill={CHART_COLORS[index % CHART_COLORS.length]} />
+                          <Cell
+                            key={`cell-${index}`}
+                            fill={CHART_COLORS[index % CHART_COLORS.length]}
+                          />
                         ))}
                       </Pie>
                       <Tooltip
                         contentStyle={{
-                          backgroundColor: "hsl(var(--card))",
-                          border: "1px solid hsl(var(--border))",
-                          borderRadius: "12px",
+                          backgroundColor: 'hsl(var(--card))',
+                          border: '1px solid hsl(var(--border))',
+                          borderRadius: '12px',
                         }}
                       />
                     </RechartsPie>
@@ -1327,7 +1433,11 @@ export function StatistikenPageClient({ data }: { data: StatisticsData }) {
                       </p>
                     </div>
                     <Progress
-                      value={(driver.completedBookings / (data.drivers?.topDrivers?.[0]?.completedBookings || 1)) * 100}
+                      value={
+                        (driver.completedBookings /
+                          (data.drivers?.topDrivers?.[0]?.completedBookings || 1)) *
+                        100
+                      }
                       className="w-24"
                     />
                   </div>
@@ -1389,7 +1499,10 @@ export function StatistikenPageClient({ data }: { data: StatisticsData }) {
                       <p className="text-sm text-muted-foreground">{customer.bookings} Buchungen</p>
                     </div>
                     <Progress
-                      value={(customer.bookings / (data.customers?.topCustomers?.[0]?.bookings || 1)) * 100}
+                      value={
+                        (customer.bookings / (data.customers?.topCustomers?.[0]?.bookings || 1)) *
+                        100
+                      }
                       className="w-24"
                     />
                   </div>
@@ -1398,7 +1511,6 @@ export function StatistikenPageClient({ data }: { data: StatisticsData }) {
             </CardContent>
           </Card>
         </TabsContent>
-
       </Tabs>
     </div>
   )
