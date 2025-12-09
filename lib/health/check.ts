@@ -1,7 +1,7 @@
-import { createClient } from "@/lib/supabase/server"
+import { createClient } from '@/lib/supabase/server'
 
 export type HealthStatus = {
-  status: "healthy" | "degraded" | "unhealthy"
+  status: 'healthy' | 'degraded' | 'unhealthy'
   timestamp: string
   version: string
   checks: {
@@ -13,13 +13,13 @@ export type HealthStatus = {
 
 export async function runHealthCheck(): Promise<{ payload: HealthStatus; statusCode: number }> {
   const health: HealthStatus = {
-    status: "healthy",
+    status: 'healthy',
     timestamp: new Date().toISOString(),
-    version: process.env.npm_package_version || "2.0.1",
+    version: process.env.npm_package_version || '2.0.1',
     checks: {
-      database: { status: "unknown" },
-      environment: { status: "unknown" },
-      stripe: { status: "unknown" },
+      database: { status: 'unknown' },
+      environment: { status: 'unknown' },
+      stripe: { status: 'unknown' },
     },
   }
 
@@ -27,43 +27,43 @@ export async function runHealthCheck(): Promise<{ payload: HealthStatus; statusC
   try {
     const dbStart = Date.now()
     const supabase = await createClient()
-    const { error } = await supabase.from("profiles").select("id").limit(1)
+    const { error } = await supabase.from('profiles').select('id').limit(1)
     const dbLatency = Date.now() - dbStart
 
     if (error) {
-      health.checks.database = { status: "unhealthy", latency: dbLatency }
-      health.status = "degraded"
+      health.checks.database = { status: 'unhealthy', latency: dbLatency }
+      health.status = 'degraded'
     } else {
-      health.checks.database = { status: "healthy", latency: dbLatency }
+      health.checks.database = { status: 'healthy', latency: dbLatency }
     }
   } catch (error) {
-    health.checks.database = { status: "unhealthy" }
-    health.status = "unhealthy"
+    health.checks.database = { status: 'unhealthy' }
+    health.status = 'unhealthy'
   }
 
   // 2. Environment Check
-  const requiredEnvVars = ["NEXT_PUBLIC_SUPABASE_URL", "NEXT_PUBLIC_SUPABASE_ANON_KEY"]
+  const requiredEnvVars = ['NEXT_PUBLIC_SUPABASE_URL', 'NEXT_PUBLIC_SUPABASE_ANON_KEY']
   const missingVars = requiredEnvVars.filter((v) => !process.env[v])
 
   if (missingVars.length > 0) {
-    health.checks.environment = { status: "degraded", missing: missingVars }
-    health.status = "degraded"
+    health.checks.environment = { status: 'degraded', missing: missingVars }
+    health.status = 'degraded'
   } else {
-    health.checks.environment = { status: "healthy" }
+    health.checks.environment = { status: 'healthy' }
   }
 
   // 3. Stripe Check
   const stripeKey = process.env.STRIPE_SECRET_KEY
   if (stripeKey) {
-    const isLive = stripeKey.startsWith("sk_live_")
+    const isLive = stripeKey.startsWith('sk_live_')
     health.checks.stripe = {
-      status: "healthy",
-      mode: isLive ? "live" : "test",
+      status: 'healthy',
+      mode: isLive ? 'live' : 'test',
     }
   } else {
-    health.checks.stripe = { status: "not_configured" }
+    health.checks.stripe = { status: 'not_configured' }
   }
 
-  const statusCode = health.status === "healthy" ? 200 : health.status === "degraded" ? 200 : 503
+  const statusCode = health.status === 'healthy' ? 200 : health.status === 'degraded' ? 200 : 503
   return { payload: health, statusCode }
 }
