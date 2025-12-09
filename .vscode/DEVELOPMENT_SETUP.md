@@ -164,4 +164,37 @@ Führe `health-check` im Terminal aus, um zu validieren:
 
 ---
 
+## MCP Server Konfiguration
+
+### Zentrale Konfiguration
+
+Alle MCP-Server sind in `config/mcp-unified.json` definiert:
+
+| Server      | Zweck                   | Projekt-ID                            |
+| ----------- | ----------------------- | ------------------------------------- |
+| Supabase    | Database, Auth, Storage | `ykfufejycdgwonrlbhzn`                |
+| Vercel      | Deployments             | `prj_xScv2ob4tTu8QCJNZgQMXm54eqPs`    |
+| GitHub      | Source Control          | `MyDispatch/mydispatch-v2-production` |
+| Stripe      | Payments                | Live Mode                             |
+| HuggingFace | AI Models               | DeepSeek-V3                           |
+| Resend      | Email                   | `noreply@my-dispatch.de`              |
+
+### MCP Tool Hinweis
+
+⚠️ **WICHTIG**: Bei der Nutzung von Supabase MCP-Tools:
+
+- Verwende `mcp_supabase-mcp-_*` Tools mit explizitem `project_id` Parameter
+- Die `mcp_supabase_*` Tools (ohne `-mcp-`) können auf ein falsches Projekt zeigen
+- Immer `project_id: "ykfufejycdgwonrlbhzn"` angeben
+
+### Ausstehende Datenbankmigrationen
+
+Die Migration in `supabase/migrations/20251209_cleanup_policies_and_functions.sql` muss manuell angewendet werden:
+
+1. Öffne: https://supabase.com/dashboard/project/ykfufejycdgwonrlbhzn/sql
+2. Kopiere den Inhalt der Migration
+3. Führe aus und verifiziere
+
+---
+
 **🎯 Alle Befehle sind nun optimiert und funktionsfähig!**

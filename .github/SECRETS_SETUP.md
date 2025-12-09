@@ -69,11 +69,42 @@ Die gleichen Secrets müssen auch in Vercel konfiguriert werden:
 2. Füge jede Variable hinzu
 3. Wähle die Umgebungen: Production, Preview, Development
 
-## Aktuelle Supabase-Konfiguration
+## Aktuelle Projekt-Konfiguration
 
-Das Projekt ist mit folgendem Supabase-Projekt verbunden:
+### Supabase
 
 - **Projekt-ID**: `ykfufejycdgwonrlbhzn`
+- **Projekt-Name**: `MyDispatch_v0`
 - **URL**: `https://ykfufejycdgwonrlbhzn.supabase.co`
 - **Region**: Frankfurt (eu-central-1)
 
+### Vercel
+
+- **Projekt-ID**: `prj_xScv2ob4tTu8QCJNZgQMXm54eqPs`
+- **Projekt-Name**: `mydispatch-v2-production`
+- **Team**: `mydispatchs-projects`
+- **Production URL**: `https://my-dispatch.de`
+
+### GitHub
+
+- **Repository**: `MyDispatch/mydispatch-v2-production`
+- **Branch**: `main`
+
+## MCP Server Konfiguration
+
+Die zentrale MCP-Konfiguration befindet sich in:
+
+```
+config/mcp-unified.json
+```
+
+Diese Datei enthält alle MCP-Server-Definitionen für:
+
+- Supabase (Database, Auth, Storage)
+- Vercel (Deployments)
+- GitHub (Repository)
+- Stripe (Payments)
+- HuggingFace (AI)
+- Resend (Email)
+- Cloudflare (AI Gateway)
+- Playwright (Testing)

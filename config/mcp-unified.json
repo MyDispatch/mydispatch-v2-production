@@ -52,7 +52,8 @@
     "vercel": {
       "name": "Vercel Deployment Platform",
       "provider": "vercel",
-      "projectId": "mydispatch-v2-production-k7xy",
+      "projectId": "prj_xScv2ob4tTu8QCJNZgQMXm54eqPs",
+      "projectName": "mydispatch-v2-production",
       "teamId": "mydispatchs-projects",
       "environments": {
         "production": {
