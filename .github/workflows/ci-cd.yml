@@ -36,10 +36,12 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Run ESLint
-        run: pnpm lint || true
+        run: pnpm lint
+        continue-on-error: true
 
       - name: Run TypeScript Check
-        run: pnpm type-check || true
+        run: pnpm type-check
+        continue-on-error: true
 
   # ============================================
   # BUILD
@@ -72,6 +74,9 @@ jobs:
           NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
           NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
           HUGGINGFACE_API_KEY: ${{ secrets.HUGGINGFACE_API_KEY }}
+          STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
+          STRIPE_WEBHOOK_SECRET: ${{ secrets.STRIPE_WEBHOOK_SECRET }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
 
       - name: Upload Build Artifacts
         uses: actions/upload-artifact@v4
@@ -106,7 +111,8 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Run Unit Tests
-        run: pnpm test || true
+        run: pnpm test
+        continue-on-error: true
 
   # ============================================
   # SECURITY AUDIT
@@ -133,7 +139,8 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Run Security Audit
-        run: pnpm audit --audit-level=high || true
+        run: pnpm audit --audit-level=high
+        continue-on-error: true
 
   # ============================================
   # QUALITY CHECK (AI-Powered)
@@ -162,7 +169,8 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Run Quality Check Script
-        run: node scripts/quality-check.js || true
+        run: node scripts/quality-check.js
+        continue-on-error: true
         env:
           HUGGINGFACE_API_KEY: ${{ secrets.HUGGINGFACE_API_KEY }}
 
