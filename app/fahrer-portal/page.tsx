@@ -1127,7 +1127,9 @@ export default function FahrerPortalPage() {
                           >
                             <p className="text-sm">{message.content}</p>
                             <p className="text-xs opacity-70 mt-1">
-                              {format(new Date(message.created), 'HH:mm', { locale: de })}
+                              {format(new Date(message.created_at || new Date()), 'HH:mm', {
+                                locale: de,
+                              })}
                             </p>
                           </div>
                         </div>
@@ -1200,13 +1202,20 @@ export default function FahrerPortalPage() {
                           <div className="flex items-center gap-2">
                             <Calendar className="h-4 w-4 text-muted-foreground" />
                             <span className="font-medium">
-                              {format(new Date(booking.pickup), 'dd. MMMM yyyy', {
-                                locale: de,
-                              })}
+                              {format(
+                                new Date(booking.pickup_time || new Date()),
+                                'dd. MMMM yyyy',
+                                {
+                                  locale: de,
+                                }
+                              )}
                             </span>
                             <Clock className="h-4 w-4 text-muted-foreground ml-2" />
                             <span>
-                              {format(new Date(booking.pickup), 'HH:mm', { locale: de })} Uhr
+                              {format(new Date(booking.pickup_time || new Date()), 'HH:mm', {
+                                locale: de,
+                              })}{' '}
+                              Uhr
                             </span>
                           </div>
                           <Badge className="bg-success hover:bg-success">Abgeschlossen</Badge>
@@ -1245,7 +1254,7 @@ export default function FahrerPortalPage() {
                         {booking.completed_at && (
                           <p className="text-xs text-muted-foreground mt-2">
                             Abgeschlossen:{' '}
-                            {format(new Date(booking.completed), 'dd.MM.yyyy HH:mm', {
+                            {format(new Date(booking.completed_at), 'dd.MM.yyyy HH:mm', {
                               locale: de,
                             })}{' '}
                             Uhr

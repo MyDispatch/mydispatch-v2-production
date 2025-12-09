@@ -24,7 +24,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { createClient } from '@/lib/supabase/client'
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
-import { SALUTATION, formatPhoneNumber } from '@/lib/form-constants'
+import { SALUTATION_OPTIONS, formatPhoneNumber } from '@/lib/form-constants'
 import { AddressAutocomplete } from '@/components/maps/AddressAutocomplete'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Eye, EyeOff, Key, AlertCircle, CheckCircle2 } from 'lucide-react'
@@ -231,17 +231,16 @@ export function NewDriverDialog({ companyId, onSuccess }: NewDriverDialogProps) 
     }
   }
 
-   
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const _validateForm = (): boolean => {
     const newErrors: Record<string, string> = {}
 
     if (!formData.salutation) newErrors.salutation = 'Anrede ist erforderlich'
-    if (!formData.first) newErrors.first_name = 'Vorname ist erforderlich'
-    if (!formData.last) newErrors.last_name = 'Nachname ist erforderlich'
+    if (!formData.first_name) newErrors.first_name = 'Vorname ist erforderlich'
+    if (!formData.last_name) newErrors.last_name = 'Nachname ist erforderlich'
     if (!formData.phone) newErrors.phone = 'Telefonnummer ist erforderlich'
-    if (!formData.license) newErrors.license_number = 'Fuehrerscheinnummer ist erforderlich'
-    if (!formData.license)
+    if (!formData.license_number) newErrors.license_number = 'Fuehrerscheinnummer ist erforderlich'
+    if (!formData.license_expiry)
       newErrors.license_expiry = 'Fuehrerschein-Ablaufdatum ist erforderlich'
 
     if (createCredentials) {
