@@ -378,7 +378,7 @@ export function BookingsPageClient({
         customers={customers}
         drivers={drivers}
         vehicles={vehicles}
-        onSuccess={() => await _handleStatusUpdate()}
+        onSuccess={async () => await _handleStatusUpdate()}
       />
 
       {editBooking && (

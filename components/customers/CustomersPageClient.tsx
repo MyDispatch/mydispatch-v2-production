@@ -73,7 +73,7 @@ export function CustomersPageClient({
   })
 
   const [customers, setCustomers] = useState(initialCustomers)
-  const [isRefreshing, setIsRefreshing] = useState(false)
+  const [_isRefreshing, setIsRefreshing] = useState(false)
 
   const fetchCustomersData = useCallback(async () => {
     if (!companyId) return

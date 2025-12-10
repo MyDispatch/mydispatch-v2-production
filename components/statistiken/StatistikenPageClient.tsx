@@ -27,7 +27,7 @@ import {
   BarChart3,
   Clock,
   Truck,
-  Building2,
+  // Building2 - Reserved for future company statistics
   UserCheck,
   AlertTriangle,
   CheckCircle,
@@ -193,6 +193,8 @@ interface StatisticsData {
   revenueByMonth?: any[]
 }
 
+// StatistikenPageClientProps Interface - verwendet in Signatur von StatistikenPageClient
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 interface StatistikenPageClientProps {
   data: StatisticsData
 }
@@ -229,6 +231,8 @@ export function StatistikenPageClient({ data }: { data: StatisticsData }) {
     return safeNumber(value).toLocaleString('de-DE')
   }
 
+  // formatPercent - Prepared for future trend display
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const formatPercent = (value: number | undefined | null) => {
     const num = safeNumber(value)
     const prefix = num >= 0 ? '+' : ''

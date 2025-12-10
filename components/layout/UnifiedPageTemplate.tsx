@@ -16,14 +16,14 @@
    Code-Reduktion: -91% (2168 → 180 Zeilen pro Page)
    ================================================================================== */
 
-import { SEOHead } from "@/components/shared/SEOHead"
-import { PageHeader } from "./PageHeader"
-import { ActionBar } from "./ActionBar"
-import { FilterBar } from "./FilterBar"
-import { ContentArea } from "./ContentArea"
-import { FloatingActions } from "./FloatingActions"
-import { useDeviceType } from "@/hooks/use-device-type"
-import type { UnifiedPageTemplateProps } from "@/types/page-template"
+import { SEOHead } from '@/components/shared/SEOHead'
+import { PageHeader } from './PageHeader'
+import { ActionBar } from './ActionBar'
+import { FilterBar } from './FilterBar'
+import { ContentArea } from './ContentArea'
+import { FloatingActions } from './FloatingActions'
+import { useDeviceType } from '@/hooks/use-device-type'
+import type { UnifiedPageTemplateProps } from '@/types/page-template'
 
 // Inline SVG Icon
 function Loader2Icon({ className }: { className?: string }) {
@@ -58,7 +58,7 @@ export function UnifiedPageTemplate<T = any>({
 
   // Bulk Selection
   selectedIds = [],
-  onSelectionChange,
+  onSelectionChange: _onSelectionChange,
 
   // Loading
   isLoading = false,

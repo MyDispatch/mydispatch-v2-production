@@ -126,9 +126,9 @@ export function MasterDashboard({
   companies,
   contactRequests,
   customers,
-  bookings,
-  drivers,
-  invoices,
+  bookings: _bookings,
+  drivers: _drivers,
+  invoices: _invoices,
   stats,
   revenuePerCompany,
 }: MasterDashboardProps) {

@@ -557,14 +557,31 @@ export function SettingsPageClient({
       const response = await fetch('/api/billing-portal', {
         method: 'POST',
       })
-      const { url } = await response.json()
-      if (url) {
-        // Validate URL is from Stripe (security: prevent open redirect)
-        if (url.startsWith('https://billing.stripe.com/') || url.startsWith('https://')) {
-          window.location.href = url
-        } else {
-          throw new Error('Invalid billing portal URL')
+      const data = await response.json()
+      const url = data?.url
+      if (url && typeof url === 'string') {
+        // Validate URL is strictly from Stripe billing portal (security: prevent open redirect)
+        // CWE-601 Mitigation: Only allow specific Stripe domains
+        const STRIPE_ALLOWED_HOSTNAMES = new Set(['billing.stripe.com', 'checkout.stripe.com'])
+
+        let parsedUrl: URL
+        try {
+          parsedUrl = new URL(url)
+        } catch {
+          throw new Error('Invalid URL format from billing API')
         }
+
+        // Strict validation: HTTPS only and exact hostname match
+        const isValidStripeUrl =
+          parsedUrl.protocol === 'https:' && STRIPE_ALLOWED_HOSTNAMES.has(parsedUrl.hostname)
+
+        if (!isValidStripeUrl) {
+          console.error('Rejected non-Stripe URL:', parsedUrl.hostname)
+          throw new Error('Invalid billing portal URL - domain not allowed')
+        }
+
+        // Safe redirect to validated Stripe URL
+        window.location.assign(parsedUrl.toString())
       }
     } catch (error) {
       console.error('Error opening billing portal:', error)
@@ -597,7 +614,8 @@ export function SettingsPageClient({
   // The following line was the cause of the lint error. The 'setTeamMembers' state is managed within the TeamManagement component or needs to be passed down correctly.
   // As a workaround, we are removing the explicit setTeamMembers call here, assuming TeamManagement handles its own data fetching or updates.
   // If a parent-level update is truly needed, the state management strategy would need to be revisited.
-  const [currentTeamMembers] = useState<TeamMember[]>(teamMembers)
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const [_currentTeamMembers] = useState<TeamMember[]>(teamMembers)
 
   return (
     <div className="space-y-5 max-w-[1600px] mx-auto">

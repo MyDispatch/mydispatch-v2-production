@@ -1,13 +1,11 @@
-"use client"
+'use client'
 
-import { useEffect, useState, useRef } from "react"
-import { createClient } from "@/lib/supabase/client"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Avatar, AvatarFallback } from "@/components/ui/avatar"
-import { Badge } from "@/components/ui/badge"
-import { MessageCircle, User } from "lucide-react"
-import { DriverDispatcherChat } from "@/components/communication/DriverDispatcherChat"
+import { useEffect, useState } from 'react'
+import { createClient } from '@/lib/supabase/client'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Avatar, AvatarFallback } from '@/components/ui/avatar'
+import { MessageCircle, User } from 'lucide-react'
+import { DriverDispatcherChat } from '@/components/communication/DriverDispatcherChat'
 
 interface Driver {
   id: string
@@ -23,12 +21,16 @@ interface DriverChatPanelProps {
   onSelectDriver?: (driverId: string) => void
 }
 
-export function DriverChatPanel({ companyId, selectedDriverId, onSelectDriver }: DriverChatPanelProps) {
+export function DriverChatPanel({
+  companyId,
+  selectedDriverId,
+  onSelectDriver,
+}: DriverChatPanelProps) {
   const [drivers, setDrivers] = useState<Driver[]>([])
   const [loading, setLoading] = useState(true)
   const [activeDriverId, setActiveDriverId] = useState<string | null>(selectedDriverId || null)
   const [dispatcherId, setDispatcherId] = useState<string | null>(null)
-  const [dispatcherName, setDispatcherName] = useState<string>("")
+  const [dispatcherName, setDispatcherName] = useState<string>('')
   const supabase = createClient()
 
   useEffect(() => {
@@ -38,17 +40,20 @@ export function DriverChatPanel({ companyId, selectedDriverId, onSelectDriver }:
 
   const loadDrivers = async () => {
     try {
-      const { data, error } = await supabase
-        .from("drivers")
-        .select("id, first_name, last_name, email, status")
-        .eq("company_id", companyId)
-        .order("last_name")
+      const { data, error: loadError } = await supabase
+        .from('drivers')
+        .select('id, first_name, last_name, email, status')
+        .eq('company_id', companyId)
+        .order('last_name')
 
+      if (loadError) {
+        console.error('Error loading drivers:', loadError)
+      }
       if (data) {
         setDrivers(data)
       }
     } catch (error) {
-      console.error("Error loading drivers:", error)
+      console.error('Error loading drivers:', error)
     } finally {
       setLoading(false)
     }
@@ -62,14 +67,14 @@ export function DriverChatPanel({ companyId, selectedDriverId, onSelectDriver }:
       if (user) {
         setDispatcherId(user.id)
         const { data: profile } = await supabase
-          .from("profiles")
-          .select("full_name, email")
-          .eq("id", user.id)
+          .from('profiles')
+          .select('full_name, email')
+          .eq('id', user.id)
           .maybeSingle()
-        setDispatcherName(profile?.full_name || profile?.email || "Dispo")
+        setDispatcherName(profile?.full_name || profile?.email || 'Dispo')
       }
     } catch (error) {
-      console.error("Error loading dispatcher:", error)
+      console.error('Error loading dispatcher:', error)
     }
   }
 
@@ -102,14 +107,16 @@ export function DriverChatPanel({ companyId, selectedDriverId, onSelectDriver }:
         {/* Driver List */}
         <div className="w-64 border-r bg-muted/30 overflow-y-auto">
           {drivers.length === 0 ? (
-            <div className="p-4 text-center text-sm text-muted-foreground">Keine Fahrer vorhanden</div>
+            <div className="p-4 text-center text-sm text-muted-foreground">
+              Keine Fahrer vorhanden
+            </div>
           ) : (
             drivers.map((driver) => (
               <button
                 key={driver.id}
                 onClick={() => handleSelectDriver(driver.id)}
                 className={`w-full p-3 text-left border-b border-border hover:bg-muted transition-colors ${
-                  activeDriverId === driver.id ? "bg-muted" : ""
+                  activeDriverId === driver.id ? 'bg-muted' : ''
                 }`}
               >
                 <div className="flex items-center gap-3">

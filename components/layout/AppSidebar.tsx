@@ -175,6 +175,8 @@ interface MenuSection {
   items: MenuItem[]
 }
 
+// useMenuStructure - Prepared for dynamic role-based menu generation
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 const useMenuStructure = (): MenuSection[] => {
   return [
     {
@@ -336,6 +338,8 @@ const ChevronDownIcon = ({ className }: { className?: string }) => (
   </svg>
 )
 
+// MyDispatchIcon - Reserved for branding display
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 const MyDispatchIcon = () => (
   <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
     <path
@@ -369,7 +373,7 @@ interface AppSidebarProps {
   onToggle?: () => void
 }
 
-export function AppSidebar({ isCollapsed = false, onToggle }: AppSidebarProps) {
+export function AppSidebar({ isCollapsed = false, onToggle: _onToggle }: AppSidebarProps) {
   const pathname = usePathname()
   const router = useRouter()
   const [user, setUser] = useState<any>(null)

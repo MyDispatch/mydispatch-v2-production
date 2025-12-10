@@ -27,8 +27,7 @@ export function CustomerDriverChat({
   bookingPickupTime,
   bookingStatus,
   customerName,
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  driverName,
+  driverName: _driverName,
 }: CustomerDriverChatProps) {
   const [conversationId, setConversationId] = useState<string | null>(null)
   const [canChat, setCanChat] = useState(false)
@@ -106,7 +105,6 @@ export function CustomerDriverChat({
     setTimeWindow(null)
   }
 
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => {
     loadConversation()
     checkTimeWindow()

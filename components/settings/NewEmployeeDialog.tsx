@@ -1,26 +1,41 @@
-"use client"
+'use client'
 
-import type React from "react"
-import { useState, useRef } from "react"
-import { Button } from "@/components/ui/button"
+import type React from 'react'
+import { useState, useRef } from 'react'
+import { Button } from '@/components/ui/button'
 import {
   Dialog,
   DialogContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Checkbox } from "@/components/ui/checkbox"
-import { Alert, AlertDescription } from "@/components/ui/alert"
-import { createClient } from "@/lib/supabase/client"
-import { useRouter } from "next/navigation"
-import { toast } from "sonner"
-import { SALUTATION_OPTIONS, formatPhoneNumber } from "@/lib/form-constants"
-import { Loader2, Upload, FileText, Eye, EyeOff, AlertCircle, CheckCircle2, Key } from "lucide-react"
+} from '@/components/ui/dialog'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { Checkbox } from '@/components/ui/checkbox'
+import { Alert, AlertDescription } from '@/components/ui/alert'
+import { createClient } from '@/lib/supabase/client'
+import { useRouter } from 'next/navigation'
+import { toast } from 'sonner'
+import { SALUTATION_OPTIONS, formatPhoneNumber } from '@/lib/form-constants'
+import {
+  Loader2,
+  Upload,
+  FileText,
+  Eye,
+  EyeOff,
+  AlertCircle,
+  CheckCircle2,
+  Key,
+} from 'lucide-react'
 
 interface NewEmployeeDialogProps {
   companyId: string
@@ -31,16 +46,16 @@ interface NewEmployeeDialogProps {
 }
 
 const ROLE_OPTIONS = [
-  { value: "user", label: "Benutzer", description: "Kann Buchungen und Fahrten verwalten" },
-  { value: "dispatcher", label: "Disponent", description: "Kann Fahrer und Fahrzeuge zuweisen" },
-  { value: "admin", label: "Administrator", description: "Voller Zugriff auf alle Funktionen" },
+  { value: 'user', label: 'Benutzer', description: 'Kann Buchungen und Fahrten verwalten' },
+  { value: 'dispatcher', label: 'Disponent', description: 'Kann Fahrer und Fahrzeuge zuweisen' },
+  { value: 'admin', label: 'Administrator', description: 'Voller Zugriff auf alle Funktionen' },
 ]
 
 const CONTRACT_TYPE_OPTIONS = [
-  { value: "full-time", label: "Vollzeit" },
-  { value: "part-time", label: "Teilzeit" },
-  { value: "contractor", label: "Freelancer" },
-  { value: "intern", label: "Praktikant" },
+  { value: 'full-time', label: 'Vollzeit' },
+  { value: 'part-time', label: 'Teilzeit' },
+  { value: 'contractor', label: 'Freelancer' },
+  { value: 'intern', label: 'Praktikant' },
 ]
 
 export function NewEmployeeDialog({
@@ -60,33 +75,33 @@ export function NewEmployeeDialog({
   const setDialogOpen = isControlled ? externalOnOpenChange : setOpen
 
   // Persönliche Daten
-  const [salutation, setSalutation] = useState("")
-  const [title, setTitle] = useState("")
-  const [fullName, setFullName] = useState("")
-  const [email, setEmail] = useState("")
-  const [dateOfBirth, setDateOfBirth] = useState("")
-  const [nationality, setNationality] = useState("")
+  const [salutation, setSalutation] = useState('')
+  const [title, setTitle] = useState('')
+  const [fullName, setFullName] = useState('')
+  const [email, setEmail] = useState('')
+  const [dateOfBirth, setDateOfBirth] = useState('')
+  const [nationality, setNationality] = useState('')
 
   // Kontakt
-  const [phone, setPhone] = useState("")
-  const [phoneMobile, setPhoneMobile] = useState("")
+  const [phone, setPhone] = useState('')
+  const [phoneMobile, setPhoneMobile] = useState('')
 
   // Adresse
-  const [street, setStreet] = useState("")
-  const [houseNumber, setHouseNumber] = useState("")
-  const [postalCode, setPostalCode] = useState("")
-  const [city, setCity] = useState("")
-  const [country, setCountry] = useState("Deutschland")
+  const [street, setStreet] = useState('')
+  const [houseNumber, setHouseNumber] = useState('')
+  const [postalCode, setPostalCode] = useState('')
+  const [city, setCity] = useState('')
+  const [country, setCountry] = useState('Deutschland')
 
   // Beschäftigung
-  const [role, setRole] = useState("user")
-  const [contractType, setContractType] = useState("full-time")
-  const [startDate, setStartDate] = useState("")
-  const [department, setDepartment] = useState("")
-  const [position, setPosition] = useState("")
-  const [workingHours, setWorkingHours] = useState("")
-  const [hourlyRate, setHourlyRate] = useState("")
-  const [monthlySalary, setMonthlySalary] = useState("")
+  const [role, setRole] = useState('user')
+  const [contractType, setContractType] = useState('full-time')
+  const [startDate, setStartDate] = useState('')
+  const [department, setDepartment] = useState('')
+  const [position, setPosition] = useState('')
+  const [workingHours, setWorkingHours] = useState('')
+  const [hourlyRate, setHourlyRate] = useState('')
+  const [monthlySalary, setMonthlySalary] = useState('')
 
   // Dokumente
   const [idFrontFile, setIdFrontFile] = useState<File | null>(null)
@@ -109,31 +124,32 @@ export function NewEmployeeDialog({
 
   // Zugangsdaten
   const [createCredentials, setCreateCredentials] = useState(false)
-  const [username, setUsername] = useState("")
-  const [password, setPassword] = useState("")
-  const [passwordConfirm, setPasswordConfirm] = useState("")
+  const [username, setUsername] = useState('')
+  const [password, setPassword] = useState('')
+  const [passwordConfirm, setPasswordConfirm] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [credentialError, setCredentialError] = useState<string | null>(null)
 
   const [errors, setErrors] = useState<Record<string, string>>({})
 
-  // File Upload Helper
+  // File Upload Helper - Prepared for future use with document attachments
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const uploadFile = async (file: File, path: string): Promise<string | null> => {
     try {
-      const fileExt = file.name.split(".").pop()
+      const fileExt = file.name.split('.').pop()
       const fileName = `${path}/${Date.now()}.${fileExt}`
 
-      const { error: uploadError } = await supabase.storage.from("documents").upload(fileName, file)
+      const { error: uploadError } = await supabase.storage.from('documents').upload(fileName, file)
 
       if (uploadError) throw uploadError
 
       const {
         data: { publicUrl },
-      } = supabase.storage.from("documents").getPublicUrl(fileName)
+      } = supabase.storage.from('documents').getPublicUrl(fileName)
 
       return publicUrl
     } catch (error) {
-      console.error("File upload error:", error)
+      console.error('File upload error:', error)
       return null
     }
   }
@@ -144,7 +160,7 @@ export function NewEmployeeDialog({
     file,
     setFile,
     inputRef,
-    accept = ".pdf,.jpg,.jpeg,.png",
+    accept = '.pdf,.jpg,.jpeg,.png',
   }: {
     label: string
     file: File | null
@@ -156,7 +172,7 @@ export function NewEmployeeDialog({
       <Label>{label}</Label>
       <div
         className={`border-2 border-dashed rounded-xl p-4 text-center cursor-pointer transition-colors ${
-          file ? "border-primary bg-primary/5" : "border-border hover:border-primary/50"
+          file ? 'border-primary bg-primary/5' : 'border-border hover:border-primary/50'
         }`}
         onClick={() => inputRef.current?.click()}
       >
@@ -195,27 +211,27 @@ export function NewEmployeeDialog({
   )
 
   const resetForm = () => {
-    setSalutation("")
-    setTitle("")
-    setFullName("")
-    setEmail("")
-    setDateOfBirth("")
-    setNationality("")
-    setPhone("")
-    setPhoneMobile("")
-    setStreet("")
-    setHouseNumber("")
-    setPostalCode("")
-    setCity("")
-    setCountry("Deutschland")
-    setRole("user")
-    setContractType("full-time")
-    setStartDate("")
-    setDepartment("")
-    setPosition("")
-    setWorkingHours("")
-    setHourlyRate("")
-    setMonthlySalary("")
+    setSalutation('')
+    setTitle('')
+    setFullName('')
+    setEmail('')
+    setDateOfBirth('')
+    setNationality('')
+    setPhone('')
+    setPhoneMobile('')
+    setStreet('')
+    setHouseNumber('')
+    setPostalCode('')
+    setCity('')
+    setCountry('Deutschland')
+    setRole('user')
+    setContractType('full-time')
+    setStartDate('')
+    setDepartment('')
+    setPosition('')
+    setWorkingHours('')
+    setHourlyRate('')
+    setMonthlySalary('')
     // Dokumente zurücksetzen
     setIdFrontFile(null)
     setIdBackFile(null)
@@ -227,9 +243,9 @@ export function NewEmployeeDialog({
     setBankDetailsFile(null)
     // Zugangsdaten zurücksetzen
     setCreateCredentials(false)
-    setUsername("")
-    setPassword("")
-    setPasswordConfirm("")
+    setUsername('')
+    setPassword('')
+    setPasswordConfirm('')
     setCredentialError(null)
     setErrors({})
   }
@@ -237,22 +253,23 @@ export function NewEmployeeDialog({
   const validateForm = (): boolean => {
     const newErrors: Record<string, string> = {}
 
-    if (!salutation) newErrors.salutation = "Anrede ist erforderlich"
-    if (!fullName) newErrors.fullName = "Name ist erforderlich"
-    if (!email) newErrors.email = "E-Mail ist erforderlich"
+    if (!salutation) newErrors.salutation = 'Anrede ist erforderlich'
+    if (!fullName) newErrors.fullName = 'Name ist erforderlich'
+    if (!email) newErrors.email = 'E-Mail ist erforderlich'
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-    if (email && !emailRegex.test(email)) newErrors.email = "Ungültige E-Mail-Adresse"
-    if (!phone && !phoneMobile) newErrors.phone = "Mindestens eine Telefonnummer ist erforderlich"
-    if (!role) newErrors.role = "Rolle ist erforderlich"
+    if (email && !emailRegex.test(email)) newErrors.email = 'Ungültige E-Mail-Adresse'
+    if (!phone && !phoneMobile) newErrors.phone = 'Mindestens eine Telefonnummer ist erforderlich'
+    if (!role) newErrors.role = 'Rolle ist erforderlich'
 
     // Validierung der Zugangsdaten wenn aktiviert
     if (createCredentials) {
-      if (!username) newErrors.username = "Benutzername ist erforderlich"
-      if (!password) newErrors.password = "Passwort ist erforderlich"
-      if (password && password.length < 8) newErrors.password = "Passwort muss mindestens 8 Zeichen haben"
-      if (!passwordConfirm) newErrors.passwordConfirm = "Passwort-Bestätigung ist erforderlich"
+      if (!username) newErrors.username = 'Benutzername ist erforderlich'
+      if (!password) newErrors.password = 'Passwort ist erforderlich'
+      if (password && password.length < 8)
+        newErrors.password = 'Passwort muss mindestens 8 Zeichen haben'
+      if (!passwordConfirm) newErrors.passwordConfirm = 'Passwort-Bestätigung ist erforderlich'
       if (password && passwordConfirm && password !== passwordConfirm) {
-        newErrors.passwordConfirm = "Passwörter stimmen nicht überein"
+        newErrors.passwordConfirm = 'Passwörter stimmen nicht überein'
       }
     }
 
@@ -264,8 +281,8 @@ export function NewEmployeeDialog({
     e.preventDefault()
 
     if (!validateForm()) {
-      toast.error("Bitte füllen Sie alle erforderlichen Felder aus", {
-        description: "Überprüfen Sie alle markierten Pflichtfelder und versuchen Sie es erneut.",
+      toast.error('Bitte füllen Sie alle erforderlichen Felder aus', {
+        description: 'Überprüfen Sie alle markierten Pflichtfelder und versuchen Sie es erneut.',
         duration: 5000,
       })
       return
@@ -285,19 +302,19 @@ export function NewEmployeeDialog({
         phone: phone || null,
         phone_mobile: phoneMobile || null,
         date_of_birth: dateOfBirth || null,
-        nationality: nationality || "deutsch",
+        nationality: nationality || 'deutsch',
         address_data: {
-          street: street || "",
-          house_number: houseNumber || "",
-          postal_code: postalCode || "",
-          city: city || "",
-          country: country || "Deutschland",
+          street: street || '',
+          house_number: houseNumber || '',
+          postal_code: postalCode || '',
+          city: city || '',
+          country: country || 'Deutschland',
         },
         employment_data: {
           start_date: startDate || null,
-          contract_type: contractType || "full-time",
-          department: department || "",
-          position: position || "",
+          contract_type: contractType || 'full-time',
+          department: department || '',
+          position: position || '',
           working_hours: workingHours ? parseFloat(workingHours) : null,
           hourly_rate: hourlyRate ? parseFloat(hourlyRate) : null,
           monthly_salary: monthlySalary ? parseFloat(monthlySalary) : null,
@@ -305,30 +322,30 @@ export function NewEmployeeDialog({
       }
 
       const { data: profile, error: profileError } = await supabase
-        .from("profiles")
+        .from('profiles')
         .insert(profileData)
         .select()
         .single()
 
       if (profileError) {
         // Wenn Profil bereits existiert (E-Mail bereits vorhanden), verwende es
-        if (profileError.code === "23505") {
+        if (profileError.code === '23505') {
           const { data: existingProfile } = await supabase
-            .from("profiles")
-            .select("*")
-            .eq("email", email.toLowerCase())
+            .from('profiles')
+            .select('*')
+            .eq('email', email.toLowerCase())
             .single()
 
           if (existingProfile) {
             // Aktualisiere bestehendes Profil
             const { data: updatedProfile, error: updateError } = await supabase
-              .from("profiles")
+              .from('profiles')
               .update({
                 ...profileData,
                 company_id: companyId,
                 role: role,
               })
-              .eq("id", existingProfile.id)
+              .eq('id', existingProfile.id)
               .select()
               .single()
 
@@ -336,8 +353,8 @@ export function NewEmployeeDialog({
 
             // Erstelle Einladung
             await createInvitation(updatedProfile.id, email.toLowerCase(), role)
-            toast.success("Mitarbeiter erfolgreich eingeladen", {
-              description: "Eine Einladungs-E-Mail wurde an den Mitarbeiter gesendet.",
+            toast.success('Mitarbeiter erfolgreich eingeladen', {
+              description: 'Eine Einladungs-E-Mail wurde an den Mitarbeiter gesendet.',
               duration: 4000,
             })
             setDialogOpen(false)
@@ -354,17 +371,17 @@ export function NewEmployeeDialog({
       await createInvitation(profile.id, email.toLowerCase(), role)
 
       // 3. Log Activity
-      await supabase.from("activity_log").insert({
+      await supabase.from('activity_log').insert({
         company_id: companyId,
         user_id: currentUserId,
-        action: "create",
-        entity_type: "employee",
+        action: 'create',
+        entity_type: 'employee',
         entity_name: fullName || email,
         details: { role, email },
       })
 
-      toast.success("Mitarbeiter erfolgreich eingeladen", {
-        description: "Eine Einladungs-E-Mail wurde an den Mitarbeiter gesendet.",
+      toast.success('Mitarbeiter erfolgreich eingeladen', {
+        description: 'Eine Einladungs-E-Mail wurde an den Mitarbeiter gesendet.',
         duration: 4000,
       })
       setDialogOpen(false)
@@ -372,9 +389,9 @@ export function NewEmployeeDialog({
       if (onSuccess) onSuccess(profile)
       router.refresh()
     } catch (error: any) {
-      console.error("Error creating employee:", error)
-      toast.error(error.message || "Fehler beim Erstellen des Mitarbeiters", {
-        description: "Bitte überprüfen Sie die Eingaben und versuchen Sie es erneut.",
+      console.error('Error creating employee:', error)
+      toast.error(error.message || 'Fehler beim Erstellen des Mitarbeiters', {
+        description: 'Bitte überprüfen Sie die Eingaben und versuchen Sie es erneut.',
         duration: 5000,
       })
     } finally {
@@ -382,14 +399,14 @@ export function NewEmployeeDialog({
     }
   }
 
-  const createInvitation = async (profileId: string, email: string, role: string) => {
+  const createInvitation = async (_profileId: string, email: string, role: string) => {
     // Generate unique token
     const token = crypto.randomUUID()
     const expiresAt = new Date()
     expiresAt.setDate(expiresAt.getDate() + 7) // 7 days expiry
 
     // Erstelle Einladung in team_invitations
-    const { error: inviteError } = await supabase.from("team_invitations").insert({
+    const { error: inviteError } = await supabase.from('team_invitations').insert({
       company_id: companyId,
       email: email.toLowerCase(),
       role: role,
@@ -401,9 +418,9 @@ export function NewEmployeeDialog({
     if (inviteError) throw inviteError
 
     // Sende E-Mail-Einladung
-    const emailResponse = await fetch("/api/team/invite", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
+    const emailResponse = await fetch('/api/team/invite', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         email: email.toLowerCase(),
         role: role,
@@ -413,7 +430,7 @@ export function NewEmployeeDialog({
     })
 
     if (!emailResponse.ok) {
-      console.error("Failed to send invitation email")
+      console.error('Failed to send invitation email')
       // Einladung wurde erstellt, aber E-Mail konnte nicht gesendet werden
       // Das ist nicht kritisch, da der Link auch manuell geteilt werden kann
     }
@@ -425,7 +442,8 @@ export function NewEmployeeDialog({
         <DialogHeader>
           <DialogTitle>Neuen Mitarbeiter anlegen</DialogTitle>
           <DialogDescription>
-            Erfassen Sie alle Daten des neuen Mitarbeiters. Nach der Anlage wird eine Einladungs-E-Mail versendet.
+            Erfassen Sie alle Daten des neuen Mitarbeiters. Nach der Anlage wird eine
+            Einladungs-E-Mail versendet.
           </DialogDescription>
         </DialogHeader>
 
@@ -459,7 +477,9 @@ export function NewEmployeeDialog({
                       ))}
                     </SelectContent>
                   </Select>
-                  {errors.salutation && <p className="text-sm text-destructive">{errors.salutation}</p>}
+                  {errors.salutation && (
+                    <p className="text-sm text-destructive">{errors.salutation}</p>
+                  )}
                 </div>
 
                 <div className="space-y-2">
@@ -722,9 +742,10 @@ export function NewEmployeeDialog({
             {/* Tab 5: Dokumente */}
             <TabsContent value="documents" className="space-y-4 mt-4">
               <p className="text-sm text-muted-foreground mb-4">
-                Laden Sie die erforderlichen Dokumente des Mitarbeiters hoch. Alle Dokumente werden sicher gespeichert.
+                Laden Sie die erforderlichen Dokumente des Mitarbeiters hoch. Alle Dokumente werden
+                sicher gespeichert.
               </p>
-              
+
               <div className="grid grid-cols-2 gap-5">
                 <FileUploadField
                   label="Personalausweis Vorderseite"
@@ -813,22 +834,28 @@ export function NewEmployeeDialog({
                   )}
 
                   <div className="space-y-2">
-                    <Label htmlFor="username">Benutzername <span className="text-destructive">*</span></Label>
+                    <Label htmlFor="username">
+                      Benutzername <span className="text-destructive">*</span>
+                    </Label>
                     <Input
                       id="username"
                       value={username}
                       onChange={(e) => setUsername(e.target.value)}
                       placeholder="benutzername"
                     />
-                    {errors.username && <p className="text-sm text-destructive">{errors.username}</p>}
+                    {errors.username && (
+                      <p className="text-sm text-destructive">{errors.username}</p>
+                    )}
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="password">Passwort <span className="text-destructive">*</span></Label>
+                    <Label htmlFor="password">
+                      Passwort <span className="text-destructive">*</span>
+                    </Label>
                     <div className="relative">
                       <Input
                         id="password"
-                        type={showPassword ? "text" : "password"}
+                        type={showPassword ? 'text' : 'password'}
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
                         placeholder="Mindestens 8 Zeichen"
@@ -840,12 +867,20 @@ export function NewEmployeeDialog({
                         className="absolute right-0 top-0 h-full px-3"
                         onClick={() => setShowPassword(!showPassword)}
                       >
-                        {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                        {showPassword ? (
+                          <EyeOff className="h-4 w-4" />
+                        ) : (
+                          <Eye className="h-4 w-4" />
+                        )}
                       </Button>
                     </div>
-                    {errors.password && <p className="text-sm text-destructive">{errors.password}</p>}
+                    {errors.password && (
+                      <p className="text-sm text-destructive">{errors.password}</p>
+                    )}
                     {!errors.password && password && password.length < 8 && (
-                      <p className="text-sm text-destructive">Passwort muss mindestens 8 Zeichen haben</p>
+                      <p className="text-sm text-destructive">
+                        Passwort muss mindestens 8 Zeichen haben
+                      </p>
                     )}
                     {!errors.password && password && password.length >= 8 && (
                       <p className="text-sm text-success flex items-center gap-1">
@@ -855,23 +890,30 @@ export function NewEmployeeDialog({
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="passwordConfirm">Passwort bestätigen <span className="text-destructive">*</span></Label>
+                    <Label htmlFor="passwordConfirm">
+                      Passwort bestätigen <span className="text-destructive">*</span>
+                    </Label>
                     <Input
                       id="passwordConfirm"
-                      type={showPassword ? "text" : "password"}
+                      type={showPassword ? 'text' : 'password'}
                       value={passwordConfirm}
                       onChange={(e) => setPasswordConfirm(e.target.value)}
                       placeholder="Passwort wiederholen"
                     />
-                    {errors.passwordConfirm && <p className="text-sm text-destructive">{errors.passwordConfirm}</p>}
+                    {errors.passwordConfirm && (
+                      <p className="text-sm text-destructive">{errors.passwordConfirm}</p>
+                    )}
                     {!errors.passwordConfirm && passwordConfirm && password !== passwordConfirm && (
                       <p className="text-sm text-destructive">Passwörter stimmen nicht überein</p>
                     )}
-                    {!errors.passwordConfirm && passwordConfirm && password === passwordConfirm && password.length >= 8 && (
-                      <p className="text-sm text-success flex items-center gap-1">
-                        <CheckCircle2 className="h-3 w-3" /> Passwörter stimmen überein
-                      </p>
-                    )}
+                    {!errors.passwordConfirm &&
+                      passwordConfirm &&
+                      password === passwordConfirm &&
+                      password.length >= 8 && (
+                        <p className="text-sm text-success flex items-center gap-1">
+                          <CheckCircle2 className="h-3 w-3" /> Passwörter stimmen überein
+                        </p>
+                      )}
                   </div>
 
                   <p className="text-xs text-muted-foreground mt-2">
@@ -882,15 +924,20 @@ export function NewEmployeeDialog({
 
               {!createCredentials && (
                 <p className="text-sm text-muted-foreground">
-                  Wenn Sie keine Zugangsdaten erstellen, erhält der Mitarbeiter nur eine Einladungs-E-Mail,
-                  mit der er sich selbst registrieren kann.
+                  Wenn Sie keine Zugangsdaten erstellen, erhält der Mitarbeiter nur eine
+                  Einladungs-E-Mail, mit der er sich selbst registrieren kann.
                 </p>
               )}
             </TabsContent>
           </Tabs>
 
           <div className="flex justify-end gap-2 mt-6 pt-4 border-t">
-            <Button type="button" variant="outline" onClick={() => setDialogOpen(false)} disabled={loading}>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setDialogOpen(false)}
+              disabled={loading}
+            >
               Abbrechen
             </Button>
             <Button type="submit" disabled={loading}>
@@ -900,7 +947,7 @@ export function NewEmployeeDialog({
                   Wird erstellt...
                 </>
               ) : (
-                "Mitarbeiter anlegen"
+                'Mitarbeiter anlegen'
               )}
             </Button>
           </div>
@@ -909,4 +956,3 @@ export function NewEmployeeDialog({
     </Dialog>
   )
 }
-

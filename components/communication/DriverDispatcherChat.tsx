@@ -19,7 +19,7 @@ export function DriverDispatcherChat({
   driverId,
   dispatcherId,
   dispatcherName,
-  _driverName,
+  driverName: _driverName,
 }: DriverDispatcherChatProps) {
   const [conversationId, setConversationId] = useState<string | null>(null)
   const [driverShiftActive, setDriverShiftActive] = useState(false)

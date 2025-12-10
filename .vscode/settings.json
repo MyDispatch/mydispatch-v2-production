@@ -84,7 +84,7 @@
   "[json]": {
     "editor.defaultFormatter": "esbenp.prettier-vscode"
   },
-  "workbench.colorTheme": "One Dark Pro",
+  "workbench.colorTheme": "Supabase Theme (Dark)",
   "workbench.fontAliasing": "auto",
   "workbench.editor.tabSizing": "fit",
   "workbench.editor.enablePreview": false,

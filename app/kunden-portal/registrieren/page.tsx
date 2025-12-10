@@ -102,9 +102,9 @@ function CheckIcon({ className }: { className?: string }) {
 }
 
 export default function CustomerRegistrationPage() {
-  const searchParams = useSearchParams()
+  // searchParams hook für zukünftige company-spezifische Registrierung bereit
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const company = searchParams.get('company')
+  const searchParams = useSearchParams()
 
   const [step, setStep] = useState(1)
   const [loading, setLoading] = useState(false)

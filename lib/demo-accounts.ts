@@ -1,27 +1,27 @@
 /**
  * Demo-Accounts Konfiguration für MyDispatch
  * Diese Accounts dienen zur Präsentation des Systems
- * 
+ *
  * HINWEIS: Passwörter sind Environment Variables!
  * Siehe: .env.local oder Deployment-Secrets
  */
 
 export const DEMO_ACCOUNTS = {
   starter: {
-    email: "demo.starter@my-dispatch.de",
-    password: process.env.DEMO_STARTER_PASSWORD || "DEMO_PASSWORD_REQUIRED",
-    tier: "starter",
-    name: "Demo Starter",
-    companyName: "Demo Starter GmbH",
-    description: "Starter-Tarif Demo mit max. 3 Fahrern und 3 Fahrzeugen",
+    email: 'demo.starter@my-dispatch.de',
+    password: process.env.DEMO_STARTER_PASSWORD || 'DEMO_PASSWORD_REQUIRED',
+    tier: 'starter',
+    name: 'Demo Starter',
+    companyName: 'Demo Starter GmbH',
+    description: 'Starter-Tarif Demo mit max. 3 Fahrern und 3 Fahrzeugen',
   },
   business: {
-    email: "demo.business@my-dispatch.de",
-    password: process.env.DEMO_BUSINESS_PASSWORD || "DEMO_PASSWORD_REQUIRED",
-    tier: "business",
-    name: "Demo Business",
-    companyName: "Demo Business GmbH",
-    description: "Business-Tarif Demo mit unbegrenzten Fahrern und Fahrzeugen",
+    email: 'demo.business@my-dispatch.de',
+    password: process.env.DEMO_BUSINESS_PASSWORD || 'DEMO_PASSWORD_REQUIRED',
+    tier: 'business',
+    name: 'Demo Business',
+    companyName: 'Demo Business GmbH',
+    description: 'Business-Tarif Demo mit unbegrenzten Fahrern und Fahrzeugen',
   },
 } as const
 

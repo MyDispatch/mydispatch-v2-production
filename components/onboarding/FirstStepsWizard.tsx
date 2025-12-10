@@ -1,13 +1,13 @@
-﻿"use client"
+﻿'use client'
 
-import { useState, useEffect, useCallback } from "react"
-import { motion, AnimatePresence } from "framer-motion"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
-import { Progress } from "@/components/ui/progress"
-import { createClient } from "@/lib/supabase/client"
-import { toast } from "sonner"
+import { useState, useEffect, useCallback } from 'react'
+import { motion, AnimatePresence } from 'framer-motion'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
+import { Badge } from '@/components/ui/badge'
+import { Progress } from '@/components/ui/progress'
+import { createClient } from '@/lib/supabase/client'
+import { toast } from 'sonner'
 import {
   CheckCircle2,
   Circle,
@@ -18,7 +18,7 @@ import {
   Sparkles,
   ArrowRight,
   RefreshCw,
-} from "lucide-react"
+} from 'lucide-react'
 
 interface Step {
   id: string
@@ -31,35 +31,35 @@ interface Step {
 
 const INITIAL_STEPS: Step[] = [
   {
-    id: "driver",
-    title: "Ersten Fahrer anlegen",
-    description: "Erfassen Sie Ihre Fahrer mit allen wichtigen Informationen",
+    id: 'driver',
+    title: 'Ersten Fahrer anlegen',
+    description: 'Erfassen Sie Ihre Fahrer mit allen wichtigen Informationen',
     icon: UserPlus,
-    href: "/fahrer",
+    href: '/fahrer',
     completed: false,
   },
   {
-    id: "vehicle",
-    title: "Erstes Fahrzeug hinzufügen",
-    description: "Digitalisieren Sie Ihren Fuhrpark",
+    id: 'vehicle',
+    title: 'Erstes Fahrzeug hinzufügen',
+    description: 'Digitalisieren Sie Ihren Fuhrpark',
     icon: Car,
-    href: "/fleet",
+    href: '/fleet',
     completed: false,
   },
   {
-    id: "booking",
-    title: "Erste Buchung erstellen",
-    description: "Legen Sie Ihren ersten Auftrag an",
+    id: 'booking',
+    title: 'Erste Buchung erstellen',
+    description: 'Legen Sie Ihren ersten Auftrag an',
     icon: Calendar,
-    href: "/auftraege",
+    href: '/auftraege',
     completed: false,
   },
   {
-    id: "invoice",
-    title: "Erste Rechnung erstellen",
-    description: "Starten Sie mit der GoBD-konformen Abrechnung",
+    id: 'invoice',
+    title: 'Erste Rechnung erstellen',
+    description: 'Starten Sie mit der GoBD-konformen Abrechnung',
     icon: FileText,
-    href: "/rechnungen",
+    href: '/rechnungen',
     completed: false,
   },
 ]
@@ -82,8 +82,8 @@ export function FirstStepsWizard({ onComplete, companyId }: FirstStepsWizardProp
 
   // Check localStorage for wizard state
   useEffect(() => {
-    const wizardDismissed = localStorage.getItem("mydispatch_wizard_dismissed")
-    const tourCompleted = localStorage.getItem("mydispatch_tour_completed")
+    const wizardDismissed = localStorage.getItem('mydispatch_wizard_dismissed')
+    const tourCompleted = localStorage.getItem('mydispatch_tour_completed')
 
     if (!wizardDismissed && tourCompleted) {
       setIsVisible(true)
@@ -92,7 +92,7 @@ export function FirstStepsWizard({ onComplete, companyId }: FirstStepsWizardProp
 
   // Load step progress from localStorage (fallback)
   const loadStepProgressFromStorage = useCallback(() => {
-    const savedProgress = localStorage.getItem("mydispatch_wizard_progress")
+    const savedProgress = localStorage.getItem('mydispatch_wizard_progress')
     if (savedProgress) {
       try {
         const progressData = JSON.parse(savedProgress)
@@ -103,7 +103,7 @@ export function FirstStepsWizard({ onComplete, companyId }: FirstStepsWizardProp
           }))
         )
       } catch (e) {
-        console.error("Error loading wizard progress:", e)
+        console.error('Error loading wizard progress:', e)
       }
     }
   }, [])
@@ -117,7 +117,7 @@ export function FirstStepsWizard({ onComplete, companyId }: FirstStepsWizardProp
       }),
       {}
     )
-    localStorage.setItem("mydispatch_wizard_progress", JSON.stringify(progressData))
+    localStorage.setItem('mydispatch_wizard_progress', JSON.stringify(progressData))
   }, [])
 
   // ECHTE API-Integration: Prüfe Datenbank auf vorhandene Einträge
@@ -136,40 +136,40 @@ export function FirstStepsWizard({ onComplete, companyId }: FirstStepsWizardProp
       const [driversResult, vehiclesResult, bookingsResult, invoicesResult] = await Promise.all([
         // Prüfe ob mindestens 1 Fahrer existiert
         supabase
-          .from("drivers")
-          .select("id", { count: "exact", head: true })
-          .eq("company_id", companyId)
+          .from('drivers')
+          .select('id', { count: 'exact', head: true })
+          .eq('company_id', companyId)
           .limit(1),
         // Prüfe ob mindestens 1 Fahrzeug existiert
         supabase
-          .from("vehicles")
-          .select("id", { count: "exact", head: true })
-          .eq("company_id", companyId)
+          .from('vehicles')
+          .select('id', { count: 'exact', head: true })
+          .eq('company_id', companyId)
           .limit(1),
         // Prüfe ob mindestens 1 Buchung existiert
         supabase
-          .from("bookings")
-          .select("id", { count: "exact", head: true })
-          .eq("company_id", companyId)
+          .from('bookings')
+          .select('id', { count: 'exact', head: true })
+          .eq('company_id', companyId)
           .limit(1),
         // Prüfe ob mindestens 1 Rechnung existiert
         supabase
-          .from("invoices")
-          .select("id", { count: "exact", head: true })
-          .eq("company_id", companyId)
+          .from('invoices')
+          .select('id', { count: 'exact', head: true })
+          .eq('company_id', companyId)
           .limit(1),
       ])
 
       // Aktualisiere Steps basierend auf API-Ergebnissen
       const updatedSteps = INITIAL_STEPS.map((step) => {
         switch (step.id) {
-          case "driver":
+          case 'driver':
             return { ...step, completed: (driversResult.count || 0) > 0 }
-          case "vehicle":
+          case 'vehicle':
             return { ...step, completed: (vehiclesResult.count || 0) > 0 }
-          case "booking":
+          case 'booking':
             return { ...step, completed: (bookingsResult.count || 0) > 0 }
-          case "invoice":
+          case 'invoice':
             return { ...step, completed: (invoicesResult.count || 0) > 0 }
           default:
             return step
@@ -182,13 +182,13 @@ export function FirstStepsWizard({ onComplete, companyId }: FirstStepsWizardProp
       // Prüfe ob alle Schritte jetzt abgeschlossen sind
       const allNowCompleted = updatedSteps.every((s) => s.completed)
       if (allNowCompleted && !allCompleted) {
-        toast.success("Glückwunsch! Alle ersten Schritte abgeschlossen! ðŸŽ‰", {
-          description: "Sie haben die wichtigsten Grundlagen für MyDispatch eingerichtet.",
+        toast.success('Glückwunsch! Alle ersten Schritte abgeschlossen! ðŸŽ‰', {
+          description: 'Sie haben die wichtigsten Grundlagen für MyDispatch eingerichtet.',
           duration: 5000,
         })
       }
     } catch (error) {
-      console.error("Error checking wizard progress from API:", error)
+      console.error('Error checking wizard progress from API:', error)
       // Fallback auf localStorage bei Fehler
       loadStepProgressFromStorage()
     } finally {
@@ -205,7 +205,7 @@ export function FirstStepsWizard({ onComplete, companyId }: FirstStepsWizardProp
 
     // Alle 30 Sekunden automatisch aktualisieren wenn sichtbar
     const interval = setInterval(() => {
-      if (document.visibilityState === "visible") {
+      if (document.visibilityState === 'visible') {
         checkStepProgressFromAPI()
       }
     }, 30000)
@@ -216,46 +216,61 @@ export function FirstStepsWizard({ onComplete, companyId }: FirstStepsWizardProp
   // Bei Tab-Wechsel zurück zur Seite: Status aktualisieren
   useEffect(() => {
     const handleVisibilityChange = () => {
-      if (document.visibilityState === "visible" && isVisible && companyId) {
+      if (document.visibilityState === 'visible' && isVisible && companyId) {
         checkStepProgressFromAPI()
       }
     }
 
-    document.addEventListener("visibilitychange", handleVisibilityChange)
-    return () => document.removeEventListener("visibilitychange", handleVisibilityChange)
+    document.addEventListener('visibilitychange', handleVisibilityChange)
+    return () => document.removeEventListener('visibilitychange', handleVisibilityChange)
   }, [isVisible, companyId, checkStepProgressFromAPI])
 
   const handleStepClick = (step: Step) => {
-    window.location.href = step.href
+    // Security: Validate href is a relative path to prevent open redirect (CWE-601)
+    // Only allow navigation to internal app routes
+    const allowedPaths = [
+      '/fahrer',
+      '/fleet',
+      '/auftraege',
+      '/rechnungen',
+      '/dashboard',
+      '/kunden',
+      '/einstellungen',
+    ]
+    if (step.href.startsWith('/') && allowedPaths.includes(step.href)) {
+      window.location.href = step.href
+    } else {
+      console.warn('Invalid navigation path:', step.href)
+      toast.error('Ungültiger Navigationspfad')
+    }
   }
 
   const handleDismiss = () => {
-    localStorage.setItem("mydispatch_wizard_dismissed", "true")
+    localStorage.setItem('mydispatch_wizard_dismissed', 'true')
     setIsVisible(false)
   }
 
   const handleComplete = () => {
-    localStorage.setItem("mydispatch_wizard_completed", "true")
-    localStorage.setItem("mydispatch_wizard_dismissed", "true")
+    localStorage.setItem('mydispatch_wizard_completed', 'true')
+    localStorage.setItem('mydispatch_wizard_dismissed', 'true')
     setIsVisible(false)
     onComplete?.()
   }
 
   if (!isVisible) return null
 
-return (
+  return (
     <AnimatePresence>
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, y: 20 }}
-        className={`fixed bottom-4 right-4 z-50 sm:bottom-6 sm:right-6 ${isMinimized ? "w-auto" : "w-[calc(100%-2rem)] sm:w-[380px] md:w-[420px] max-w-[420px]"}`}>
+        className={`fixed bottom-4 right-4 z-50 sm:bottom-6 sm:right-6 ${
+          isMinimized ? 'w-auto' : 'w-[calc(100%-2rem)] sm:w-[380px] md:w-[420px] max-w-[420px]'
+        }`}
+      >
         {isMinimized ? (
-          <Button
-            onClick={() => setIsMinimized(false)}
-            className="shadow-2xl"
-            size="lg"
-          >
+          <Button onClick={() => setIsMinimized(false)} className="shadow-2xl" size="lg">
             <Sparkles className="mr-2 h-5 w-5" />
             Erste Schritte ({completedCount}/{totalCount})
           </Button>
@@ -264,7 +279,7 @@ return (
             <CardHeader className="pb-4 px-3 sm:px-6">
               <div className="flex flex-col sm:flex-row items-start sm:justify-between gap-3">
                 <div className="flex items-center gap-3">
-                  <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
+                  <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
                     <Sparkles className="h-5 w-5 text-primary" />
                   </div>
                   <div>
@@ -283,7 +298,7 @@ return (
                     className="h-8 w-8 p-0"
                     title="Status aktualisieren"
                   >
-                    <RefreshCw className={`h-4 w-4 ${isChecking ? "animate-spin" : ""}`} />
+                    <RefreshCw className={`h-4 w-4 ${isChecking ? 'animate-spin' : ''}`} />
                   </Button>
                   <Button
                     variant="ghost"
@@ -334,11 +349,11 @@ return (
                       onClick={() => handleStepClick(step)}
                       className={`w-full flex items-start gap-3 p-3 rounded-xl border-2 transition-all ${
                         step.completed
-                          ? "border-success/20 bg-success/5"
-                          : "border-border hover:border-primary/30 hover:bg-muted/50"
+                          ? 'border-success/20 bg-success/5'
+                          : 'border-border hover:border-primary/30 hover:bg-muted/50'
                       }`}
                     >
-                      <div className="flex-shrink-0 mt-0.5">
+                      <div className="shrink-0 mt-0.5">
                         {step.completed ? (
                           <CheckCircle2 className="h-5 w-5 text-success" />
                         ) : (
@@ -351,13 +366,11 @@ return (
                           <Icon className="h-4 w-4 text-muted-foreground" />
                           <h4 className="font-medium text-sm">{step.title}</h4>
                         </div>
-                        <p className="text-xs text-muted-foreground mt-1">
-                          {step.description}
-                        </p>
+                        <p className="text-xs text-muted-foreground mt-1">{step.description}</p>
                       </div>
 
                       {!step.completed && (
-                        <ArrowRight className="h-4 w-4 text-muted-foreground flex-shrink-0 mt-1" />
+                        <ArrowRight className="h-4 w-4 text-muted-foreground shrink-0 mt-1" />
                       )}
                     </button>
                   </motion.div>
@@ -365,11 +378,7 @@ return (
               })}
 
               {allCompleted && (
-                <Button
-                  onClick={handleComplete}
-                  className="w-full mt-4"
-                  size="lg"
-                >
+                <Button onClick={handleComplete} className="w-full mt-4" size="lg">
                   <CheckCircle2 className="mr-2 h-5 w-5" />
                   Erste Schritte abschlieÃŸen
                 </Button>
@@ -381,7 +390,3 @@ return (
     </AnimatePresence>
   )
 }
-
-
-
-

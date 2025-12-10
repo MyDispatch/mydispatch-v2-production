@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { createBrowserClient } from '@supabase/ssr'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -208,12 +208,7 @@ export function TeamManagement({
     currentUserRole === 'master' || currentUserRole === 'admin' || currentUserRole === 'owner'
 
   // Load invitations and activity log
-  useEffect(() => {
-    loadInvitations()
-    loadActivityLog()
-  }, [companyId, supabase])
-
-  const loadInvitations = async () => {
+  const loadInvitations = useCallback(async () => {
     const { data, error } = await supabase
       .from('team_invitations')
       .select('*')
@@ -225,9 +220,9 @@ export function TeamManagement({
     if (!error && data) {
       setInvitations(data)
     }
-  }
+  }, [companyId, supabase])
 
-  const loadActivityLog = async () => {
+  const loadActivityLog = useCallback(async () => {
     const { data, error } = await supabase
       .from('activity_log')
       .select('*')
@@ -238,7 +233,12 @@ export function TeamManagement({
     if (!error && data) {
       setActivityLog(data)
     }
-  }
+  }, [companyId, supabase])
+
+  useEffect(() => {
+    loadInvitations()
+    loadActivityLog()
+  }, [loadInvitations, loadActivityLog])
 
   const handleInviteMember = async () => {
     if (!inviteForm.email) {

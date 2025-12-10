@@ -9,7 +9,7 @@
 
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
-import { chat, getSessionSummary, getLearningReport } from '@/lib/ai/nexifyai'
+import { chat, getSessionSummary, getLearningReport, runTask } from '@/lib/ai/nexifyai'
 
 export const dynamic = 'force-dynamic'
 export const maxDuration = 120 // 2 minutes for long-running agent operations

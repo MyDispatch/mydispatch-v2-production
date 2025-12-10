@@ -102,7 +102,7 @@ interface CreateBookingDialogProps {
   companyId: string | null
   drivers?: Driver[]
   vehicles?: Vehicle[]
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+   
   onSuccess?: (booking: unknown) => void
 }
 

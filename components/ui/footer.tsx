@@ -15,7 +15,7 @@ export interface FooterProps {
   variant?: 'default' | 'minimal' | 'full'
 }
 
-export function Footer({ className }: FooterProps) {
+export function Footer({ className, variant: _variant }: FooterProps) {
   return (
     <footer className={cn('bg-primary py-8', className)}>
       <div className="container">
