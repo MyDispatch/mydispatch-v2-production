@@ -209,8 +209,11 @@ export function TeamManagement({
 
   // Load invitations and activity log
   useEffect(() => {
-    loadInvitations()
-    loadActivityLog()
+    const initializeData = async () => {
+      await loadInvitations()
+      await loadActivityLog()
+    }
+    initializeData()
   }, [companyId])
 
   const loadInvitations = async () => {

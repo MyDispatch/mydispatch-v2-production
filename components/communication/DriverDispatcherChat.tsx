@@ -18,9 +18,8 @@ export function DriverDispatcherChat({
   companyId,
   driverId,
   dispatcherId,
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  driverName,
   dispatcherName,
+  _driverName,
 }: DriverDispatcherChatProps) {
   const [conversationId, setConversationId] = useState<string | null>(null)
   const [driverShiftActive, setDriverShiftActive] = useState(false)
@@ -28,8 +27,11 @@ export function DriverDispatcherChat({
   const supabase = createClient()
 
   useEffect(() => {
-    loadConversation()
-    checkDriverShift()
+    const initializeChat = async () => {
+      await loadConversation()
+      await checkDriverShift()
+    }
+    initializeChat()
   }, [companyId, driverId, dispatcherId])
 
   const loadConversation = async () => {
