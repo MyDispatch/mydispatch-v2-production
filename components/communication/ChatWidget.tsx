@@ -11,8 +11,6 @@ import { Send, Paperclip, Mic, X, Play, Pause, Loader2, File, Volume2, Square } 
 import { format, differenceInMinutes } from 'date-fns'
 import { de } from 'date-fns/locale'
 import { toast } from 'sonner'
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-import { CardContent, Avatar, AvatarFallback, ImageIcon } from '@/components/ui/card'
 
 interface ChatMessage {
   id: string
@@ -50,9 +48,9 @@ export function ChatWidget({
   conversationId,
   companyId,
   participant1Type,
-  _participant1Id,
+  participant1Id,
   participant2Type,
-  _participant2Id,
+  participant2Id,
   bookingId,
   currentUserId,
   currentUserType,

@@ -36,7 +36,7 @@ export function DashboardMapWidget({ companyId, initialVehicles = [] }: Dashboar
   const [vehicles, setVehicles] = useState<VehicleLocation[]>(initialVehicles)
   const [trafficInfo, setTrafficInfo] = useState<TrafficInfo | null>(null)
   const [isLoadingTraffic, setIsLoadingTraffic] = useState(false)
-  const [_lastTrafficUpdate, _setLastTrafficUpdate] = useState<Date | null>(null)
+  const [_lastTrafficUpdate, setLastTrafficUpdate] = useState<Date | null>(null)
   const [selectedVehicle, setSelectedVehicle] = useState<VehicleLocation | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -249,6 +249,7 @@ export function DashboardMapWidget({ companyId, initialVehicles = [] }: Dashboar
 
   const onlineVehicles = vehicles.filter((v) => v.location && v.status !== 'offline')
   const offlineVehicles = vehicles.filter((v) => !v.location || v.status === 'offline')
+  const mapHeight = 350
 
   if (isLoading && vehicles.length === 0) {
     return (

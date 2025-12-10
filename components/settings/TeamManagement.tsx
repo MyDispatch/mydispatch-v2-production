@@ -209,12 +209,9 @@ export function TeamManagement({
 
   // Load invitations and activity log
   useEffect(() => {
-    const initializeData = async () => {
-      await loadInvitations()
-      await loadActivityLog()
-    }
-    initializeData()
-  }, [companyId])
+    loadInvitations()
+    loadActivityLog()
+  }, [companyId, supabase])
 
   const loadInvitations = async () => {
     const { data, error } = await supabase
