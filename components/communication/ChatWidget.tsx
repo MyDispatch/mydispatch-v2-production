@@ -7,19 +7,7 @@ import { Input } from '@/components/ui/input'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { Card, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
-import { Avatar, AvatarFallback } from '@/components/ui/avatar'
-import {
-  Send,
-  Paperclip,
-  Mic,
-  X,
-  Play,
-  Pause,
-  Loader2,
-  File,
-  Volume2,
-  Square,
-} from 'lucide-react'
+import { Send, Paperclip, Mic, X, Play, Pause, Loader2, File, Volume2, Square } from 'lucide-react'
 import { format, differenceInMinutes } from 'date-fns'
 import { de } from 'date-fns/locale'
 import { toast } from 'sonner'
@@ -60,9 +48,7 @@ export function ChatWidget({
   conversationId,
   companyId,
   participant1Type,
-  participant1Id,
   participant2Type,
-  participant2Id,
   bookingId,
   currentUserId,
   currentUserType,
@@ -163,6 +149,25 @@ export function ChatWidget({
 
   // Lade Nachrichten
   useEffect(() => {
+    const loadMessages = async () => {
+      try {
+        const { data, error } = await supabase
+          .from('chat_messages')
+          .select('*')
+          .eq('conversation_id', conversationId)
+          .order('created_at', { ascending: true })
+
+        if (error) throw error
+        if (data) setMessages(data)
+      } catch (error) {
+        console.error('Error loading messages:', error)
+        toast.error('Fehler beim Laden der Nachrichten', {
+          description: 'Bitte versuchen Sie es erneut oder laden Sie die Seite neu.',
+          duration: 5000,
+        })
+      }
+    }
+
     loadMessages()
 
     // Real-time Subscription
@@ -188,29 +193,6 @@ export function ChatWidget({
       supabase.removeChannel(channel)
     }
   }, [conversationId, supabase])
-
-  useEffect(() => {
-    scrollToBottom()
-  }, [messages])
-
-  const loadMessages = async () => {
-    try {
-      const { data, error } = await supabase
-        .from('chat_messages')
-        .select('*')
-        .eq('conversation_id', conversationId)
-        .order('created_at', { ascending: true })
-
-      if (error) throw error
-      if (data) setMessages(data)
-    } catch (error) {
-      console.error('Error loading messages:', error)
-      toast.error('Fehler beim Laden der Nachrichten', {
-        description: 'Bitte versuchen Sie es erneut oder laden Sie die Seite neu.',
-        duration: 5000,
-      })
-    }
-  }
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })

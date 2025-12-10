@@ -20,7 +20,6 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { createClient } from '@/lib/supabase/client'
 import { toast } from 'sonner'
 import { downloadPDF, type PDFData } from '@/lib/pdf/pdf-generator'
 import { format } from 'date-fns'
@@ -111,12 +110,6 @@ export function PartnerForwardDialog({
   company,
   partners = [],
 }: PartnerForwardDialogProps) {
-    'passengers',
-  ])
-  const [selectedPartnerId, setSelectedPartnerId] = useState<string>('')
-  const [forwardMethod, setForwardMethod] = useState<'email' | 'pdf' | 'both'>('email')
-  const [isProcessing, setIsProcessing] = useState(false)
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [selectedFields, setSelectedFields] = useState<string[]>([
     'id',
     'date',
@@ -124,6 +117,11 @@ export function PartnerForwardDialog({
     'customer',
     'pickup',
     'dropoff',
+    'passengers',
+  ])
+  const [selectedPartnerId, setSelectedPartnerId] = useState<string>('')
+  const [forwardMethod, setForwardMethod] = useState<'email' | 'pdf' | 'both'>('email')
+  const [isProcessing, setIsProcessing] = useState(false)
 
   const toggleField = (fieldId: string) => {
     setSelectedFields((prev) =>

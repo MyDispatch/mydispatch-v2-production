@@ -169,22 +169,6 @@ function XIcon({ className }: { className?: string }) {
   )
 }
 
-function ChevronDownIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      className={className}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="m6 9 6 6 6-6" />
-    </svg>
-  )
-}
-
 // =============================================================================
 // HEADER - Inline Component mit CI-Farben
 // =============================================================================
@@ -394,37 +378,36 @@ function Footer() {
 }
 
 // =============================================================================
-// FAQ ITEM COMPONENT
+// FAQ ITEM COMPONENT (auskommentiert - nicht verwendet)
 // =============================================================================
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-// Icon-Komponenten als Inline-Funktionen
-// (FAQItem nicht mehr verwendet - auskommentiert)
-  const [isOpen, setIsOpen] = useState(false)
-  return (
-    <div className="border border-border rounded-2xl bg-card overflow-hidden hover:border-primary/30 transition-colors">
-      <button
-        onClick={() => setIsOpen(!isOpen)}
-        className="w-full flex items-center justify-between px-6 py-5 text-left hover:bg-muted/50 transition-colors"
-      >
-        <span className="font-semibold text-foreground pr-4">{question}</span>
-        <ChevronDownIcon
-          className={`w-5 h-5 text-muted-foreground shrink-0 transition-transform duration-200 ${
-            isOpen ? 'rotate-180' : ''
-          }`}
-        />
-      </button>
-      {isOpen && (
-        <div className="px-6 pb-5 animate-fade-in">
-          <p className="text-muted-foreground leading-relaxed">{answer}</p>
-        </div>
-      )}
-    </div>
-  )
-}
+// FAQItem wird nicht mehr verwendet - wurde durch CitiesSection ersetzt
+// function FAQItem({ question, answer }: { question: string; answer: string }) {
+//   const [isOpen, setIsOpen] = useState(false)
+//   return (
+//     <div className="border border-border rounded-2xl bg-card overflow-hidden hover:border-primary/30 transition-colors">
+//       <button
+//         onClick={() => setIsOpen(!isOpen)}
+//         className="w-full flex items-center justify-between px-6 py-5 text-left hover:bg-muted/50 transition-colors"
+//       >
+//         <span className="font-semibold text-foreground pr-4">{question}</span>
+//         <ChevronDownIcon
+//           className={`w-5 h-5 text-muted-foreground shrink-0 transition-transform duration-200 ${
+//             isOpen ? 'rotate-180' : ''
+//           }`}
+//         />
+//       </button>
+//       {isOpen && (
+//         <div className="px-6 pb-5 animate-fade-in">
+//           <p className="text-muted-foreground leading-relaxed">{answer}</p>
+//         </div>
+//       )}
+//     </div>
+//   )
+// }
 
 // =============================================================================
-// CITIES SECTION COMPONENT - Ersetzt FAQ Section
+// CITIES SECTION COMPONENT
 // =============================================================================
 
 function CitiesSection() {
