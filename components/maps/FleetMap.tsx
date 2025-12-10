@@ -4,7 +4,8 @@ import { useEffect, useRef, useState, useCallback } from 'react'
 import { MAP_STYLES, VEHICLE_MARKER_COLORS } from '@/lib/google-maps/config'
 import { MapPin, Car, Loader2 } from 'lucide-react'
 
-const GOOGLE_MAPS_API_KEY = 'AIzaSyBHoar8mdasmJ7jpbv5HCudrI5Jnt9H6A8'
+const GOOGLE_MAPS_API_KEY =
+  process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY || process.env.GOOGLE_MAPS_API_KEY || ''
 
 interface Vehicle {
   id: string
