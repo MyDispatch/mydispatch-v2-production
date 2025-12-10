@@ -596,7 +596,7 @@ export function StatistikenPageClient({ data }: { data: StatisticsData }) {
                         }}
                         labelLine={false}
                       >
-                        {statusChartData.map((entry, index) => (
+                        {statusChartData.map((_, index) => (
                           <Cell
                             key={`cell-${index}`}
                             fill={CHART_COLORS[index % CHART_COLORS.length]}
@@ -704,7 +704,7 @@ export function StatistikenPageClient({ data }: { data: StatisticsData }) {
                         dataKey="value"
                         label={({ name, value }) => `${name}: ${value}`}
                       >
-                        {paymentMethodData.map((entry, index) => (
+                        {paymentMethodData.map((_, index) => (
                           <Cell
                             key={`cell-${index}`}
                             fill={CHART_COLORS[index % CHART_COLORS.length]}
@@ -1033,7 +1033,7 @@ export function StatistikenPageClient({ data }: { data: StatisticsData }) {
                         }
                         labelLine={false}
                       >
-                        {vehicleCategoryData.map((entry, index) => (
+                        {vehicleCategoryData.map((_, index) => (
                           <Cell
                             key={`cell-${index}`}
                             fill={PIE_COLORS[index % PIE_COLORS.length]}
@@ -1068,7 +1068,7 @@ export function StatistikenPageClient({ data }: { data: StatisticsData }) {
                         }
                         labelLine={false}
                       >
-                        {fuelTypeData.map((entry, index) => (
+                        {fuelTypeData.map((_, index) => (
                           <Cell
                             key={`cell-${index}`}
                             fill={PIE_COLORS[index % PIE_COLORS.length]}
@@ -1354,7 +1354,7 @@ export function StatistikenPageClient({ data }: { data: StatisticsData }) {
                         dataKey="value"
                         label={({ name, value }) => `${name}: ${value}`}
                       >
-                        {vehicleCategoryData.map((entry, index) => (
+                        {vehicleCategoryData.map((_, index) => (
                           <Cell
                             key={`cell-${index}`}
                             fill={CHART_COLORS[index % CHART_COLORS.length]}
@@ -1393,7 +1393,7 @@ export function StatistikenPageClient({ data }: { data: StatisticsData }) {
                         dataKey="value"
                         label={({ name, value }) => `${name}: ${value}`}
                       >
-                        {fuelTypeData.map((entry, index) => (
+                        {fuelTypeData.map((_, index) => (
                           <Cell
                             key={`cell-${index}`}
                             fill={CHART_COLORS[index % CHART_COLORS.length]}

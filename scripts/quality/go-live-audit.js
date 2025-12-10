@@ -16,9 +16,9 @@
  *   --report  Detaillierten Bericht erstellen
  */
 
-const fs = require("fs")
-const path = require("path")
-const { execSync } = require("child_process")
+const fs = require('fs')
+const path = require('path')
+const { execSync } = require('child_process')
 
 // ═══════════════════════════════════════════════════════════════════════════
 // KONFIGURATION
@@ -28,44 +28,44 @@ const CONFIG = {
   projectRoot: process.cwd(),
   requiredEnvVars: {
     critical: [
-      "NEXT_PUBLIC_SUPABASE_URL",
-      "NEXT_PUBLIC_SUPABASE_ANON_KEY",
-      "SUPABASE_SERVICE_ROLE_KEY",
-      "STRIPE_SECRET_KEY",
-      "STRIPE_WEBHOOK_SECRET",
-      "NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY"
+      'NEXT_PUBLIC_SUPABASE_URL',
+      'NEXT_PUBLIC_SUPABASE_ANON_KEY',
+      'SUPABASE_SERVICE_ROLE_KEY',
+      'STRIPE_SECRET_KEY',
+      'STRIPE_WEBHOOK_SECRET',
+      'NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY',
     ],
     recommended: [
-      "NEXT_PUBLIC_APP_URL",
-      "RESEND_API_KEY",
-      "HUGGINGFACE_API_KEY",
-      "CLOUDFLARE_AI_GATEWAY_KEY"
-    ]
+      'NEXT_PUBLIC_APP_URL',
+      'RESEND_API_KEY',
+      'HUGGINGFACE_API_KEY',
+      'CLOUDFLARE_AI_GATEWAY_KEY',
+    ],
   },
   requiredRoutes: [
-    "/",
-    "/auth/login",
-    "/auth/sign-up",
-    "/dashboard",
-    "/einstellungen",
-    "/preise",
-    "/impressum",
-    "/datenschutz",
-    "/agb"
+    '/',
+    '/auth/login',
+    '/auth/sign-up',
+    '/dashboard',
+    '/einstellungen',
+    '/preise',
+    '/impressum',
+    '/datenschutz',
+    '/agb',
   ],
   requiredAPIs: [
-    "api/auth/callback",
-    "api/health",
-    "api/settings",
-    "api/billing/webhook",
-    "api/contact"
+    'api/auth/callback',
+    'api/health',
+    'api/settings',
+    'api/billing/webhook',
+    'api/contact',
   ],
-  tariffs: ["starter", "business", "enterprise"],
+  tariffs: ['starter', 'business', 'enterprise'],
   stripeProducts: {
     starter: { priceMonthly: 3900, priceYearly: 37440 },
     business: { priceMonthly: 9900, priceYearly: 95040 },
-    enterprise: { priceMonthly: null, priceYearly: null }
-  }
+    enterprise: { priceMonthly: null, priceYearly: null },
+  },
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -73,14 +73,14 @@ const CONFIG = {
 // ═══════════════════════════════════════════════════════════════════════════
 
 const AuditCategories = {
-  ENVIRONMENT: "environment",
-  ROUTING: "routing",
-  API: "api",
-  STRIPE: "stripe",
-  TARIFF: "tariff",
-  DATABASE: "database",
-  SECURITY: "security",
-  BUILD: "build"
+  ENVIRONMENT: 'environment',
+  ROUTING: 'routing',
+  API: 'api',
+  STRIPE: 'stripe',
+  TARIFF: 'tariff',
+  DATABASE: 'database',
+  SECURITY: 'security',
+  BUILD: 'build',
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -93,7 +93,7 @@ const auditResults = {
   warnings: [],
   errors: [],
   healed: [],
-  summary: {}
+  summary: {},
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -102,20 +102,20 @@ const auditResults = {
 
 function log(level, category, message, details = null) {
   const icons = {
-    pass: "✅",
-    warn: "⚠️",
-    error: "❌",
-    heal: "🔧",
-    info: "ℹ️"
+    pass: '✅',
+    warn: '⚠️',
+    error: '❌',
+    heal: '🔧',
+    info: 'ℹ️',
   }
 
   const colors = {
-    pass: "\x1b[32m",
-    warn: "\x1b[33m",
-    error: "\x1b[31m",
-    heal: "\x1b[36m",
-    info: "\x1b[90m",
-    reset: "\x1b[0m"
+    pass: '\x1b[32m',
+    warn: '\x1b[33m',
+    error: '\x1b[31m',
+    heal: '\x1b[36m',
+    info: '\x1b[90m',
+    reset: '\x1b[0m',
   }
 
   const entry = {
@@ -123,15 +123,17 @@ function log(level, category, message, details = null) {
     category,
     message,
     details,
-    timestamp: new Date().toISOString()
+    timestamp: new Date().toISOString(),
   }
 
-  if (level === "pass") auditResults.passed.push(entry)
-  else if (level === "warn") auditResults.warnings.push(entry)
-  else if (level === "error") auditResults.errors.push(entry)
-  else if (level === "heal") auditResults.healed.push(entry)
+  if (level === 'pass') auditResults.passed.push(entry)
+  else if (level === 'warn') auditResults.warnings.push(entry)
+  else if (level === 'error') auditResults.errors.push(entry)
+  else if (level === 'heal') auditResults.healed.push(entry)
 
-  console.log(`${colors[level]}${icons[level]} [${category.toUpperCase()}] ${message}${colors.reset}`)
+  console.log(
+    `${colors[level]}${icons[level]} [${category.toUpperCase()}] ${message}${colors.reset}`
+  )
   if (details) console.log(`   ${colors.info}${details}${colors.reset}`)
 }
 
@@ -141,22 +143,22 @@ function fileExists(filePath) {
 
 function readFile(filePath) {
   try {
-    return fs.readFileSync(path.join(CONFIG.projectRoot, filePath), "utf-8")
+    return fs.readFileSync(path.join(CONFIG.projectRoot, filePath), 'utf-8')
   } catch {
     return null
   }
 }
 
 function writeFile(filePath, content) {
-  fs.writeFileSync(path.join(CONFIG.projectRoot, filePath), content, "utf-8")
+  fs.writeFileSync(path.join(CONFIG.projectRoot, filePath), content, 'utf-8')
 }
 
 function runCommand(cmd, silent = true) {
   try {
     return execSync(cmd, {
       cwd: CONFIG.projectRoot,
-      encoding: "utf-8",
-      stdio: silent ? "pipe" : "inherit"
+      encoding: 'utf-8',
+      stdio: silent ? 'pipe' : 'inherit',
     })
   } catch (error) {
     return null
@@ -168,22 +170,22 @@ function runCommand(cmd, silent = true) {
 // ═══════════════════════════════════════════════════════════════════════════
 
 function auditEnvironment(fix = false) {
-  console.log("\n" + "═".repeat(70))
-  console.log("  1. ENVIRONMENT PRÜFUNG")
-  console.log("═".repeat(70))
+  console.log('\n' + '═'.repeat(70))
+  console.log('  1. ENVIRONMENT PRÜFUNG')
+  console.log('═'.repeat(70))
 
-  const envPath = ".env.local"
-  const envExamplePath = ".env.example"
+  const envPath = '.env.local'
+  const envExamplePath = '.env.example'
 
   // Prüfe ob .env.local existiert
   if (!fileExists(envPath)) {
-    log("error", AuditCategories.ENVIRONMENT, ".env.local nicht gefunden")
+    log('error', AuditCategories.ENVIRONMENT, '.env.local nicht gefunden')
     if (fix && fileExists(envExamplePath)) {
       fs.copyFileSync(
         path.join(CONFIG.projectRoot, envExamplePath),
         path.join(CONFIG.projectRoot, envPath)
       )
-      log("heal", AuditCategories.ENVIRONMENT, ".env.local aus .env.example erstellt")
+      log('heal', AuditCategories.ENVIRONMENT, '.env.local aus .env.example erstellt')
     }
     return
   }
@@ -191,28 +193,28 @@ function auditEnvironment(fix = false) {
   const envContent = readFile(envPath)
   const envVars = {}
 
-  envContent.split("\n").forEach(line => {
+  envContent.split('\n').forEach((line) => {
     const match = line.match(/^([A-Z_]+)=(.*)$/)
     if (match) envVars[match[1]] = match[2]
   })
 
   // Prüfe kritische Variablen
   let missingCritical = []
-  CONFIG.requiredEnvVars.critical.forEach(varName => {
-    if (!envVars[varName] || envVars[varName].includes("your-")) {
+  CONFIG.requiredEnvVars.critical.forEach((varName) => {
+    if (!envVars[varName] || envVars[varName].includes('your-')) {
       missingCritical.push(varName)
-      log("error", AuditCategories.ENVIRONMENT, `${varName} fehlt oder ist Platzhalter`)
+      log('error', AuditCategories.ENVIRONMENT, `${varName} fehlt oder ist Platzhalter`)
     } else {
-      log("pass", AuditCategories.ENVIRONMENT, `${varName} konfiguriert`)
+      log('pass', AuditCategories.ENVIRONMENT, `${varName} konfiguriert`)
     }
   })
 
   // Prüfe empfohlene Variablen
-  CONFIG.requiredEnvVars.recommended.forEach(varName => {
+  CONFIG.requiredEnvVars.recommended.forEach((varName) => {
     if (!envVars[varName]) {
-      log("warn", AuditCategories.ENVIRONMENT, `${varName} nicht konfiguriert (optional)`)
+      log('warn', AuditCategories.ENVIRONMENT, `${varName} nicht konfiguriert (optional)`)
     } else {
-      log("pass", AuditCategories.ENVIRONMENT, `${varName} konfiguriert`)
+      log('pass', AuditCategories.ENVIRONMENT, `${varName} konfiguriert`)
     }
   })
 
@@ -220,20 +222,20 @@ function auditEnvironment(fix = false) {
   if (fix && missingCritical.length > 0) {
     let newEnvContent = envContent
 
-    if (!envVars["STRIPE_SECRET_KEY"]) {
-      newEnvContent += "\n\n# Stripe Configuration (LIVE MODE - Keine Sandbox!)\n"
-      newEnvContent += "STRIPE_SECRET_KEY=sk_live_XXXXX\n"
-      newEnvContent += "STRIPE_WEBHOOK_SECRET=whsec_XXXXX\n"
-      newEnvContent += "NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=pk_live_XXXXX\n"
+    if (!envVars['STRIPE_SECRET_KEY']) {
+      newEnvContent += '\n\n# Stripe Configuration (LIVE MODE - Keine Sandbox!)\n'
+      newEnvContent += 'STRIPE_SECRET_KEY=sk_live_XXXXX\n'
+      newEnvContent += 'STRIPE_WEBHOOK_SECRET=whsec_XXXXX\n'
+      newEnvContent += 'NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=pk_live_XXXXX\n'
     }
 
-    if (!envVars["SUPABASE_SERVICE_ROLE_KEY"]) {
-      newEnvContent += "\n# Supabase Service Role (Server-side only)\n"
-      newEnvContent += "SUPABASE_SERVICE_ROLE_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlrZnVmZWp5Y2Rnd29ucmxiaHpuIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc2Mzk4NDQ2MCwiZXhwIjoyMDc5NTYwNDYwfQ.j9vb-Vcp5VFpGTofFMkKgFP-wLVNtvlS1Cx0GDnll38\n"
+    if (!envVars['SUPABASE_SERVICE_ROLE_KEY']) {
+      newEnvContent += '\n# Supabase Service Role (Server-side only)\n'
+      newEnvContent += 'SUPABASE_SERVICE_ROLE_KEY=<GET_FROM_SUPABASE_DASHBOARD>\n'
     }
 
     writeFile(envPath, newEnvContent)
-    log("heal", AuditCategories.ENVIRONMENT, "Fehlende Variablen-Templates hinzugefügt")
+    log('heal', AuditCategories.ENVIRONMENT, 'Fehlende Variablen-Templates hinzugefügt')
   }
 }
 
@@ -242,40 +244,40 @@ function auditEnvironment(fix = false) {
 // ═══════════════════════════════════════════════════════════════════════════
 
 function auditRouting(fix = false) {
-  console.log("\n" + "═".repeat(70))
-  console.log("  2. ROUTING PRÜFUNG")
-  console.log("═".repeat(70))
+  console.log('\n' + '═'.repeat(70))
+  console.log('  2. ROUTING PRÜFUNG')
+  console.log('═'.repeat(70))
 
-  CONFIG.requiredRoutes.forEach(route => {
+  CONFIG.requiredRoutes.forEach((route) => {
     // Konvertiere Route zu Dateipfad - prüfe auch Route Groups
-    let filePath = route === "/" ? "app/page.tsx" : `app${route}/page.tsx`
-    let altFilePath = route === "/" ? "app/page.tsx" : `app/(prelogin)${route}/page.tsx`
+    let filePath = route === '/' ? 'app/page.tsx' : `app${route}/page.tsx`
+    let altFilePath = route === '/' ? 'app/page.tsx' : `app/(prelogin)${route}/page.tsx`
 
     if (fileExists(filePath) || fileExists(altFilePath)) {
-      log("pass", AuditCategories.ROUTING, `Route ${route} existiert`)
+      log('pass', AuditCategories.ROUTING, `Route ${route} existiert`)
     } else {
-      log("error", AuditCategories.ROUTING, `Route ${route} fehlt`, filePath)
+      log('error', AuditCategories.ROUTING, `Route ${route} fehlt`, filePath)
     }
-  })  // Prüfe dynamische Routen
+  }) // Prüfe dynamische Routen
   const dynamicRoutes = [
-    "app/c/[company]/page.tsx",
-    "app/stadt/[slug]/page.tsx",
-    "app/widget/[slug]/page.tsx"
+    'app/c/[company]/page.tsx',
+    'app/stadt/[slug]/page.tsx',
+    'app/widget/[slug]/page.tsx',
   ]
 
-  dynamicRoutes.forEach(route => {
+  dynamicRoutes.forEach((route) => {
     if (fileExists(route)) {
-      log("pass", AuditCategories.ROUTING, `Dynamische Route ${route} existiert`)
+      log('pass', AuditCategories.ROUTING, `Dynamische Route ${route} existiert`)
     } else {
-      log("warn", AuditCategories.ROUTING, `Dynamische Route ${route} fehlt`)
+      log('warn', AuditCategories.ROUTING, `Dynamische Route ${route} fehlt`)
     }
   })
 
   // Prüfe Middleware/Proxy
-  if (fileExists("middleware.ts") || fileExists("proxy.ts")) {
-    log("pass", AuditCategories.ROUTING, "Middleware/Proxy konfiguriert")
+  if (fileExists('middleware.ts') || fileExists('proxy.ts')) {
+    log('pass', AuditCategories.ROUTING, 'Middleware/Proxy konfiguriert')
   } else {
-    log("warn", AuditCategories.ROUTING, "Keine Middleware gefunden")
+    log('warn', AuditCategories.ROUTING, 'Keine Middleware gefunden')
   }
 }
 
@@ -284,28 +286,30 @@ function auditRouting(fix = false) {
 // ═══════════════════════════════════════════════════════════════════════════
 
 function auditAPI(fix = false) {
-  console.log("\n" + "═".repeat(70))
-  console.log("  3. API ENDPOINTS PRÜFUNG")
-  console.log("═".repeat(70))
+  console.log('\n' + '═'.repeat(70))
+  console.log('  3. API ENDPOINTS PRÜFUNG')
+  console.log('═'.repeat(70))
 
-  CONFIG.requiredAPIs.forEach(api => {
+  CONFIG.requiredAPIs.forEach((api) => {
     const filePath = `app/${api}/route.ts`
 
     if (fileExists(filePath)) {
-      log("pass", AuditCategories.API, `API ${api} existiert`)
+      log('pass', AuditCategories.API, `API ${api} existiert`)
 
       // Prüfe API-Inhalt
       const content = readFile(filePath)
       if (content) {
-        if (content.includes("export async function GET") ||
-            content.includes("export async function POST")) {
-          log("pass", AuditCategories.API, `API ${api} hat Handler`)
+        if (
+          content.includes('export async function GET') ||
+          content.includes('export async function POST')
+        ) {
+          log('pass', AuditCategories.API, `API ${api} hat Handler`)
         } else {
-          log("warn", AuditCategories.API, `API ${api} hat keine Standard-Handler`)
+          log('warn', AuditCategories.API, `API ${api} hat keine Standard-Handler`)
         }
       }
     } else {
-      log("error", AuditCategories.API, `API ${api} fehlt`, filePath)
+      log('error', AuditCategories.API, `API ${api} fehlt`, filePath)
     }
   })
 }
@@ -315,83 +319,89 @@ function auditAPI(fix = false) {
 // ═══════════════════════════════════════════════════════════════════════════
 
 function auditStripe(fix = false) {
-  console.log("\n" + "═".repeat(70))
-  console.log("  4. STRIPE INTEGRATION PRÜFUNG")
-  console.log("═".repeat(70))
+  console.log('\n' + '═'.repeat(70))
+  console.log('  4. STRIPE INTEGRATION PRÜFUNG')
+  console.log('═'.repeat(70))
 
   // Prüfe Stripe-Pakete
-  const packageJson = readFile("package.json")
+  const packageJson = readFile('package.json')
   if (packageJson) {
     const pkg = JSON.parse(packageJson)
 
     if (pkg.dependencies?.stripe) {
-      log("pass", AuditCategories.STRIPE, "stripe Paket installiert")
+      log('pass', AuditCategories.STRIPE, 'stripe Paket installiert')
     } else {
-      log("error", AuditCategories.STRIPE, "stripe Paket fehlt")
+      log('error', AuditCategories.STRIPE, 'stripe Paket fehlt')
       if (fix) {
-        runCommand("pnpm add stripe @stripe/stripe-js @stripe/react-stripe-js", false)
-        log("heal", AuditCategories.STRIPE, "Stripe-Pakete installiert")
+        runCommand('pnpm add stripe @stripe/stripe-js @stripe/react-stripe-js', false)
+        log('heal', AuditCategories.STRIPE, 'Stripe-Pakete installiert')
       }
     }
   }
 
   // Prüfe Stripe-Konfiguration
-  const envContent = readFile(".env.local") || ""
+  const envContent = readFile('.env.local') || ''
 
-  const isLiveMode = envContent.includes("sk_live_") && envContent.includes("pk_live_")
-  const isSandbox = envContent.includes("sk_test_") || envContent.includes("pk_test_")
+  const isLiveMode = envContent.includes('sk_live_') && envContent.includes('pk_live_')
+  const isSandbox = envContent.includes('sk_test_') || envContent.includes('pk_test_')
 
   if (isLiveMode) {
-    log("pass", AuditCategories.STRIPE, "Stripe LIVE-Modus konfiguriert")
+    log('pass', AuditCategories.STRIPE, 'Stripe LIVE-Modus konfiguriert')
   } else if (isSandbox) {
-    log("error", AuditCategories.STRIPE, "Stripe ist noch im SANDBOX-Modus!",
-      "Für Go-Live sk_live_ und pk_live_ Keys verwenden")
+    log(
+      'error',
+      AuditCategories.STRIPE,
+      'Stripe ist noch im SANDBOX-Modus!',
+      'Für Go-Live sk_live_ und pk_live_ Keys verwenden'
+    )
   } else {
-    log("error", AuditCategories.STRIPE, "Stripe-Keys nicht konfiguriert")
+    log('error', AuditCategories.STRIPE, 'Stripe-Keys nicht konfiguriert')
   }
 
   // Prüfe Webhook-Endpoint
-  if (fileExists("app/api/billing/webhook/route.ts") ||
-      fileExists("app/api/webhooks/stripe/route.ts")) {
-    log("pass", AuditCategories.STRIPE, "Stripe Webhook-Endpoint existiert")
+  if (
+    fileExists('app/api/billing/webhook/route.ts') ||
+    fileExists('app/api/webhooks/stripe/route.ts')
+  ) {
+    log('pass', AuditCategories.STRIPE, 'Stripe Webhook-Endpoint existiert')
 
     // Prüfe Webhook-Inhalt
-    const webhookPath = fileExists("app/api/billing/webhook/route.ts")
-      ? "app/api/billing/webhook/route.ts"
-      : "app/api/webhooks/stripe/route.ts"
+    const webhookPath = fileExists('app/api/billing/webhook/route.ts')
+      ? 'app/api/billing/webhook/route.ts'
+      : 'app/api/webhooks/stripe/route.ts'
 
     const webhookContent = readFile(webhookPath)
     if (webhookContent) {
-      if (webhookContent.includes("stripe.webhooks.constructEvent")) {
-        log("pass", AuditCategories.STRIPE, "Webhook-Signatur-Validierung implementiert")
+      if (webhookContent.includes('stripe.webhooks.constructEvent')) {
+        log('pass', AuditCategories.STRIPE, 'Webhook-Signatur-Validierung implementiert')
       } else {
-        log("error", AuditCategories.STRIPE, "Webhook-Signatur-Validierung fehlt!")
+        log('error', AuditCategories.STRIPE, 'Webhook-Signatur-Validierung fehlt!')
       }
 
-      if (webhookContent.includes("checkout.session.completed")) {
-        log("pass", AuditCategories.STRIPE, "checkout.session.completed Handler")
+      if (webhookContent.includes('checkout.session.completed')) {
+        log('pass', AuditCategories.STRIPE, 'checkout.session.completed Handler')
       }
 
-      if (webhookContent.includes("customer.subscription")) {
-        log("pass", AuditCategories.STRIPE, "Subscription-Events Handler")
+      if (webhookContent.includes('customer.subscription')) {
+        log('pass', AuditCategories.STRIPE, 'Subscription-Events Handler')
       }
     }
   } else {
-    log("error", AuditCategories.STRIPE, "Stripe Webhook-Endpoint fehlt!")
+    log('error', AuditCategories.STRIPE, 'Stripe Webhook-Endpoint fehlt!')
     if (fix) {
       createStripeWebhook()
-      log("heal", AuditCategories.STRIPE, "Stripe Webhook erstellt")
+      log('heal', AuditCategories.STRIPE, 'Stripe Webhook erstellt')
     }
   }
 
   // Prüfe Stripe-Client-Bibliothek
-  if (fileExists("lib/stripe/client.ts") || fileExists("lib/billing/stripe.ts")) {
-    log("pass", AuditCategories.STRIPE, "Stripe Client-Bibliothek existiert")
+  if (fileExists('lib/stripe/client.ts') || fileExists('lib/billing/stripe.ts')) {
+    log('pass', AuditCategories.STRIPE, 'Stripe Client-Bibliothek existiert')
   } else {
-    log("warn", AuditCategories.STRIPE, "Keine zentrale Stripe-Bibliothek gefunden")
+    log('warn', AuditCategories.STRIPE, 'Keine zentrale Stripe-Bibliothek gefunden')
     if (fix) {
       createStripeClient()
-      log("heal", AuditCategories.STRIPE, "Stripe Client erstellt")
+      log('heal', AuditCategories.STRIPE, 'Stripe Client erstellt')
     }
   }
 }
@@ -401,51 +411,52 @@ function auditStripe(fix = false) {
 // ═══════════════════════════════════════════════════════════════════════════
 
 function auditTariff(fix = false) {
-  console.log("\n" + "═".repeat(70))
-  console.log("  5. TARIF-SYSTEM PRÜFUNG")
-  console.log("═".repeat(70))
+  console.log('\n' + '═'.repeat(70))
+  console.log('  5. TARIF-SYSTEM PRÜFUNG')
+  console.log('═'.repeat(70))
 
   // Prüfe Tarif-Konfiguration
-  if (fileExists("lib/tariff/tariff-config.ts")) {
-    log("pass", AuditCategories.TARIFF, "Tarif-Konfiguration existiert")
+  if (fileExists('lib/tariff/tariff-config.ts')) {
+    log('pass', AuditCategories.TARIFF, 'Tarif-Konfiguration existiert')
 
-    const tariffContent = readFile("lib/tariff/tariff-config.ts")
+    const tariffContent = readFile('lib/tariff/tariff-config.ts')
 
-    CONFIG.tariffs.forEach(tariff => {
+    CONFIG.tariffs.forEach((tariff) => {
       if (tariffContent.includes(tariff)) {
-        log("pass", AuditCategories.TARIFF, `Tarif "${tariff}" definiert`)
+        log('pass', AuditCategories.TARIFF, `Tarif "${tariff}" definiert`)
       } else {
-        log("error", AuditCategories.TARIFF, `Tarif "${tariff}" fehlt in Konfiguration`)
+        log('error', AuditCategories.TARIFF, `Tarif "${tariff}" fehlt in Konfiguration`)
       }
     })
 
     // Prüfe Preise
-    if (tariffContent.includes("3900") || tariffContent.includes("39")) {
-      log("pass", AuditCategories.TARIFF, "Starter-Preis (39€) konfiguriert")
+    if (tariffContent.includes('3900') || tariffContent.includes('39')) {
+      log('pass', AuditCategories.TARIFF, 'Starter-Preis (39€) konfiguriert')
     }
-    if (tariffContent.includes("9900") || tariffContent.includes("99")) {
-      log("pass", AuditCategories.TARIFF, "Business-Preis (99€) konfiguriert")
+    if (tariffContent.includes('9900') || tariffContent.includes('99')) {
+      log('pass', AuditCategories.TARIFF, 'Business-Preis (99€) konfiguriert')
     }
   } else {
-    log("error", AuditCategories.TARIFF, "Tarif-Konfiguration fehlt")
+    log('error', AuditCategories.TARIFF, 'Tarif-Konfiguration fehlt')
   }
 
   // Prüfe Access Control
-  if (fileExists("lib/tariff/access-control.ts") ||
-      fileExists("lib/tariff/tariff-access.ts")) {
-    log("pass", AuditCategories.TARIFF, "Tarif-Zugriffskontrolle existiert")
+  if (fileExists('lib/tariff/access-control.ts') || fileExists('lib/tariff/tariff-access.ts')) {
+    log('pass', AuditCategories.TARIFF, 'Tarif-Zugriffskontrolle existiert')
   } else {
-    log("warn", AuditCategories.TARIFF, "Tarif-Zugriffskontrolle fehlt")
+    log('warn', AuditCategories.TARIFF, 'Tarif-Zugriffskontrolle fehlt')
   }
 
   // Prüfe Middleware für Tarif-Check
-  const middlewareContent = readFile("middleware.ts") || ""
-  if (middlewareContent.includes("subscription") ||
-      middlewareContent.includes("tariff") ||
-      middlewareContent.includes("tier")) {
-    log("pass", AuditCategories.TARIFF, "Tarif-Check in Middleware")
+  const middlewareContent = readFile('middleware.ts') || ''
+  if (
+    middlewareContent.includes('subscription') ||
+    middlewareContent.includes('tariff') ||
+    middlewareContent.includes('tier')
+  ) {
+    log('pass', AuditCategories.TARIFF, 'Tarif-Check in Middleware')
   } else {
-    log("warn", AuditCategories.TARIFF, "Kein Tarif-Check in Middleware")
+    log('warn', AuditCategories.TARIFF, 'Kein Tarif-Check in Middleware')
   }
 }
 
@@ -454,39 +465,42 @@ function auditTariff(fix = false) {
 // ═══════════════════════════════════════════════════════════════════════════
 
 function auditDatabase(fix = false) {
-  console.log("\n" + "═".repeat(70))
-  console.log("  6. DATABASE PRÜFUNG")
-  console.log("═".repeat(70))
+  console.log('\n' + '═'.repeat(70))
+  console.log('  6. DATABASE PRÜFUNG')
+  console.log('═'.repeat(70))
 
   // Prüfe Supabase-Client
-  if (fileExists("lib/supabase/client.ts")) {
-    log("pass", AuditCategories.DATABASE, "Supabase Client existiert")
+  if (fileExists('lib/supabase/client.ts')) {
+    log('pass', AuditCategories.DATABASE, 'Supabase Client existiert')
   } else {
-    log("error", AuditCategories.DATABASE, "Supabase Client fehlt")
+    log('error', AuditCategories.DATABASE, 'Supabase Client fehlt')
   }
 
-  if (fileExists("lib/supabase/server.ts")) {
-    log("pass", AuditCategories.DATABASE, "Supabase Server-Client existiert")
+  if (fileExists('lib/supabase/server.ts')) {
+    log('pass', AuditCategories.DATABASE, 'Supabase Server-Client existiert')
   } else {
-    log("error", AuditCategories.DATABASE, "Supabase Server-Client fehlt")
+    log('error', AuditCategories.DATABASE, 'Supabase Server-Client fehlt')
   }
 
   // Prüfe Migrations
-  if (fileExists("supabase/migrations") || fs.existsSync(path.join(CONFIG.projectRoot, "supabase/migrations"))) {
-    const migrationsDir = path.join(CONFIG.projectRoot, "supabase/migrations")
+  if (
+    fileExists('supabase/migrations') ||
+    fs.existsSync(path.join(CONFIG.projectRoot, 'supabase/migrations'))
+  ) {
+    const migrationsDir = path.join(CONFIG.projectRoot, 'supabase/migrations')
     if (fs.existsSync(migrationsDir)) {
-      const migrations = fs.readdirSync(migrationsDir).filter(f => f.endsWith(".sql"))
-      log("pass", AuditCategories.DATABASE, `${migrations.length} Migrationen gefunden`)
+      const migrations = fs.readdirSync(migrationsDir).filter((f) => f.endsWith('.sql'))
+      log('pass', AuditCategories.DATABASE, `${migrations.length} Migrationen gefunden`)
     }
   } else {
-    log("warn", AuditCategories.DATABASE, "Keine Migrationen gefunden")
+    log('warn', AuditCategories.DATABASE, 'Keine Migrationen gefunden')
   }
 
   // Prüfe Types
-  if (fileExists("types/database.types.ts") || fileExists("lib/supabase/database.types.ts")) {
-    log("pass", AuditCategories.DATABASE, "Database Types existieren")
+  if (fileExists('types/database.types.ts') || fileExists('lib/supabase/database.types.ts')) {
+    log('pass', AuditCategories.DATABASE, 'Database Types existieren')
   } else {
-    log("warn", AuditCategories.DATABASE, "Database Types fehlen")
+    log('warn', AuditCategories.DATABASE, 'Database Types fehlen')
   }
 }
 
@@ -495,19 +509,19 @@ function auditDatabase(fix = false) {
 // ═══════════════════════════════════════════════════════════════════════════
 
 function auditSecurity(fix = false) {
-  console.log("\n" + "═".repeat(70))
-  console.log("  7. SECURITY PRÜFUNG")
-  console.log("═".repeat(70))
+  console.log('\n' + '═'.repeat(70))
+  console.log('  7. SECURITY PRÜFUNG')
+  console.log('═'.repeat(70))
 
   // Prüfe ob .env.local in .gitignore
-  const gitignore = readFile(".gitignore") || ""
-  if (gitignore.includes(".env.local") || gitignore.includes(".env*")) {
-    log("pass", AuditCategories.SECURITY, ".env.local in .gitignore")
+  const gitignore = readFile('.gitignore') || ''
+  if (gitignore.includes('.env.local') || gitignore.includes('.env*')) {
+    log('pass', AuditCategories.SECURITY, '.env.local in .gitignore')
   } else {
-    log("error", AuditCategories.SECURITY, ".env.local NICHT in .gitignore!")
+    log('error', AuditCategories.SECURITY, '.env.local NICHT in .gitignore!')
     if (fix) {
-      writeFile(".gitignore", gitignore + "\n.env.local\n.env*.local\n")
-      log("heal", AuditCategories.SECURITY, ".env.local zu .gitignore hinzugefügt")
+      writeFile('.gitignore', gitignore + '\n.env.local\n.env*.local\n')
+      log('heal', AuditCategories.SECURITY, '.env.local zu .gitignore hinzugefügt')
     }
   }
 
@@ -515,13 +529,13 @@ function auditSecurity(fix = false) {
   const secretPatterns = [
     /sk_live_[a-zA-Z0-9]{24,}/,
     /sk_test_[a-zA-Z0-9]{24,}/,
-    /password\s*=\s*["'][^"']+["']/i
+    /password\s*=\s*["'][^"']+["']/i,
   ]
 
   let foundSecrets = false
-  const checkFiles = ["lib/", "app/", "components/"]
+  const checkFiles = ['lib/', 'app/', 'components/']
 
-  checkFiles.forEach(dir => {
+  checkFiles.forEach((dir) => {
     const dirPath = path.join(CONFIG.projectRoot, dir)
     if (fs.existsSync(dirPath)) {
       // Rekursive Suche würde hier erfolgen
@@ -530,21 +544,21 @@ function auditSecurity(fix = false) {
   })
 
   if (!foundSecrets) {
-    log("pass", AuditCategories.SECURITY, "Keine hardcoded Secrets gefunden")
+    log('pass', AuditCategories.SECURITY, 'Keine hardcoded Secrets gefunden')
   }
 
   // Prüfe HTTPS in Produktions-URLs
-  const envContent = readFile(".env.local") || ""
-  if (envContent.includes("NEXT_PUBLIC_APP_URL=http://localhost")) {
-    log("warn", AuditCategories.SECURITY, "APP_URL ist localhost - für Produktion HTTPS verwenden")
+  const envContent = readFile('.env.local') || ''
+  if (envContent.includes('NEXT_PUBLIC_APP_URL=http://localhost')) {
+    log('warn', AuditCategories.SECURITY, 'APP_URL ist localhost - für Produktion HTTPS verwenden')
   }
 
   // Prüfe CSP Header
-  const nextConfig = readFile("next.config.mjs") || readFile("next.config.js") || ""
-  if (nextConfig.includes("Content-Security-Policy") || nextConfig.includes("headers")) {
-    log("pass", AuditCategories.SECURITY, "Security Headers konfiguriert")
+  const nextConfig = readFile('next.config.mjs') || readFile('next.config.js') || ''
+  if (nextConfig.includes('Content-Security-Policy') || nextConfig.includes('headers')) {
+    log('pass', AuditCategories.SECURITY, 'Security Headers konfiguriert')
   } else {
-    log("warn", AuditCategories.SECURITY, "Keine Security Headers in next.config")
+    log('warn', AuditCategories.SECURITY, 'Keine Security Headers in next.config')
   }
 }
 
@@ -553,48 +567,48 @@ function auditSecurity(fix = false) {
 // ═══════════════════════════════════════════════════════════════════════════
 
 function auditBuild(fix = false) {
-  console.log("\n" + "═".repeat(70))
-  console.log("  8. BUILD PRÜFUNG")
-  console.log("═".repeat(70))
+  console.log('\n' + '═'.repeat(70))
+  console.log('  8. BUILD PRÜFUNG')
+  console.log('═'.repeat(70))
 
   // Prüfe ob Build existiert
-  if (fileExists(".next")) {
-    log("pass", AuditCategories.BUILD, "Build-Verzeichnis existiert")
+  if (fileExists('.next')) {
+    log('pass', AuditCategories.BUILD, 'Build-Verzeichnis existiert')
   } else {
-    log("warn", AuditCategories.BUILD, "Kein Build vorhanden")
+    log('warn', AuditCategories.BUILD, 'Kein Build vorhanden')
     if (fix) {
-      console.log("   🔨 Starte Build...")
-      const result = runCommand("pnpm build", false)
+      console.log('   🔨 Starte Build...')
+      const result = runCommand('pnpm build', false)
       if (result !== null) {
-        log("heal", AuditCategories.BUILD, "Build erfolgreich erstellt")
+        log('heal', AuditCategories.BUILD, 'Build erfolgreich erstellt')
       } else {
-        log("error", AuditCategories.BUILD, "Build fehlgeschlagen")
+        log('error', AuditCategories.BUILD, 'Build fehlgeschlagen')
       }
     }
   }
 
   // Prüfe TypeScript-Fehler
-  console.log("   📋 Prüfe TypeScript...")
-  const tscResult = runCommand("npx tsc --noEmit 2>&1 | head -20")
-  if (tscResult && !tscResult.includes("error TS")) {
-    log("pass", AuditCategories.BUILD, "Keine TypeScript-Fehler")
+  console.log('   📋 Prüfe TypeScript...')
+  const tscResult = runCommand('npx tsc --noEmit 2>&1 | head -20')
+  if (tscResult && !tscResult.includes('error TS')) {
+    log('pass', AuditCategories.BUILD, 'Keine TypeScript-Fehler')
   } else {
-    log("warn", AuditCategories.BUILD, "TypeScript hat Warnungen/Fehler")
+    log('warn', AuditCategories.BUILD, 'TypeScript hat Warnungen/Fehler')
   }
 
   // Prüfe package.json Scripts
-  const packageJson = readFile("package.json")
+  const packageJson = readFile('package.json')
   if (packageJson) {
     const pkg = JSON.parse(packageJson)
 
     if (pkg.scripts?.build) {
-      log("pass", AuditCategories.BUILD, "build Script vorhanden")
+      log('pass', AuditCategories.BUILD, 'build Script vorhanden')
     }
     if (pkg.scripts?.start) {
-      log("pass", AuditCategories.BUILD, "start Script vorhanden")
+      log('pass', AuditCategories.BUILD, 'start Script vorhanden')
     }
     if (pkg.scripts?.lint) {
-      log("pass", AuditCategories.BUILD, "lint Script vorhanden")
+      log('pass', AuditCategories.BUILD, 'lint Script vorhanden')
     }
   }
 }
@@ -719,11 +733,11 @@ export async function GET() {
 }
 `
 
-  const dir = path.join(CONFIG.projectRoot, "app/api/billing/webhook")
+  const dir = path.join(CONFIG.projectRoot, 'app/api/billing/webhook')
   if (!fs.existsSync(dir)) {
     fs.mkdirSync(dir, { recursive: true })
   }
-  writeFile("app/api/billing/webhook/route.ts", webhookContent)
+  writeFile('app/api/billing/webhook/route.ts', webhookContent)
 }
 
 function createStripeClient() {
@@ -831,11 +845,11 @@ export async function cancelSubscription(subscriptionId: string) {
 }
 `
 
-  const dir = path.join(CONFIG.projectRoot, "lib/stripe")
+  const dir = path.join(CONFIG.projectRoot, 'lib/stripe')
   if (!fs.existsSync(dir)) {
     fs.mkdirSync(dir, { recursive: true })
   }
-  writeFile("lib/stripe/client.ts", clientContent)
+  writeFile('lib/stripe/client.ts', clientContent)
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -853,19 +867,22 @@ function generateReport() {
       healed: auditResults.healed.length,
       score: Math.round(
         (auditResults.passed.length /
-          (auditResults.passed.length + auditResults.warnings.length + auditResults.errors.length)) * 100
-      )
+          (auditResults.passed.length +
+            auditResults.warnings.length +
+            auditResults.errors.length)) *
+          100
+      ),
     },
-    goLiveReady: auditResults.errors.length === 0
+    goLiveReady: auditResults.errors.length === 0,
   }
 
   // Speichere Bericht
-  writeFile("GO_LIVE_AUDIT_REPORT.json", JSON.stringify(report, null, 2))
+  writeFile('GO_LIVE_AUDIT_REPORT.json', JSON.stringify(report, null, 2))
 
   // Ausgabe
-  console.log("\n" + "═".repeat(70))
-  console.log("  📊 GO-LIVE AUDIT BERICHT")
-  console.log("═".repeat(70))
+  console.log('\n' + '═'.repeat(70))
+  console.log('  📊 GO-LIVE AUDIT BERICHT')
+  console.log('═'.repeat(70))
   console.log(`
   ✅ Bestanden:  ${report.summary.passed}
   ⚠️  Warnungen:  ${report.summary.warnings}
@@ -874,18 +891,18 @@ function generateReport() {
 
   📈 Score:      ${report.summary.score}%
 
-  🚀 GO-LIVE BEREIT: ${report.goLiveReady ? "✅ JA" : "❌ NEIN"}
+  🚀 GO-LIVE BEREIT: ${report.goLiveReady ? '✅ JA' : '❌ NEIN'}
 `)
 
   if (!report.goLiveReady) {
-    console.log("\n  ⚠️ KRITISCHE PROBLEME:")
-    auditResults.errors.forEach(err => {
+    console.log('\n  ⚠️ KRITISCHE PROBLEME:')
+    auditResults.errors.forEach((err) => {
       console.log(`     - [${err.category}] ${err.message}`)
     })
     console.log("\n  💡 Führe 'node scripts/quality/go-live-audit.js --fix' aus um zu heilen")
   }
 
-  console.log("═".repeat(70) + "\n")
+  console.log('═'.repeat(70) + '\n')
 
   return report
 }
@@ -896,16 +913,16 @@ function generateReport() {
 
 async function main() {
   const args = process.argv.slice(2)
-  const shouldFix = args.includes("--fix")
-  const shouldReport = args.includes("--report")
+  const shouldFix = args.includes('--fix')
+  const shouldReport = args.includes('--report')
 
-  console.log("\n" + "╔" + "═".repeat(68) + "╗")
-  console.log("║" + " ".repeat(15) + "MYDISPATCH GO-LIVE AUDIT SYSTEM" + " ".repeat(22) + "║")
-  console.log("║" + " ".repeat(20) + "Version 1.0.0 - 07.12.2025" + " ".repeat(22) + "║")
-  console.log("╚" + "═".repeat(68) + "╝")
+  console.log('\n' + '╔' + '═'.repeat(68) + '╗')
+  console.log('║' + ' '.repeat(15) + 'MYDISPATCH GO-LIVE AUDIT SYSTEM' + ' '.repeat(22) + '║')
+  console.log('║' + ' '.repeat(20) + 'Version 1.0.0 - 07.12.2025' + ' '.repeat(22) + '║')
+  console.log('╚' + '═'.repeat(68) + '╝')
 
   if (shouldFix) {
-    console.log("\n  🔧 HEILUNGSMODUS AKTIVIERT - Probleme werden automatisch behoben\n")
+    console.log('\n  🔧 HEILUNGSMODUS AKTIVIERT - Probleme werden automatisch behoben\n')
   }
 
   // Führe alle Audits durch

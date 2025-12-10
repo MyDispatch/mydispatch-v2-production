@@ -4,7 +4,7 @@
  */
 
 import type { AgentSession, Task, TaskResult } from './types'
-import { buildAgentConfig, NEXIFYAI_CONFIG } from './config'
+import { buildAgentConfig } from './config'
 import {
   createThread,
   addMessage,

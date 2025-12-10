@@ -69,21 +69,18 @@ export class MCPServer {
   private async initializeConnections(): Promise<void> {
     // Supabase (Required)
     try {
-      this.supabase = createClient(
-        this.config.supabase.url,
-        this.config.supabase.anonKey
-      )
+      this.supabase = createClient(this.config.supabase.url, this.config.supabase.anonKey)
       this.connections.set('supabase', {
         name: 'Supabase',
         status: 'connected',
-        lastCheck: new Date()
+        lastCheck: new Date(),
       })
     } catch (error) {
       this.connections.set('supabase', {
         name: 'Supabase',
         status: 'error',
         lastCheck: new Date(),
-        error: error instanceof Error ? error.message : 'Unknown error'
+        error: error instanceof Error ? error.message : 'Unknown error',
       })
     }
 
@@ -92,7 +89,7 @@ export class MCPServer {
       this.connections.set('stripe', {
         name: 'Stripe',
         status: 'connected',
-        lastCheck: new Date()
+        lastCheck: new Date(),
       })
     }
 
@@ -101,7 +98,7 @@ export class MCPServer {
       this.connections.set('resend', {
         name: 'Resend',
         status: 'connected',
-        lastCheck: new Date()
+        lastCheck: new Date(),
       })
     }
 
@@ -110,7 +107,7 @@ export class MCPServer {
       this.connections.set('huggingface', {
         name: 'Hugging Face',
         status: 'connected',
-        lastCheck: new Date()
+        lastCheck: new Date(),
       })
     }
 
@@ -119,7 +116,7 @@ export class MCPServer {
       this.connections.set('cloudflare', {
         name: 'Cloudflare AI',
         status: 'connected',
-        lastCheck: new Date()
+        lastCheck: new Date(),
       })
     }
   }
@@ -166,10 +163,7 @@ export class MCPServer {
 
     const start = Date.now()
     try {
-      const { error } = await this.supabase
-        .from('profiles')
-        .select('id')
-        .limit(1)
+      const { error } = await this.supabase.from('profiles').select('id').limit(1)
 
       const latency = Date.now() - start
 
@@ -178,14 +172,14 @@ export class MCPServer {
         status: error ? 'error' : 'connected',
         lastCheck: new Date(),
         latency,
-        error: error?.message
+        error: error?.message,
       })
     } catch (error) {
       this.connections.set('supabase', {
         name: 'Supabase',
         status: 'error',
         lastCheck: new Date(),
-        error: error instanceof Error ? error.message : 'Health check failed'
+        error: error instanceof Error ? error.message : 'Health check failed',
       })
     }
   }
@@ -204,20 +198,20 @@ export class MCPServer {
       try {
         const response = await fetch('https://huggingface.co/api/whoami-v2', {
           headers: {
-            Authorization: `Bearer ${this.config.huggingface.token}`
-          }
+            Authorization: `Bearer ${this.config.huggingface.token}`,
+          },
         })
 
         this.connections.set('huggingface', {
           name: 'Hugging Face',
           status: response.ok ? 'connected' : 'error',
-          lastCheck: new Date()
+          lastCheck: new Date(),
         })
       } catch {
         this.connections.set('huggingface', {
           name: 'Hugging Face',
           status: 'disconnected',
-          lastCheck: new Date()
+          lastCheck: new Date(),
         })
       }
     }
@@ -225,8 +219,8 @@ export class MCPServer {
 
   public getHealthStatus(): MCPHealthStatus {
     const connections = Array.from(this.connections.values())
-    const errorCount = connections.filter(c => c.status === 'error').length
-    const disconnectedCount = connections.filter(c => c.status === 'disconnected').length
+    const errorCount = connections.filter((c) => c.status === 'error').length
+    const disconnectedCount = connections.filter((c) => c.status === 'disconnected').length
 
     let overall: 'healthy' | 'degraded' | 'unhealthy' = 'healthy'
     if (errorCount > 0 || disconnectedCount > connections.length / 2) {
@@ -238,7 +232,7 @@ export class MCPServer {
     return {
       overall,
       connections,
-      timestamp: new Date()
+      timestamp: new Date(),
     }
   }
 
@@ -271,7 +265,7 @@ export class MCPServer {
     this.connections.set('stripe', {
       name: 'Stripe',
       status: 'connected',
-      lastCheck: new Date()
+      lastCheck: new Date(),
     })
 
     // Process webhook event
@@ -286,7 +280,7 @@ export class MCPServer {
       user_id: userId,
       action: eventType,
       details: { source: 'mcp-server' },
-      created_at: new Date().toISOString()
+      created_at: new Date().toISOString(),
     })
   }
 
@@ -317,21 +311,29 @@ export function getMCPServer(): MCPServer {
       supabase: {
         url: process.env.NEXT_PUBLIC_SUPABASE_URL || '',
         anonKey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '',
-        serviceRoleKey: process.env.SUPABASE_SERVICE_ROLE_KEY
+        serviceRoleKey: process.env.SUPABASE_SERVICE_ROLE_KEY,
       },
-      stripe: process.env.STRIPE_SECRET_KEY ? {
-        secretKey: process.env.STRIPE_SECRET_KEY,
-        webhookSecret: process.env.STRIPE_WEBHOOK_SECRET || ''
-      } : undefined,
-      resend: process.env.RESEND_API_KEY ? {
-        apiKey: process.env.RESEND_API_KEY
-      } : undefined,
-      huggingface: process.env.HUGGINGFACE_READ_TOKEN ? {
-        token: process.env.HUGGINGFACE_READ_TOKEN
-      } : undefined,
-      cloudflare: process.env.CLOUDFLARE_AI_GATEWAY_KEY ? {
-        aiGatewayKey: process.env.CLOUDFLARE_AI_GATEWAY_KEY
-      } : undefined
+      stripe: process.env.STRIPE_SECRET_KEY
+        ? {
+            secretKey: process.env.STRIPE_SECRET_KEY,
+            webhookSecret: process.env.STRIPE_WEBHOOK_SECRET || '',
+          }
+        : undefined,
+      resend: process.env.RESEND_API_KEY
+        ? {
+            apiKey: process.env.RESEND_API_KEY,
+          }
+        : undefined,
+      huggingface: process.env.HUGGINGFACE_READ_TOKEN
+        ? {
+            token: process.env.HUGGINGFACE_READ_TOKEN,
+          }
+        : undefined,
+      cloudflare: process.env.CLOUDFLARE_AI_GATEWAY_KEY
+        ? {
+            aiGatewayKey: process.env.CLOUDFLARE_AI_GATEWAY_KEY,
+          }
+        : undefined,
     })
   }
   return mcpServerInstance

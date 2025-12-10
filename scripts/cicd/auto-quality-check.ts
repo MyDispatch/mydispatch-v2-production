@@ -44,8 +44,8 @@ async function main() {
   const startTime = Date.now()
 
   // Run checks
-  const _lintOk = runCheck('ESLint', 'pnpm lint')
-  const _typeOk = runCheck('TypeScript', 'pnpm type-check')
+  const lintOk = runCheck('ESLint', 'pnpm lint')
+  const typeOk = runCheck('TypeScript', 'pnpm type-check')
 
   const totalDuration = Date.now() - startTime
 
@@ -53,6 +53,8 @@ async function main() {
   console.log('\n' + '='.repeat(50))
   console.log('📊 Zusammenfassung')
   console.log('='.repeat(50))
+  console.log(`   ESLint: ${lintOk ? '✅' : '❌'}`)
+  console.log(`   TypeScript: ${typeOk ? '✅' : '❌'}`)
 
   const passed = results.filter((r) => r.passed).length
   const failed = results.filter((r) => !r.passed).length
