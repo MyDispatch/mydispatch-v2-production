@@ -121,9 +121,8 @@ export async function processMessage(userMessage: string): Promise<string> {
       session.messages.push(response)
 
       // Track metrics
-      const duration = Date.now() - startTime
       addTokensUsed(response.content.length / 4) // Approximate tokens
-      console.debug(`[NeXifyAI] Response received in ${duration}ms`)
+      console.debug(`[NeXifyAI] Response received in ${Date.now() - startTime}ms`)
 
       session.status = 'active'
       return response.content

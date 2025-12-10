@@ -49,24 +49,6 @@ interface BookingsPageClientProps {
   companyId?: string | null
 }
 
-const _fetchBookings = async (companyId: string) => {
-  const supabase = createClient()
-  const { data, error } = await supabase
-    .from('bookings')
-    .select(
-      `
-      *,
-      customer:customers (id, first_name, last_name, company_name),
-      driver:drivers (id, first_name, last_name),
-      vehicle:vehicles (id, license_plate, brand, model)
-    `
-    )
-    .eq('company_id', companyId)
-    .order('created_at', { ascending: false })
-  if (error) throw error
-  return data || []
-}
-
 export function BookingsPageClient({
   bookings = [],
   drivers = [],
@@ -82,7 +64,7 @@ export function BookingsPageClient({
   const [deleteBookingId, setDeleteBookingId] = useState<string | null>(null)
 
   const [localBookings, setLocalBookings] = useState(bookings)
-  const [_isRefreshing, setIsRefreshing] = useState(false)
+  const [, setIsRefreshing] = useState(false)
 
   const fetchBookingsData = useCallback(async () => {
     if (!companyId) return
@@ -211,16 +193,6 @@ export function BookingsPageClient({
     }
     const config = statusConfig[status] || statusConfig.pending
     return <Badge variant={config.variant}>{config.label}</Badge>
-  }
-
-  const _handleStatusUpdate = async (bookingId: string, newStatus: string) => {
-    const { error } = await supabase
-      .from('bookings')
-      .update({ status: newStatus })
-      .eq('id', bookingId)
-    if (!error) {
-      mutateBookings()
-    }
   }
 
   const handleDelete = async () => {

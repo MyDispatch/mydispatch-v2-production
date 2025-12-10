@@ -8,10 +8,9 @@ import { ScrollArea } from '@/components/ui/scroll-area'
 import { Card, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Send, Paperclip, Mic, X, Play, Pause, Loader2, File, Volume2, Square } from 'lucide-react'
-import { format } from 'date-fns'
+import { format, differenceInMinutes } from 'date-fns'
 import { de } from 'date-fns/locale'
 import { toast } from 'sonner'
-import { differenceInMinutes } from 'date-fns'
 
 interface ChatMessage {
   id: string
@@ -224,7 +223,6 @@ export function ChatWidget({
   const uploadFile = async (file: File): Promise<string | null> => {
     try {
       setUploading(true)
-      const _fileExt = file.name.split('.').pop()
       const fileName = `${conversationId}/${Date.now()}_${file.name}`
       const filePath = `chat-attachments/${fileName}`
 
@@ -423,20 +421,6 @@ export function ChatWidget({
     } else {
       sendTextMessage()
     }
-  }
-
-  const _getOtherParticipantName = () => {
-    if (currentUserType === participant1Type && currentUserId === participant1Id) {
-      // Return participant 2 name
-      return (
-        messages.find((m) => m.sender_type === participant2Type && m.sender_id === participant2Id)
-          ?.sender_name || 'Unbekannt'
-      )
-    }
-    return (
-      messages.find((m) => m.sender_type === participant1Type && m.sender_id === participant1Id)
-        ?.sender_name || 'Unbekannt'
-    )
   }
 
   const isOwnMessage = (msg: ChatMessage) => {

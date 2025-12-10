@@ -18,7 +18,8 @@ export function DriverDispatcherChat({
   companyId,
   driverId,
   dispatcherId,
-  driverName: _driverName,
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  driverName,
   dispatcherName,
 }: DriverDispatcherChatProps) {
   const [conversationId, setConversationId] = useState<string | null>(null)

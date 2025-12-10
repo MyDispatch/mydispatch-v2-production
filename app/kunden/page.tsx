@@ -28,10 +28,9 @@ export default async function CustomersPage() {
 
   let customers: any[] = []
   let bookings: any[] = []
-  let _invoices: any[] = []
 
   if (profile?.company_id) {
-    const [customersResult, bookingsResult, invoicesResult] = await Promise.all([
+    const [customersResult, bookingsResult] = await Promise.all([
       supabase
         .from('customers')
         .select('*')
@@ -41,15 +40,10 @@ export default async function CustomersPage() {
         .from('bookings')
         .select('id, customer_id, status, price, created_at')
         .eq('company_id', profile.company_id),
-      supabase
-        .from('invoices')
-        .select('id, customer_id, status, total_amount')
-        .eq('company_id', profile.company_id),
     ])
 
     customers = customersResult.data || []
     bookings = bookingsResult.data || []
-    _invoices = invoicesResult.data || []
   }
 
   return (
