@@ -1,7 +1,9 @@
-import { NextResponse } from "next/server"
+import { NextResponse } from 'next/server'
 
 // Dieser Key ist per Domain-Restriction geschuetzt und kann nur von autorisierten Domains verwendet werden
-const GOOGLE_MAPS_API_KEY = process.env.GOOGLE_MAPS_API_KEY || "AIzaSyBHoar8mdasmJ7jpbv5HCudrI5Jnt9H6A8"
+// Security: Use environment variables - domain-restricted keys only
+const GOOGLE_MAPS_API_KEY =
+  process.env.GOOGLE_MAPS_API_KEY || process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY || ''
 
 export async function GET() {
   return NextResponse.json({
