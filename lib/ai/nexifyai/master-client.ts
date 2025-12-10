@@ -2,18 +2,24 @@
  * NeXifyAI Master IQ - Supabase Client
  *
  * Separater Supabase-Client für den Master-Orchestrator.
- * Verwendet das dedizierte NeXifyAI-Supabase-Projekt (twkdrljfjkbypyhdnhyw).
+ * Verwendet das dedizierte NeXifyAI-Supabase-Projekt (rdqcroayfdanqbaoubgi).
  *
  * ARCHITEKTUR:
  * - MyDispatch (ykfufejycdgwonrlbhzn) → SaaS-Plattform für Kunden
- * - NeXifyAI Master (twkdrljfjkbypyhdnhyw) → Interner AI-Orchestrator
+ * - NeXifyAI Master (rdqcroayfdanqbaoubgi) → Interner AI-Orchestrator
+ *
+ * Projekt Details:
+ * - Name: NeXifyAI Master
+ * - Region: eu-north-1
+ * - Organization: NeXify (rmrmidswfwiuchyqrycs)
+ * - URL: https://rdqcroayfdanqbaoubgi.supabase.co
  */
 
 import { createClient as createSupabaseClient, SupabaseClient } from '@supabase/supabase-js'
 
 // Master IQ Supabase Configuration
 const MASTER_CONFIG = {
-  url: process.env.NEXIFYAI_MASTER_SUPABASE_URL || 'https://twkdrljfjkbypyhdnhyw.supabase.co',
+  url: process.env.NEXIFYAI_MASTER_SUPABASE_URL || 'https://rdqcroayfdanqbaoubgi.supabase.co',
   anonKey: process.env.NEXIFYAI_MASTER_SUPABASE_ANON_KEY || '',
   serviceKey: process.env.NEXIFYAI_MASTER_SUPABASE_SERVICE_KEY || '',
 } as const
