@@ -111,6 +111,12 @@ export function PartnerForwardDialog({
   company,
   partners = [],
 }: PartnerForwardDialogProps) {
+    'passengers',
+  ])
+  const [selectedPartnerId, setSelectedPartnerId] = useState<string>('')
+  const [forwardMethod, setForwardMethod] = useState<'email' | 'pdf' | 'both'>('email')
+  const [isProcessing, setIsProcessing] = useState(false)
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [selectedFields, setSelectedFields] = useState<string[]>([
     'id',
     'date',
@@ -118,13 +124,6 @@ export function PartnerForwardDialog({
     'customer',
     'pickup',
     'dropoff',
-    'passengers',
-  ])
-  const [selectedPartnerId, setSelectedPartnerId] = useState<string>('')
-  const [forwardMethod, setForwardMethod] = useState<'email' | 'pdf' | 'both'>('email')
-  const [isProcessing, setIsProcessing] = useState(false)
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const _supabase = createClient()
 
   const toggleField = (fieldId: string) => {
     setSelectedFields((prev) =>

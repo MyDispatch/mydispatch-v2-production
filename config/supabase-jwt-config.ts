@@ -5,6 +5,7 @@
  *
  * ⚠️ NEVER commit this file with real secrets!
  * Use environment variables for all sensitive data
+ * See: .env.local or GitHub Secrets
  */
 
 export const SUPABASE_JWT_CONFIG = {
@@ -16,7 +17,7 @@ export const SUPABASE_JWT_CONFIG = {
   },
 
   // ==========================================
-  // JWT SIGNING KEYS
+  // JWT SIGNING KEYS (ALWAYS use env variables!)
   // ==========================================
   jwtSigningKeys: {
     current: {

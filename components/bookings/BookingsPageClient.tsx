@@ -64,9 +64,9 @@ export function BookingsPageClient({
   const [deleteBookingId, setDeleteBookingId] = useState<string | null>(null)
 
   const [localBookings, setLocalBookings] = useState(bookings)
-  const [, setIsRefreshing] = useState(false)
+  const [_isRefreshing, setIsRefreshing] = useState(false)
 
-  const fetchBookingsData = useCallback(async () => {
+  const _fetchBookings = useCallback(async () => {
     if (!companyId) return
     const supabase = createClient()
     const { data, error } = await supabase
@@ -86,21 +86,21 @@ export function BookingsPageClient({
     }
   }, [companyId])
 
-  const mutateBookings = useCallback(async () => {
+  const _handleStatusUpdate = useCallback(async () => {
     setIsRefreshing(true)
-    await fetchBookingsData()
+    await _fetchBookings()
     setIsRefreshing(false)
-  }, [fetchBookingsData])
+  }, [_fetchBookings])
 
   useEffect(() => {
-    const interval = setInterval(mutateBookings, 30000)
-    const handleFocus = () => mutateBookings()
+    const interval = setInterval(_handleStatusUpdate, 30000)
+    const handleFocus = () => _handleStatusUpdate()
     window.addEventListener('focus', handleFocus)
     return () => {
       clearInterval(interval)
       window.removeEventListener('focus', handleFocus)
     }
-  }, [mutateBookings])
+  }, [_handleStatusUpdate])
 
   const supabase = createClient()
 
@@ -199,7 +199,7 @@ export function BookingsPageClient({
     if (!deleteBookingId) return
     const { error } = await supabase.from('bookings').delete().eq('id', deleteBookingId)
     if (!error) {
-      mutateBookings()
+      await _handleStatusUpdate()
       setDeleteBookingId(null)
     }
   }
@@ -378,7 +378,7 @@ export function BookingsPageClient({
         customers={customers}
         drivers={drivers}
         vehicles={vehicles}
-        onSuccess={() => mutateBookings()}
+        onSuccess={() => await _handleStatusUpdate()}
       />
 
       {editBooking && (
@@ -387,7 +387,7 @@ export function BookingsPageClient({
           open={!!editBooking}
           onOpenChange={(open) => !open && setEditBooking(null)}
           onSuccess={() => {
-            mutateBookings()
+            _handleStatusUpdate()
             setEditBooking(null)
           }}
         />

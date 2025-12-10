@@ -398,7 +398,8 @@ function Footer() {
 // =============================================================================
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
-function FAQItem({ question, answer }: { question: string; answer: string }) {
+// Icon-Komponenten als Inline-Funktionen
+// (FAQItem nicht mehr verwendet - auskommentiert)
   const [isOpen, setIsOpen] = useState(false)
   return (
     <div className="border border-border rounded-2xl bg-card overflow-hidden hover:border-primary/30 transition-colors">

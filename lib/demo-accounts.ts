@@ -1,12 +1,15 @@
 /**
  * Demo-Accounts Konfiguration für MyDispatch
  * Diese Accounts dienen zur Präsentation des Systems
+ * 
+ * HINWEIS: Passwörter sind Environment Variables!
+ * Siehe: .env.local oder Deployment-Secrets
  */
 
 export const DEMO_ACCOUNTS = {
   starter: {
     email: "demo.starter@my-dispatch.de",
-    password: "De.25-STR_#mO_!",
+    password: process.env.DEMO_STARTER_PASSWORD || "DEMO_PASSWORD_REQUIRED",
     tier: "starter",
     name: "Demo Starter",
     companyName: "Demo Starter GmbH",
@@ -14,7 +17,7 @@ export const DEMO_ACCOUNTS = {
   },
   business: {
     email: "demo.business@my-dispatch.de",
-    password: "De.BsS_25#mO_!",
+    password: process.env.DEMO_BUSINESS_PASSWORD || "DEMO_PASSWORD_REQUIRED",
     tier: "business",
     name: "Demo Business",
     companyName: "Demo Business GmbH",

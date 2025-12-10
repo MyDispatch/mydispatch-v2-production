@@ -7,7 +7,19 @@ import { Input } from '@/components/ui/input'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { Card, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
-import { Send, Paperclip, Mic, X, Play, Pause, Loader2, File, Volume2, Square } from 'lucide-react'
+import { Avatar, AvatarFallback } from '@/components/ui/avatar'
+import {
+  Send,
+  Paperclip,
+  Mic,
+  X,
+  Play,
+  Pause,
+  Loader2,
+  File,
+  Volume2,
+  Square,
+} from 'lucide-react'
 import { format, differenceInMinutes } from 'date-fns'
 import { de } from 'date-fns/locale'
 import { toast } from 'sonner'
